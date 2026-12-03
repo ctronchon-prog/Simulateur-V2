@@ -15,7 +15,7 @@
 .annees-l{font-size:13.5px;color:var(--encre2);margin-left:10px}
 .jeu{display:grid;grid-template-columns:320px minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;padding-bottom:40px}
 @media (max-width:920px){.jeu{grid-template-columns:minmax(0,1fr)}}
-.questions{list-style:none;margin:0;padding:0;position:sticky;top:74px}
+.questions{list-style:none;margin:0;padding:0;position:sticky;top:calc(var(--entete,58px) + 16px)}
 @media (max-width:920px){.questions{position:static;display:flex;overflow-x:auto;gap:8px;padding-bottom:6px}.questions li{flex:0 0 230px}}
 .questions button{display:block;width:100%;text-align:left;border:0;border-left:4px solid transparent;background:none;padding:11px 14px;cursor:pointer;font-size:16px;line-height:1.3}
 .questions button:hover{background:#fff}

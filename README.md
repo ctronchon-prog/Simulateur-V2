@@ -1,4 +1,4 @@
-# Quinquennat d'essai (nom provisoire)
+# Le Crash-test des programmes
 
 Version grand public du simulateur de l'économie française : la France que dessinerait, en 2032, le programme économique de chaque candidat à la présidentielle. Le simulateur actuel ne bouge pas : il reste en ligne à son adresse et sert de mode expert complet.
 

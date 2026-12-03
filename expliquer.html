@@ -124,7 +124,7 @@ details.grp{margin-top:6px}
 details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2px solid var(--encre)}
 .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:1240px){.cols2{grid-template-columns:minmax(0,1fr)}}
-.res{position:sticky;top:74px}
+.res{position:sticky;top:calc(var(--entete,58px) + 16px)}
 .res h2{font:700 20px/1.2 var(--titre);margin:0 0 2px}
 .res .annees{display:flex;gap:4px;margin:10px 0}
 .res .annees button{border:1px solid var(--trait);background:#fff;padding:4px 9px;cursor:pointer;font-size:13px}

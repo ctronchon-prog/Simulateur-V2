@@ -1,49 +1,93 @@
-/* Portraits dessinés des candidats : buste sans visage, couleur chair, et deux ou trois traits
-   reconnaissables (cheveux, lunettes, barbe, tenue). Même gabarit et même traitement pour tous.
-   FR.portrait(id, fond) renvoie une chaîne SVG (viewBox 200 × 240). */
+/* Portraits dessinés des candidats, à la manière d'un caricaturiste : grosse tête qui touche presque
+   les bords du cadre, petit buste, attributs exagérés (coiffure, lunettes, barbe, tenue).
+   Pas d'yeux, de nez ni de bouche : seulement la forme du visage, les oreilles et quelques rides.
+   Même gabarit et même traitement pour tous. FR.portrait(id, fond) renvoie une chaîne SVG (200 × 240).
+   Chaque appel reçoit un suffixe unique pour ses identifiants (un portrait peut apparaître plusieurs fois dans une page). */
 (function () {
 'use strict';
-const PEAU = '#EFC6A4', PEAU2 = '#DDAA86';
-const tete = (oreilles) => (oreilles ? `<ellipse cx="66" cy="104" rx="6.5" ry="10" fill="${PEAU}"/><ellipse cx="134" cy="104" rx="6.5" ry="10" fill="${PEAU}"/>` : '') +
-  `<rect x="86" y="128" width="28" height="40" rx="6" fill="${PEAU2}"/><ellipse cx="100" cy="100" rx="34" ry="42" fill="${PEAU}"/>`;
-const buste = (veste, revers) => `<path d="M16 240 C18 196 52 170 100 170 C148 170 182 196 184 240 Z" fill="${veste}"/>` +
-  (revers ? `<path d="M80 172 L100 214 L88 240 L66 240 Z" fill="${revers}"/><path d="M120 172 L100 214 L112 240 L134 240 Z" fill="${revers}"/>` : '');
-const chemise = '<path d="M82 170 L100 208 L118 170 Z" fill="#F7F8FB"/>';
-const cravate = c => `<path d="M95.5 176 L104.5 176 L107 212 L100 224 L93 212 Z" fill="${c}"/><path d="M95.5 176 L104.5 176 L102.5 184 L97.5 184 Z" fill="${c}" opacity=".75"/>`;
+const PEAU = '#EFC6A4', OMBRE = '#DCA582', RIDE = '#B57E5C';
+let compteur = 0;
+
+// Contour du visage : largeur aux tempes (wt), à la mâchoire (wj), hauteur (h), haut (ty), menton (mc)
+function contour(wt, wj, h, ty, mc) {
+  const c = 100, y = f => (ty + h * f).toFixed(1);
+  return `M${c} ${ty} C${c + wt * .62} ${ty} ${c + wt} ${y(.12)} ${c + wt} ${y(.34)} C${c + wt} ${y(.56)} ${c + wj} ${y(.62)} ${c + wj * .9} ${y(.8)} ` +
+    `C${c + wj * .72} ${y(.95)} ${c + mc} ${y(1)} ${c} ${y(1)} C${c - mc} ${y(1)} ${c - wj * .72} ${y(.95)} ${c - wj * .9} ${y(.8)} ` +
+    `C${c - wj} ${y(.62)} ${c - wt} ${y(.56)} ${c - wt} ${y(.34)} C${c - wt} ${y(.12)} ${c - wt * .62} ${ty} ${c} ${ty} Z`;
+}
+// visage + groupe découpé sur sa forme (pour la barbe, le crâne rasé, les rides)
+const visage = (u, d, dedans) => `<clipPath id="v${u}"><path d="${d}"/></clipPath><path d="${d}" fill="${PEAU}"/><g clip-path="url(#v${u})">${dedans || ''}</g>`;
+const oreilles = (x, y, rx, ry) => [-1, 1].map(s => { const cx = 100 + s * x;
+  return `<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${PEAU}"/><path d="M${cx + s * rx * .1} ${y - ry * .55} C${cx + s * rx * .65} ${y - ry * .3} ${cx + s * rx * .6} ${y + ry * .3} ${cx + s * rx * .05} ${y + ry * .55}" fill="none" stroke="${OMBRE}" stroke-width="2.6" stroke-linecap="round"/>`; }).join('');
+const cou = (w, y) => `<path d="M${100 - w} ${y} L${100 - w} 226 L${100 + w} 226 L${100 + w} ${y} Z" fill="${OMBRE}"/>`;
+const CORPS = 'M-4 240 C2 224 42 212 100 212 C158 212 198 224 204 240 Z';
+const corps = veste => `<path d="${CORPS}" fill="${veste}"/>`;
+const chemise = '<path d="M82 213 L100 240 L118 213 Z" fill="#F7F8FB"/>';
+const cravate = c => `<path d="M95.5 218 L104.5 218 L106.5 240 L93.5 240 Z" fill="${c}"/>`;
+const revers = c => `<path d="M80 214 L98 240 L60 240 L64 220 Z" fill="${c}"/><path d="M120 214 L102 240 L140 240 L136 220 Z" fill="${c}"/>`;
+const ride = (d, w) => `<path d="${d}" fill="none" stroke="${RIDE}" stroke-width="${w || 2.2}" stroke-linecap="round" opacity=".55"/>`;
+const front = (y, w, n) => Array.from({ length: n }, (_, i) => ride(`M${100 - w + i * 5} ${y + i * 9} Q100 ${y - 7 + i * 9} ${100 + w - i * 5} ${y + i * 9}`, 2)).join('');
+const plis = (y, dx) => ride(`M${100 - dx} ${y} C${100 - dx - 8} ${y + 16} ${100 - dx - 3} ${y + 30} ${100 - dx + 8} ${y + 36}`) + ride(`M${100 + dx} ${y} C${100 + dx + 8} ${y + 16} ${100 + dx + 3} ${y + 30} ${100 + dx - 8} ${y + 36}`);
 
 const DESSINS = {
-  // Marine Le Pen : cheveux blonds mi-longs, veste sombre
-  rn: () => `<path d="M56 98 C48 46 152 46 144 98 C150 132 154 164 142 188 L58 188 C46 164 50 132 56 98 Z" fill="#CFA64E"/>` +
-    buste('#262B4F', '#1E2244') + '<path d="M84 170 L100 200 L116 170 Z" fill="#E9EAF0"/>' + tete(false) +
-    `<path d="M64 100 C58 58 92 46 114 52 C138 58 144 80 138 102 C128 82 108 72 90 76 C78 80 68 90 64 100 Z" fill="#E2BD62"/>` +
-    `<path d="M66 98 C64 120 64 140 60 156 C56 140 56 116 60 100 Z" fill="#E2BD62"/><path d="M134 98 C138 120 138 140 142 156 C146 140 146 116 140 100 Z" fill="#E2BD62"/>`,
-  // David Lisnard : cheveux courts bruns grisonnants, costume bleu, col ouvert
-  lisnard: () => buste('#283A6E', '#22325F') +
-    '<path d="M84 170 L100 196 L116 170 L111 166 L100 184 L89 166 Z" fill="#F7F8FB"/><path d="M92 170 L100 186 L108 170 Z" fill="' + PEAU2 + '"/>' + tete(true) +
-    `<path d="M66 92 C62 58 90 50 106 52 C126 54 140 66 134 92 C128 76 116 68 100 68 C86 68 74 76 66 92 Z" fill="#5C4838"/>` +
-    `<path d="M66 90 C65 98 66 106 68 110 L72 94 Z" fill="#A09A94"/><path d="M134 90 C135 98 134 106 132 110 L128 94 Z" fill="#A09A94"/>`,
-  // Jean-Luc Mélenchon : cheveux gris, lunettes carrées, veste à col officier
-  lfi: () => buste('#3A4256') +
-    `<path d="M82 166 Q100 174 118 166 L120 182 Q100 190 80 182 Z" fill="#4C5671"/>` +
-    `<circle cx="100" cy="200" r="2.6" fill="#252B3B"/><circle cx="100" cy="218" r="2.6" fill="#252B3B"/><circle cx="100" cy="236" r="2.6" fill="#252B3B"/>` + tete(true) +
-    `<path d="M66 94 C62 60 86 50 102 52 C124 52 140 66 134 94 C130 80 122 70 108 68 C94 66 78 74 66 94 Z" fill="#B9BDC6"/>` +
-    `<path d="M66 92 C64 100 66 108 68 112 L73 96 Z" fill="#B9BDC6"/><path d="M134 92 C136 100 134 108 132 112 L127 96 Z" fill="#B9BDC6"/>` +
-    `<g fill="rgba(255,255,255,.28)" stroke="#23252E" stroke-width="3"><rect x="71" y="94" width="25" height="19" rx="3"/><rect x="104" y="94" width="25" height="19" rx="3"/></g>` +
-    `<path d="M96 101 L104 101 M71 99 L64 96 M129 99 L136 96" stroke="#23252E" stroke-width="3" stroke-linecap="round"/>`,
-  // Édouard Philippe : crâne rasé, barbe courte blanche, costume, cravate
-  philippe: () => buste('#2D3340', '#262B37') + chemise + cravate('#1E2E6E') + tete(true) +
-    `<path d="M68 86 C68 62 88 58 100 58 C114 58 132 62 132 86 C124 74 110 70 100 70 C88 70 76 74 68 86 Z" fill="#E2B593"/>` +
-    `<path d="M67 104 C68 138 86 148 100 148 C114 148 132 138 133 104 C127 120 116 127 100 127 C84 127 73 120 67 104 Z" fill="#EDEDEF"/>` +
-    `<path d="M86 120 C92 116 108 116 114 120 C108 122 92 122 86 120 Z" fill="#EDEDEF"/>`,
-  // Dominique de Villepin : chevelure argentée abondante, coiffée en arrière
-  villepin: () => `<path d="M60 104 C52 58 90 28 116 32 C150 38 156 80 142 108 C140 118 136 124 131 127 L69 127 C63 121 60 113 60 104 Z" fill="#C6CAD3"/>` +
-    buste('#1F2A52', '#1A2448') + chemise + cravate('#8193C4') + tete(true) +
-    `<path d="M60 96 C52 46 98 24 124 34 C148 44 152 74 142 98 C134 70 112 60 94 62 C78 64 66 78 60 96 Z" fill="#E3E5EA"/>` +
-    `<path d="M74 52 C92 38 118 38 134 52 M68 66 C88 50 116 48 140 64" fill="none" stroke="#C3C7D0" stroke-width="2" stroke-linecap="round"/>`
+  // Marine Le Pen : grande chevelure blonde à mèche de côté qui tombe sur les épaules, mâchoire carrée, veste marine
+  rn: u => {
+    const d = contour(78, 82, 166, 36, 38);
+    return `<path d="M100 -4 C18 -4 -8 50 -2 122 C2 172 -6 212 4 244 L196 244 C206 212 198 172 202 122 C208 50 182 -4 100 -4 Z" fill="#C79A3E"/>` +
+      corps('#232A55') + '<path d="M80 213 L100 236 L120 213 Z" fill="#ECEDF3"/>' + revers('#1A2046') + cou(22, 186) +
+      visage(u, d, plis(142, 46)) +
+      `<path d="M16 124 C4 50 58 6 118 8 C180 10 206 62 188 122 C178 82 152 62 120 60 C102 88 68 106 16 124 Z" fill="#E4BE5E"/>` +
+      `<path d="M20 116 C10 166 16 210 32 244 L-4 244 L-4 130 Z" fill="#E4BE5E"/><path d="M184 112 C194 162 188 210 172 244 L204 244 L204 128 Z" fill="#E4BE5E"/>` +
+      `<path d="M40 92 C70 56 106 42 148 40 M62 70 C94 44 128 34 170 46 M8 160 C10 190 16 214 24 236 M192 156 C190 188 184 214 176 236" fill="none" stroke="#B4852E" stroke-width="2.6" stroke-linecap="round"/>`;
+  },
+  // David Lisnard : cheveux courts bruns à raie, tempes grises, costume et cravate, écharpe tricolore de maire
+  lisnard: u => {
+    const d = contour(80, 74, 170, 32, 32);
+    return corps('#25366B') + chemise + cravate('#1C2550') + revers('#1E2C5A') +
+      `<clipPath id="c${u}"><path d="${CORPS}"/></clipPath><g clip-path="url(#c${u})">` +
+      `<path d="M10 214 L30 208 L150 252 L122 252 Z" fill="#1F3FA8"/><path d="M30 208 L50 203 L178 252 L150 252 Z" fill="#F7F8FB"/><path d="M50 203 L70 198 L206 252 L178 252 Z" fill="#D12F23"/></g>` +
+      cou(21, 186) + oreilles(82, 120, 13, 23) + visage(u, d, plis(146, 42) + front(82, 34, 2)) +
+      `<path d="M18 118 C6 44 60 8 108 10 C160 12 196 48 182 114 C174 84 156 66 126 62 L80 66 C52 72 30 90 18 118 Z" fill="#584333"/>` +
+      `<path d="M80 66 C94 46 122 36 156 42" fill="none" stroke="#3B2C21" stroke-width="3.5" stroke-linecap="round"/>` +
+      `<path d="M66 40 C84 30 104 26 124 28" fill="none" stroke="#6E5644" stroke-width="2.5" stroke-linecap="round"/>` +
+      `<path d="M19 110 C17 124 19 138 24 148 L30 114 Z" fill="#A59D95"/><path d="M181 106 C183 122 181 138 176 148 L170 112 Z" fill="#A59D95"/>`;
+  },
+  // Jean-Luc Mélenchon : cheveux gris rejetés en arrière, front dégarni, grosses lunettes carrées, visage rond, col officier
+  lfi: u => {
+    const d = contour(84, 86, 164, 34, 46);
+    return corps('#384055') + `<path d="M70 210 Q100 222 130 210 L132 228 Q100 240 68 228 Z" fill="#4C5671"/><circle cx="100" cy="236" r="3" fill="#232838"/>` +
+      cou(24, 186) + oreilles(86, 122, 13, 24) +
+      visage(u, d, plis(150, 50) + ride('M34 168 C42 190 62 204 82 208') + ride('M166 168 C158 190 138 204 118 208') + front(84, 32, 3)) +
+      `<path d="M18 116 C10 50 54 14 100 14 C146 14 190 50 182 116 C174 86 162 66 146 56 C132 72 116 76 100 76 C84 76 68 72 54 56 C38 66 26 86 18 116 Z" fill="#C6C9D1"/>` +
+      `<path d="M50 40 C74 26 126 26 150 40 M36 62 C60 40 140 40 164 62" fill="none" stroke="#9DA2AD" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<g fill="rgba(255,255,255,.32)" stroke="#1D1F27" stroke-width="6.5" stroke-linejoin="round"><rect x="26" y="106" width="64" height="44" rx="6"/><rect x="110" y="106" width="64" height="44" rx="6"/></g>` +
+      `<path d="M90 120 L110 120 M26 114 L14 110 M174 114 L186 110" stroke="#1D1F27" stroke-width="6" stroke-linecap="round"/>`;
+  },
+  // Édouard Philippe : crâne rasé, visage long, grandes oreilles, barbe blanche courte qui suit la mâchoire, costume sombre
+  philippe: u => {
+    const d = contour(76, 70, 186, 12, 30);
+    const barbe = `<path d="M-10 104 C18 108 34 134 56 150 C72 160 88 162 100 162 C112 162 128 160 144 150 C166 134 182 108 210 104 L210 240 L-10 240 Z" fill="#ECECEF"/>` +
+      `<path d="M70 156 C84 146 116 146 130 156 C116 164 84 164 70 156 Z" fill="#ECECEF"/>` +
+      `<path d="M22 130 l5 4 M30 150 l5 3 M40 170 l5 4 M56 184 l5 3 M74 194 l4 4 M126 194 l-4 4 M144 184 l-5 3 M160 170 l-5 4 M170 150 l-5 3 M178 130 l-5 4 M100 190 l0 6 M88 176 l2 5 M112 176 l-2 5" stroke="#C6C8D0" stroke-width="2.2" stroke-linecap="round"/>`;
+    const crane = `<path d="M10 64 C20 22 60 6 100 6 C140 6 180 22 190 64 C164 42 134 34 100 34 C66 34 36 42 10 64 Z" fill="#E2B391" opacity=".75"/>`;
+    return corps('#252C3D') + chemise + cravate('#1B2A6E') + revers('#1E2433') + cou(20, 190) + oreilles(80, 118, 15, 28) +
+      visage(u, d, crane + front(66, 34, 3) + barbe);
+  },
+  // Dominique de Villepin : immense crinière argentée rejetée en arrière jusqu'à la nuque, visage long, rides du front, pochette blanche
+  villepin: u => {
+    const d = contour(74, 68, 178, 34, 30);
+    return `<path d="M100 -6 C20 -6 -10 42 -4 104 C0 144 10 170 26 188 C36 166 30 136 34 120 L166 120 C170 136 164 166 174 188 C190 170 200 144 204 104 C210 42 180 -6 100 -6 Z" fill="#BCC1CC"/>` +
+      `<path d="M8 150 C12 168 18 180 26 188 M192 150 C188 168 182 180 174 188" fill="none" stroke="#9EA4B1" stroke-width="2.4" stroke-linecap="round"/>` +
+      corps('#1E2440') + chemise + cravate('#7E8FBF') + revers('#181D36') + '<path d="M26 236 L44 222 L52 238 Z" fill="#FFFFFF"/>' +
+      cou(20, 190) + oreilles(76, 126, 12, 22) + visage(u, d, plis(160, 40) + front(80, 34, 3)) +
+      `<path d="M20 118 C2 36 70 -4 122 2 C182 10 206 62 182 118 C174 80 148 58 108 56 C70 56 38 78 20 118 Z" fill="#E5E7EC"/>` +
+      `<path d="M52 28 C86 10 128 10 160 28 M34 56 C74 26 136 22 176 52 M28 84 C62 50 138 46 180 80" fill="none" stroke="#AFB4C1" stroke-width="2.8" stroke-linecap="round"/>`;
+  }
 };
 function portrait(id, fond) {
   const d = DESSINS[id]; if (!d) return '';
-  return `<svg viewBox="0 0 200 240" aria-hidden="true" focusable="false"><rect width="200" height="240" fill="${fond || '#E3E8F5'}"/>${d()}</svg>`;
+  const u = 'p' + (++compteur);
+  return `<svg viewBox="0 0 200 240" aria-hidden="true" focusable="false"><rect width="200" height="240" fill="${fond || '#E3E8F5'}"/>${d(u)}</svg>`;
 }
 window.FR = window.FR || {}; window.FR.portrait = portrait;
 })();
