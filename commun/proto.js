@@ -1,11 +1,11 @@
 /* Bandeau de navigation entre maquettes. Ne fait pas partie des designs proposés. */
 (function () {
   const PISTES = [
-    ['piste-1-la-france-de/', 'La France de…'],
-    ['piste-2-et-vous/', 'Et vous ?'],
-    ['piste-3-le-quinquennat/', 'Le quinquennat'],
-    ['piste-4-la-machine/', 'La machine'],
-    ['piste-5-les-questions/', 'Les questions']
+    ['piste-1-la-france-de/index.html', 'La France de…'],
+    ['piste-2-et-vous/index.html', 'Et vous ?'],
+    ['piste-3-le-quinquennat/index.html', 'Le quinquennat'],
+    ['piste-4-la-machine/index.html', 'La machine'],
+    ['piste-5-les-questions/index.html', 'Les questions']
   ];
   const ici = document.body.dataset.piste ? +document.body.dataset.piste : 0;
   const racine = document.body.dataset.racine || '../';
