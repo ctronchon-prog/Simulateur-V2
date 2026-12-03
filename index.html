@@ -88,6 +88,10 @@
 .mini-t th{font-weight:600;color:var(--encre2);font-size:12px}
 .graphe+.graphe{margin-top:18px}
 .graphe h5{font:600 13px/1.3 var(--texte);margin:0 0 6px;color:var(--encre2)}
+.vue-ent{display:flex;gap:4px;margin:0 0 10px}
+.vue-ent button{border:1px solid var(--bleu);background:none;color:var(--bleu);padding:3px 10px;font:600 13px var(--texte);cursor:pointer}
+.vue-ent button[aria-pressed=true]{background:var(--bleu);color:#fff}
+.note-ent{font-size:13px;color:var(--encre2);margin:8px 0 0;max-width:52ch}
 
 .loin{background:var(--encre);color:#fff;padding:clamp(36px,6vw,72px) 0}
 .loin h3{font:800 clamp(26px,3.4vw,40px)/1.05 var(--titre);margin:0 0 8px}
@@ -164,7 +168,7 @@ const F = FR, $ = s => document.querySelector(s);
 // adresses lisibles : #melenchon, #le-pen…
 const SLUG = { rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', villepin: 'villepin' };
 const DE_SLUG = {}; Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
-let choisi = null, kPourquoi = 'y', capsule = 'niveau';
+let choisi = null, kPourquoi = 'y', capsule = 'niveau', vueEnt = 'taille';
 
 $('#galerie').innerHTML = F.CANDIDATS.map(c => `<button class="portrait" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}"><span class="cadre">${F.portrait(c.id)}</span><span class="nom">${c.prenom} ${c.nom}</span><span class="parti">${c.parti}</span></button>`).join('');
 $('#minis').innerHTML = F.CANDIDATS.map(c => `<button class="mini" data-id="${c.id}" title="${c.prenom} ${c.nom}" aria-label="${c.prenom} ${c.nom}">${F.portrait(c.id)}</button>`).join('');
@@ -244,12 +248,17 @@ function montrer() {
     F.courbes($('#g2'), { series: [{ nom: nomC, data: s('debt'), role: 'focus' }, { nom: 'Sans changement', data: ref('debt'), role: 'ref' }], bande: F.prog(id).bande.debt, unite: '%', dec: 0, hauteur: 190, a: 2032 });
   } else if (capsule === 'entreprises') {
     const T = R.tailles, sz = k => F.serie(id, 'size.' + k + '.va')[t], mg = k => F.serie(id, 'size.' + k + '.margin')[t], mgR = k => F.serie('ref', 'size.' + k + '.margin')[t];
-    el.innerHTML = `<div><div class="graphe"><h5>Activité en 2032, écart en %, par taille d'entreprise</h5><div id="g1"></div></div></div>
+    const COURT = { indus: 'Autre industrie', energie: 'Énergie, eau', commerce: 'Commerce', transp: 'Transports', hr: 'Hôtels, restaurants', tech: 'Numérique', finimmo: 'Finance, immobilier', servent: 'Services aux entreprises', autres: 'Autres services', aero: 'Aéronautique' };
+    const secs = R.secteurs.filter(x => x.id !== 'nonmar').map(x => ({ id: x.id, nom: COURT[x.id] || x.nom, v: F.serie(id, 'sec.' + x.id + '.va')[t] })).sort((p, q) => q.v - p.v);
+    el.innerHTML = `<div><div class="graphe"><div class="vue-ent" role="group" aria-label="Découpage"><button type="button" data-v="taille" aria-pressed="${vueEnt === 'taille'}">Par taille</button><button type="button" data-v="secteur" aria-pressed="${vueEnt === 'secteur'}">Par secteur</button></div>
+      <h5>Activité en 2032, écart en %, ${vueEnt === 'taille' ? "par taille d'entreprise" : 'par secteur'}</h5><div id="g1"></div>${vueEnt === 'secteur' ? `<p class="note-ent">Les secteurs qui exportent beaucoup réagissent différemment aux prix : le luxe et l'aéronautique, vendus sur leur marque ou leur technologie, y sont peu sensibles ; l'agriculture et l'énergie, vendues aux prix mondiaux, beaucoup plus.</p>` : ''}</div></div>
       <div class="txt"><h4>Les entreprises</h4>
       <p>Le <span class="mot" data-g="marge" tabindex="0">taux de marge</span> des entreprises serait de <b>${F.pct(F.val(id, 'margin', a))}</b> en 2032 (${F.pct(F.val('ref', 'margin', a))} sans changement) ; la <span class="mot" data-g="salaires" tabindex="0">part des salaires</span>, de ${F.pct(F.val(id, 'wsh', a))} (${F.pct(F.val('ref', 'wsh', a))}).</p>
       <table class="mini-t"><thead><tr><th>Taux de marge 2032</th><th>${nomC}</th><th>Sans changement</th></tr></thead><tbody>
       ${T.map(x => `<tr><td>${x.nom}</td><td>${F.pct(mg(x.id))}</td><td>${F.pct(mgR(x.id))}</td></tr>`).join('')}</tbody></table></div>`;
-    F.fourchettes($('#g1'), T.map(x => ({ id: x.id, nom: x.nom, v: sz(x.id) })), { ref: 0, unite: '%', signe: true });
+    if (vueEnt === 'taille') F.fourchettes($('#g1'), T.map(x => ({ id: x.id, nom: x.nom, v: sz(x.id) })), { ref: 0, unite: '%', signe: true });
+    else F.fourchettes($('#g1'), secs, { ref: 0, unite: '%', signe: true, ligne: 26 });
+    el.querySelector('.vue-ent').onclick = e => { const b = e.target.closest('button'); if (!b) return; vueEnt = b.dataset.v; montrer(); };
   } else if (capsule === 'emploi') {
     const secs = R.secteurs.map(x => ({ nom: x.nom, v: F.serie(id, 'sec.' + x.id + '.emp')[t] })).sort((p, q) => q.v - p.v);
     const fE = v => (v > 0 ? '+' : '−') + F.milliers(v);

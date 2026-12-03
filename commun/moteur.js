@@ -53,22 +53,22 @@ Object.keys(D.dec).forEach(k => { if (!['mpc', 'lamD', 'tiltE', 'retShare'].incl
 
 /* Secteurs : part de VA (%), part d'emploi (%), ventilation des débouchés, cyclicité, tendance, sensibilités */
 const SECTORS = [
-  { id: 'agri', nom: 'Agriculture', va: 1.6, emp: 2.4, L: [.55, .03, 0, .02, 0, .40], cyc: 0.4, tr: -0.3, en: -0.04, r: 0 },
-  { id: 'indus', nom: 'Industrie (hors filières ci-dessous)', va: 7.6, emp: 7.2, L: [.30, .17, .03, .05, .03, .42], cyc: 1.4, tr: -0.2, en: -0.03, r: -0.2 },
-  { id: 'auto', nom: 'Automobile', va: 0.6, emp: 0.7, L: [.38, .12, 0, .01, .01, .48], cyc: 2.2, tr: -1.0, en: -0.02, r: -0.8 },
-  { id: 'aero', nom: 'Aéronautique et spatial', va: 1.0, emp: 0.8, L: [.02, .10, 0, .06, .02, .80], cyc: 0.9, tr: 1.5, en: -0.01, r: -0.1 },
-  { id: 'luxe', nom: 'Luxe', va: 1.3, emp: 0.7, L: [.20, 0, 0, 0, 0, .80], cyc: 1.3, tr: 1.0, en: 0, r: 0 },
-  { id: 'def', nom: 'Défense', va: 0.9, emp: 0.7, L: [0, 0, 0, .35, .35, .30], cyc: 0.3, tr: 2.0, en: 0, r: 0 },
-  { id: 'energie', nom: 'Énergie, eau, déchets', va: 2.6, emp: 1.4, L: [.50, .15, .03, .12, .05, .15], cyc: 0.5, tr: 0.3, en: 0.05, r: -0.1 },
-  { id: 'constr', nom: 'Construction', va: 5.4, emp: 6.2, L: [.05, .25, .42, .04, .22, .02], cyc: 1.5, tr: -0.3, en: -0.01, r: -1.0 },
-  { id: 'commerce', nom: 'Commerce', va: 10.4, emp: 12.6, L: [.70, .10, .02, .03, .01, .14], cyc: 1.1, tr: 0, en: -0.01, r: -0.1 },
-  { id: 'transp', nom: 'Transports et logistique', va: 4.6, emp: 5.0, L: [.42, .12, .02, .08, .03, .33], cyc: 1.1, tr: 0.2, en: -0.05, r: -0.1 },
-  { id: 'hr', nom: 'Hébergement-restauration', va: 2.9, emp: 4.6, L: [.72, .04, 0, .03, 0, .21], cyc: 1.4, tr: 0.3, en: -0.02, r: 0 },
-  { id: 'tech', nom: 'Tech et numérique', va: 5.6, emp: 3.6, L: [.33, .40, 0, .09, .03, .15], cyc: 1.0, tr: 2.0, en: 0, r: -0.3 },
-  { id: 'finimmo', nom: 'Finance et immobilier', va: 16.6, emp: 4.2, L: [.70, .10, .10, .03, 0, .07], cyc: 0.6, tr: 0, en: 0, r: -0.5 },
-  { id: 'servent', nom: 'Services aux entreprises', va: 14.2, emp: 15.5, L: [.20, .40, .04, .10, .04, .22], cyc: 1.2, tr: 0.5, en: -0.01, r: -0.2 },
-  { id: 'nonmar', nom: 'Services non marchands', va: 22.0, emp: 30.4, L: [.06, 0, 0, .92, .02, 0], cyc: 1.0, tr: -0.2, en: 0, r: 0 },
-  { id: 'autres', nom: 'Autres services', va: 2.7, emp: 4.0, L: [.85, .03, 0, .08, 0, .04], cyc: 1.0, tr: 0, en: 0, r: 0 }
+  { id: 'agri', nom: 'Agriculture', va: 1.6, emp: 2.4, L: [.55, .03, 0, .02, 0, .40], cyc: 0.4, tr: -0.3, en: -0.04, r: 0, xe: 1.3, bas: 15 },
+  { id: 'indus', nom: 'Industrie (hors filières ci-dessous)', va: 7.6, emp: 7.2, L: [.30, .17, .03, .05, .03, .42], cyc: 1.4, tr: -0.2, en: -0.03, r: -0.2, xe: 1.1, bas: 5 },
+  { id: 'auto', nom: 'Automobile', va: 0.6, emp: 0.7, L: [.38, .12, 0, .01, .01, .48], cyc: 2.2, tr: -1.0, en: -0.02, r: -0.8, xe: 0.7, bas: 4 },
+  { id: 'aero', nom: 'Aéronautique et spatial', va: 1.0, emp: 0.8, L: [.02, .10, 0, .06, .02, .80], cyc: 0.9, tr: 1.5, en: -0.01, r: -0.1, xe: 0.4, bas: 2 },
+  { id: 'luxe', nom: 'Luxe', va: 1.3, emp: 0.7, L: [.20, 0, 0, 0, 0, .80], cyc: 1.3, tr: 1.0, en: 0, r: 0, xe: 0.3, bas: 6 },
+  { id: 'def', nom: 'Défense', va: 0.9, emp: 0.7, L: [0, 0, 0, .35, .35, .30], cyc: 0.3, tr: 2.0, en: 0, r: 0, xe: 0.3, bas: 2 },
+  { id: 'energie', nom: 'Énergie, eau, déchets', va: 2.6, emp: 1.4, L: [.50, .15, .03, .12, .05, .15], cyc: 0.5, tr: 0.3, en: 0.05, r: -0.1, xe: 2.0, bas: 2 },
+  { id: 'constr', nom: 'Construction', va: 5.4, emp: 6.2, L: [.05, .25, .42, .04, .22, .02], cyc: 1.5, tr: -0.3, en: -0.01, r: -1.0, xe: 1.0, bas: 8 },
+  { id: 'commerce', nom: 'Commerce', va: 10.4, emp: 12.6, L: [.70, .10, .02, .03, .01, .14], cyc: 1.1, tr: 0, en: -0.01, r: -0.1, xe: 1.0, bas: 18 },
+  { id: 'transp', nom: 'Transports et logistique', va: 4.6, emp: 5.0, L: [.42, .12, .02, .08, .03, .33], cyc: 1.1, tr: 0.2, en: -0.05, r: -0.1, xe: 1.0, bas: 4 },
+  { id: 'hr', nom: 'Hébergement-restauration', va: 2.9, emp: 4.6, L: [.72, .04, 0, .03, 0, .21], cyc: 1.4, tr: 0.3, en: -0.02, r: 0, xe: 1.0, bas: 31 },
+  { id: 'tech', nom: 'Tech et numérique', va: 5.6, emp: 3.6, L: [.33, .40, 0, .09, .03, .15], cyc: 1.0, tr: 2.0, en: 0, r: -0.3, xe: 1.0, bas: 2 },
+  { id: 'finimmo', nom: 'Finance et immobilier', va: 16.6, emp: 4.2, L: [.70, .10, .10, .03, 0, .07], cyc: 0.6, tr: 0, en: 0, r: -0.5, xe: 1.0, bas: 6 },
+  { id: 'servent', nom: 'Services aux entreprises', va: 14.2, emp: 15.5, L: [.20, .40, .04, .10, .04, .22], cyc: 1.2, tr: 0.5, en: -0.01, r: -0.2, xe: 1.0, bas: 12 },
+  { id: 'nonmar', nom: 'Services non marchands', va: 22.0, emp: 30.4, L: [.06, 0, 0, .92, .02, 0], cyc: 1.0, tr: -0.2, en: 0, r: 0, xe: 0, bas: 0 },
+  { id: 'autres', nom: 'Autres services', va: 2.7, emp: 4.0, L: [.85, .03, 0, .08, 0, .04], cyc: 1.0, tr: 0, en: 0, r: 0, xe: 1.0, bas: 20 }
 ];
 const TOURISM = { id: 'tour', nom: 'Tourisme (compte satellite)', va: 3.6, emp: 4.4 };
 const SIZES = [
@@ -133,7 +133,8 @@ const PARAMS = [
   ['ecbWd', 'Effet du taux BCE sur la demande étrangère (%/pt)', 0.5, 0, 1.5, 0.05, 'Taux et finance', 0, ''],
   ['ecbEur', "Effet du taux BCE sur l'euro (%/pt)", 2.0, 0, 6, 0.25, 'Taux et finance', 0, ''],
   ['eqR', 'Sensibilité des actions au taux long (%/pt)', 6, 0, 15, 0.5, 'Taux et finance', 0, ''],
-  ['epsX', 'Élasticité-prix des exportations', 0.7, 0.1, 1.5, 0.05, 'Extérieur', 1, ''],
+  ['epsX', 'Sensibilité des exportations aux prix (élasticité-prix)', 0.7, 0.1, 1.5, 0.05, 'Extérieur', 1, "Exportations perdues, en %, quand nos prix montent de 1 % par rapport aux concurrents. Repère : 0,7 pour la France, 0,3 pour l'Allemagne (Insee). C'est une moyenne : le luxe et l'aéronautique réagissent moins, l'agriculture et l'énergie davantage"],
+  ['xSec', 'Exportations : sensibilités différenciées par secteur (0 : une seule pour tous, 1 : par secteur)', 1, 0, 1, 1, 'Extérieur', 0, "Chaque secteur a sa propre sensibilité aux prix, recalée pour que la moyenne reste égale au réglage général. Les hausses de coût concentrées sur les bas salaires (Smic, cotisations) pèsent selon la part de bas salaires de chaque secteur"],
   ['epsM', 'Élasticité-prix des importations', 0.4, 0, 1.2, 0.05, 'Extérieur', 0, ''],
   ['xWd', 'Élasticité des exportations à la demande mondiale', 1.0, 0.5, 1.5, 0.05, 'Extérieur', 0, ''],
   ['phil', 'Réaction des salaires au chômage (courbe de Phillips)', 0.35, 0, 1.2, 0.05, 'Prix et salaires', 1, "Points de hausse de salaire en plus sur un an, pour chaque point de chômage sous son niveau structurel. Repères : 0,2 (zone euro 2013-2019), 0,35 (FMI, plusieurs pays dont la France), 1 (Insee, France 1975-2018)"],
@@ -813,7 +814,7 @@ function simulate(P, B, I, opt) {
   R.size = {}; SIZES.forEach(s => R.size[s.id] = { va: Z(), emp: Z(), inv: Z(), margin: Z() });
   R.trv = {}; TRANSV.forEach(s => R.trv[s.id] = { va: Z(), emp: Z(), inv: Z() });
   R.alerts = YEARS.map(() => []);
-  const S = { cD: new Array(10).fill(0), cO: 0, penSm: 0, rr: 0, rrl: 0, c: 0, ie: 0, ih: 0, x: 0, p: 0, pht: 0, pEc: 0, pIc: 0, w: 0, e: 0, jd: 0, k: 0, kpub: 0, hyst: 0, y: 0, ym: 0, dpi: 0, iavg: 0, Dd: 0, debtR: 0, defR: 0, pm: 0, comp: 0, ebe: 0, ystar: 0, sanc: 0, eduC: 0, pPrev: 0, secE: {}, sizeE: {}, lvlPa: 1, tfpE: 0, DhDev: 0, DfDev: 0, rH: 0, rF: 0, nh: 0, caDev: 0, ulc: 0, part: 0, hOut: 0, keep: 0, tarE: 0, pp: 0, debtLvl: B.D[0] / B.Yn[0] * 100, prevDef: null, prevPrev: null, npePrev: B.dep[0] - B.int[0] };
+  const S = { cD: new Array(10).fill(0), cO: 0, penSm: 0, rr: 0, rrl: 0, c: 0, ie: 0, ih: 0, x: 0, p: 0, pht: 0, pEc: 0, pIc: 0, w: 0, e: 0, jd: 0, k: 0, kpub: 0, hyst: 0, y: 0, ym: 0, dpi: 0, iavg: 0, Dd: 0, debtR: 0, defR: 0, pm: 0, comp: 0, dcs: new Array(SECTORS.length).fill(0), ebe: 0, ystar: 0, sanc: 0, eduC: 0, pPrev: 0, secE: {}, sizeE: {}, lvlPa: 1, tfpE: 0, DhDev: 0, DfDev: 0, rH: 0, rF: 0, nh: 0, caDev: 0, ulc: 0, part: 0, hOut: 0, keep: 0, tarE: 0, pp: 0, debtLvl: B.D[0] / B.Yn[0] * 100, prevDef: null, prevPrev: null, npePrev: B.dep[0] - B.int[0] };
   // lecture Keen : soldes sectoriels et dette privée
   const nrS = P.nrShare / 100, hhB0 = (D.RDB / D.Y0 - D.sh.C - D.sh.Ih) * 100;
   const otherInc = D.ca0 - B.bal[0] + nrS * B.int[0] / B.Yn[0] * 100; // revenus et transferts hors intérêts publics, % du PIB, calé sur 2026
@@ -836,6 +837,11 @@ function simulate(P, B, I, opt) {
   fill0();
   const Epriv0 = D.E0 - D.Epub;
   const sectorW = SECTORS.map(s => s.va / 100);
+  // Exportations par secteur : poids (valeur ajoutée exportée), sensibilité relative recalée sur une moyenne de 1, exposition aux bas salaires relative à la moyenne du privé
+  const xW0 = SECTORS.map(s => s.va * s.L[5]), xWs = sum(xW0), xW = xW0.map(v => v / xWs);
+  const xeAvg = sum(SECTORS.map((s, i) => xW[i] * s.xe)), xeRel = SECTORS.map(s => s.xe / xeAvg);
+  const prv = SECTORS.map(s => s.id === 'nonmar' ? 0 : s.emp), prvS = sum(prv), basAvg = sum(SECTORS.map((s, i) => prv[i] / prvS * s.bas));
+  const basRel = SECTORS.map(s => s.bas / basAvg), xSec = P.xSec === undefined ? 1 : P.xSec;
   let prev = { C: B.C[0], Ie: B.Ie[0], X: B.X[0], M: B.M[0], Yr: B.Yr[0], rdbr: D.RDB, w: 0, E: B.E[0], pc: 1, ystarLvl: 1 };
   for (let t = 1; t < N; t++) {
     const nom = B.nom[t], Yb = B.Yr[t], Cb = B.C[t];
@@ -889,7 +895,7 @@ function simulate(P, B, I, opt) {
     const iaBenFix = IA_DEC.map((sh, d) => (sh - dc.jobs[d]) * iaK * benBase / 1000); // l'allocation de base suit les personnes touchées, pas la répartition moyenne des emplois
     const dMSia = -sum(iaNet) / D.netfac, iaCost = -dMSia * 1.42, iaBenX = sum(iaBen);
     const ystarPre = 0.33 * S.k + 0.67 * (lfs - nairu + hrs) + tfp + P.kpubElas * S.kpub + S.hyst; let unf = 0;
-    let y = S.y, ym = S.ym, c = S.c, ie = S.ie, ih = S.ih, x = S.x, e = S.e, w = S.w, p = S.p, pht = S.pht, dpi = 0, dw = 0, du = 0, dE = 0, margin = 0, eq = 0, dM = 0, dX = 0, dIe = 0, dIh = 0, hhD = [], rdbrTot = 0, dWages = 0, dPens = 0, dBen = 0, dCap = 0, dMixed = 0, dIR = 0, dIRA = 0, dIRR = 0, dCSG = 0, ePrivK = 0, lfK = 0, MSdev = 0, comp = 0, ystarNow = S.ystar, rdbA = 0, rdbR = 0, pD = [], ulcNow = 0;
+    let dcs = S.dcs, xSecDev = SECTORS.map(() => 0), y = S.y, ym = S.ym, c = S.c, ie = S.ie, ih = S.ih, x = S.x, e = S.e, w = S.w, p = S.p, pht = S.pht, dpi = 0, dw = 0, du = 0, dE = 0, margin = 0, eq = 0, dM = 0, dX = 0, dIe = 0, dIh = 0, hhD = [], rdbrTot = 0, dWages = 0, dPens = 0, dBen = 0, dCap = 0, dMixed = 0, dIR = 0, dIRA = 0, dIRR = 0, dCSG = 0, ePrivK = 0, lfK = 0, MSdev = 0, comp = 0, ystarNow = S.ystar, rdbA = 0, rdbR = 0, pD = [], ulcNow = 0;
     for (let it = 0; it < 80; it++) {
       // Emploi
       const eStar = ym - tfpJ * (1 - P.supplyDirect * 0.5) - P.rttShare * hrs - P.sigL * (1 - P.demSigL * lam) * (w - pht - tfpJ - hrs);
@@ -974,7 +980,14 @@ function simulate(P, B, I, opt) {
       dIe = ie / 100 * B.Ie[t] + crIe - 0.5 * evA; dIh = ih / 100 * B.Ih[t] + crIh;
       // Extérieur
       comp = 0.7 * (pht - (pw ? pw[t] : 0) - pPart) + 0.45 * eur;
-      x = P.xWd * wd - P.epsX * (0.5 * comp + 0.5 * S.comp) + I.xshock[t] - P.tarRet * I.tariff[t] * (I.tariff[t] > 0 ? 1 : 0) * (opt.noRetal ? 0 : 1) + 0.25 * I.tour[t] * 0.07;
+      // hausse de coût propre à chaque secteur (Smic, cotisations bas salaires), au-delà de la moyenne déjà dans pht ; part du travail direct dans la valeur exportée ≈ 0,3
+      const lowS = P.smicDiff * I.smic[t], lowC = I.cotLowAmt[t] / (D.MSpriv * 1.3 * nom) * 100;
+      dcs = SECTORS.map((s, i) => xSec * 0.7 * 0.3 * (lowS * (basRel[i] - 1) + lowC * 0.5 * (basRel[i] - 1)));
+      const epsS = SECTORS.map((s, i) => P.epsX * (1 + xSec * (xeRel[i] - 1)));
+      const prixS = SECTORS.map((s, i) => epsS[i] * (0.5 * (comp + dcs[i]) + 0.5 * (S.comp + S.dcs[i])));
+      const prixX = sum(prixS.map((v, i) => xW[i] * v));
+      xSecDev = prixS.map(v => prixX - v);
+      x = P.xWd * wd - prixX + I.xshock[t] - P.tarRet * I.tariff[t] * (I.tariff[t] > 0 ? 1 : 0) * (opt.noRetal ? 0 : 1) + 0.25 * I.tour[t] * 0.07;
       dX = x / 100 * B.X[t] + ySup / 100 * Yb;
       dM = P.mc * c + P.mi * dIe + 0.18 * (dIh + dIg) + P.mg * dG + P.mx * (x / 100 * B.X[t]) + B.M[t] * (P.epsM * (pht - pmNE - 0.6 * I.tariff[t]) - 0.02 * I.pen[t]) / 100 + I.mImp[t] + P.iaImp * iaCost / B.Pgdp[t];
       // plafonds : production non faite faute de bras, et surchauffe au-delà du potentiel ; la demande non servie part en importations
@@ -1080,8 +1093,8 @@ function simulate(P, B, I, opt) {
     BRANCHES.forEach(b => { const ds = I.br[b.id][t] + brEndo[b.id]; R.br[b.id].solde[t] = B.br[b.id].solde[t] + ds; R.br[b.id].dep[t] = B.br[b.id].dep[t] + (b.id === 'une' ? uCost * 0.8 : 0) + (b.id === 'vie' ? (dPens / 0.91) * .62 : 0) + (b.id === 'comp' ? (dPens / 0.91) * .23 : 0); });
     // ----- Secteurs
     const devs = [cPct, ie, ih, dG / B.G[t] * 100, dIg / B.Ig[t] * 100, x];
-    let raw = SECTORS.map(s => {
-      let v = s.cyc * (s.L[0] * devs[0] + s.L[1] * devs[1] + s.L[2] * devs[2] + s.L[5] * devs[5]) + s.L[3] * devs[3] + s.L[4] * devs[4] * 0.5;
+    let raw = SECTORS.map((s, si) => {
+      let v = s.cyc * (s.L[0] * devs[0] + s.L[1] * devs[1] + s.L[2] * devs[2] + s.L[5] * (devs[5] + xSecDev[si])) + s.L[3] * devs[3] + s.L[4] * devs[4] * 0.5;
       v += s.en * I.pen[t] + s.r * lend;
       if (s.id === 'def') v += I.defDem[t] * 0.55 / (s.va / 100 * Yb) * 100 - (s.L[3] * devs[3] + s.L[4] * devs[4] * 0.5) * (I.defDem[t] ? 0.5 : 0);
       v += I.sec[s.id][t];
@@ -1145,7 +1158,7 @@ function simulate(P, B, I, opt) {
     S.DhDev = DhDev; S.DfDev = DfDev; S.rH = rH; S.rF = rF;
     S.part = partNow; S.hOut = hOut; S.keep = keepPct; S.tarE = tarE; S.pp = pp; S.ulc = ulcNow; S.debtLvl = R.debt[t]; S.nh = S.nh + lam * P.demNairu * (du - nairu - S.nh); S.caDev = R.ca[t] - (B.bal[t] + otherInc - nrS * B.int[t] / B.Yn[t] * 100);
     S.y = y; S.ym = ym; S.dpi = dpi; S.iavg = iavgDev; S.Dd = Dd; S.debtR = R.debt[t] - B.D[t] / B.Yn[t] * 100; S.defR = R.def[t] - B.def[t] / B.Yn[t] * 100;
-    S.rr = lend - 0.3 * (dpi - dpE - dpInd); S.rrl = rl - 0.3 * (dpi - dpE - dpInd); S.pm = pm; S.comp = comp; S.ebe = ebe; S.ystar = ystar; S.tfpE = tfpP;
+    S.rr = lend - 0.3 * (dpi - dpE - dpInd); S.rrl = rl - 0.3 * (dpi - dpE - dpInd); S.pm = pm; S.comp = comp; S.dcs = dcs; S.ebe = ebe; S.ystar = ystar; S.tfpE = tfpP;
     prev = { C: B.C[t] + c, Ie: B.Ie[t] + dIe, X: B.X[t] + dX, M: B.M[t] + dM, Yr, paDev };
   }
   return R;
