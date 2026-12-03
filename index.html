@@ -42,6 +42,7 @@
 .mini svg{display:block;width:100%;height:100%}
 .bandeau .nomc{font:700 17px/1.2 var(--titre);white-space:nowrap}
 .bandeau .tous{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;padding:7px 12px;cursor:pointer;font-size:14px;white-space:nowrap}
+@media (max-width:600px){.bandeau .nomc,.bandeau .tous{display:none}.bandeau .wrap{gap:8px;justify-content:space-between;min-height:62px}}
 @media (max-width:900px){.bandeau .lab{display:none}.mini{width:44px;height:44px;flex-basis:44px}}
 
 /* ----- Fiche 2032 ----- */
@@ -233,23 +234,22 @@ function montrer() {
     el.innerHTML = `<div><div class="graphe" id="g1"></div></div><div class="txt"><h4>Qui gagne, qui perd ?</h4>
       <p>Les ménages sont rangés du plus modeste au plus aisé, puis coupés en dix groupes de même taille, les <span class="mot" data-g="dixieme" tabindex="0">dixièmes</span>. Chaque barre montre l'écart de <span class="mot" data-g="pa" tabindex="0">pouvoir d'achat</span> en 2032 avec une France sans changement.</p>
       <p>Les 10 % les plus modestes : <b>${F.spct(b10)}</b>, soit ${F.seuros(R.menages[0] * dec[0] / 100)} par ménage et par an. La moitié la moins aisée : <b>${F.spct(b50)}</b>. Les 10 % les plus aisés : <b>${F.spct(h10)}</b>, soit ${F.seuros(R.menages[9] * dec[9] / 100)}.</p>
-      <p class="note">Ce qui pèse le plus pour les plus modestes : ${top('bas10')}. Pour les plus aisés : ${top('haut10')}.</p>
+      <p class="note">Ce qui compte le plus pour les plus modestes : ${top('bas10')}. Pour les plus aisés : ${top('haut10')}.</p>
       <p><a class="suite" href="pour-vous.html">Calculer pour votre foyer</a></p></div>`;
     F.dixiemes($('#g1'), dec, { hauteur: 260, euros: R.menages });
   } else if (capsule === 'comptes') {
     const noms = { etat: 'État', ct: 'Collectivités', secu: 'Sécurité sociale' };
     el.innerHTML = `<div><div class="graphe"><h5>Déficit public, en % du PIB</h5><div id="g1"></div></div><div class="graphe"><h5>Dette publique, en % du PIB</h5><div id="g2"></div></div></div>
       <div class="txt"><h4>Les comptes du pays</h4>
-      <p>Le <span class="mot" data-g="deficit" tabindex="0">déficit</span> passerait de ${F.pct(s('def')[1])} en 2027 à <b>${F.pct(s('def')[t])}</b> en 2032 (${F.pct(ref('def')[t])} sans changement). La <span class="mot" data-g="dette" tabindex="0">dette</span> atteindrait <b>${F.pct(s('debt')[t], 0)}</b> du PIB (${F.pct(ref('debt')[t], 0)}).</p>
+      <p>Le <span class="mot" data-g="deficit" tabindex="0">déficit</span> ${Math.abs(s('def')[1] - s('def')[t]) < 0.05 ? `serait de <b>${F.pct(s('def')[t])}</b> en 2032, comme en 2027` : `passerait de ${F.pct(s('def')[1])} en 2027 à <b>${F.pct(s('def')[t])}</b> en 2032`} (${F.pct(ref('def')[t])} sans changement). La <span class="mot" data-g="dette" tabindex="0">dette</span> atteindrait <b>${F.pct(s('debt')[t], 0)}</b> du PIB (${F.pct(ref('debt')[t], 0)}).</p>
       <table class="mini-t"><thead><tr><th>Solde 2032, Md€</th><th>${nomC}</th><th>Sans changement</th></tr></thead><tbody>
-      ${['etat', 'ct', 'secu'].map(k => `<tr><td>${noms[k]}</td><td>${F.fmt(F.serie(id, 'sub.' + k + '.solde')[t], 0)}</td><td>${F.fmt(F.serie('ref', 'sub.' + k + '.solde')[t], 0)}</td></tr>`).join('')}</tbody></table>
-      <p class="note" style="margin-top:12px">Ce qui pèse le plus sur la dette : ${top('debt')}.</p></div>`;
+      ${['etat', 'ct', 'secu'].map(k => `<tr><td>${noms[k]}</td><td>${F.sgn(F.serie(id, 'sub.' + k + '.solde')[t], 0)}</td><td>${F.sgn(F.serie('ref', 'sub.' + k + '.solde')[t], 0)}</td></tr>`).join('')}</tbody></table>
+      <p class="note" style="margin-top:12px">Ce qui compte le plus pour la dette : ${top('debt')}.</p></div>`;
     F.courbes($('#g1'), { series: [{ nom: nomC, data: s('def'), role: 'focus' }, { nom: 'Sans changement', data: ref('def'), role: 'ref' }], bande: F.prog(id).bande.def, unite: '%', hauteur: 190, a: 2032 });
     F.courbes($('#g2'), { series: [{ nom: nomC, data: s('debt'), role: 'focus' }, { nom: 'Sans changement', data: ref('debt'), role: 'ref' }], bande: F.prog(id).bande.debt, unite: '%', dec: 0, hauteur: 190, a: 2032 });
   } else if (capsule === 'entreprises') {
     const T = R.tailles, sz = k => F.serie(id, 'size.' + k + '.va')[t], mg = k => F.serie(id, 'size.' + k + '.margin')[t], mgR = k => F.serie('ref', 'size.' + k + '.margin')[t];
-    const COURT = { indus: 'Autre industrie', energie: 'Énergie, eau', commerce: 'Commerce', transp: 'Transports', hr: 'Hôtels, restaurants', tech: 'Numérique', finimmo: 'Finance, immobilier', servent: 'Services aux entreprises', autres: 'Autres services', aero: 'Aéronautique' };
-    const secs = R.secteurs.filter(x => x.id !== 'nonmar').map(x => ({ id: x.id, nom: COURT[x.id] || x.nom, v: F.serie(id, 'sec.' + x.id + '.va')[t] })).sort((p, q) => q.v - p.v);
+    const secs = R.secteurs.filter(x => x.id !== 'nonmar').map(x => ({ id: x.id, nom: F.secNom(x), v: F.serie(id, 'sec.' + x.id + '.va')[t] })).sort((p, q) => q.v - p.v);
     el.innerHTML = `<div><div class="graphe"><div class="vue-ent" role="group" aria-label="Découpage"><button type="button" data-v="taille" aria-pressed="${vueEnt === 'taille'}">Par taille</button><button type="button" data-v="secteur" aria-pressed="${vueEnt === 'secteur'}">Par secteur</button></div>
       <h5>Activité en 2032, écart en %, ${vueEnt === 'taille' ? "par taille d'entreprise" : 'par secteur'}</h5><div id="g1"></div>${vueEnt === 'secteur' ? `<p class="note-ent">Les secteurs qui exportent beaucoup réagissent différemment aux prix : le luxe et l'aéronautique, vendus sur leur marque ou leur technologie, y sont peu sensibles ; l'agriculture et l'énergie, vendues aux prix mondiaux, beaucoup plus.</p>` : ''}</div></div>
       <div class="txt"><h4>Les entreprises</h4>
@@ -260,13 +260,13 @@ function montrer() {
     else F.fourchettes($('#g1'), secs, { ref: 0, unite: '%', signe: true, ligne: 26 });
     el.querySelector('.vue-ent').onclick = e => { const b = e.target.closest('button'); if (!b) return; vueEnt = b.dataset.v; montrer(); };
   } else if (capsule === 'emploi') {
-    const secs = R.secteurs.map(x => ({ nom: x.nom, v: F.serie(id, 'sec.' + x.id + '.emp')[t] })).sort((p, q) => q.v - p.v);
+    const secs = R.secteurs.map(x => ({ nom: F.secNom(x), v: F.serie(id, 'sec.' + x.id + '.emp')[t] })).filter(x => Math.abs(x.v) >= 5).sort((p, q) => Math.abs(q.v) - Math.abs(p.v)).slice(0, 6).sort((p, q) => q.v - p.v);
     const fE = v => (v > 0 ? '+' : '−') + F.milliers(v);
     el.innerHTML = `<div><div class="graphe"><h5>Taux de chômage, en %</h5><div id="g1"></div></div></div>
       <div class="txt"><h4>Le travail</h4><p>${F.resume(id, a)[1].t}</p>
       <table class="mini-t"><thead><tr><th>Secteurs qui bougent le plus</th><th>Emplois en 2032</th></tr></thead><tbody>
-      ${secs.slice(0, 3).concat(secs.slice(-3)).map(x => `<tr><td>${x.nom}</td><td>${fE(x.v)}</td></tr>`).join('')}</tbody></table>
-      <p class="note" style="margin-top:12px">Ce qui pèse le plus sur l'emploi : ${top('dE')}.</p></div>`;
+      ${secs.map(x => `<tr><td>${x.nom}</td><td>${fE(x.v)}</td></tr>`).join('')}</tbody></table>
+      <p class="note" style="margin-top:12px">Ce qui compte le plus pour l'emploi : ${top('dE')}.</p></div>`;
     F.courbes($('#g1'), { series: [{ nom: nomC, data: s('u'), role: 'focus' }, { nom: 'Sans changement', data: ref('u'), role: 'ref' }], bande: F.prog(id).bande.u, unite: '%', hauteur: 260 });
   } else {
     const b = F.prog(id).bande.y;

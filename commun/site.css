@@ -45,3 +45,10 @@ button,input,select{font:inherit;color:inherit}
 .titre-page{padding-top:clamp(28px,5vw,56px);padding-bottom:clamp(18px,3vw,28px)}
 .titre-page h1{font:800 clamp(38px,6vw,74px)/.98 var(--titre);letter-spacing:-.025em;margin:0;max-width:18ch}
 .titre-page p{max-width:62ch;color:var(--encre2);font-size:17px;margin:14px 0 0}
+
+/* Mobile */
+.onglets-site .court{display:none}
+@media (max-width:600px){.onglets-site .long{display:none}.onglets-site .court{display:inline}.onglets-site{justify-content:space-between}.onglets-site a{padding:12px 6px 10px;font-size:14.5px}}
+.pied-site a{display:inline-block;padding:6px 0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--bleu)}
+@media (pointer:coarse){input[type=range]{height:32px}}

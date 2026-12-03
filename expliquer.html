@@ -39,7 +39,7 @@
 .curseur input{width:100%;accent-color:var(--jaune)}
 .curseur small{display:block;font-size:12.5px;color:rgba(232,238,255,.65)}
 .reperes{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
-.reperes button{border:1px solid currentColor;background:none;color:inherit;padding:2px 6px;font:600 12px Inter,sans-serif;cursor:pointer;opacity:.75;white-space:nowrap}
+.reperes button{border:1px solid currentColor;background:none;color:inherit;padding:5px 8px;font:600 12px Inter,sans-serif;cursor:pointer;opacity:.75;white-space:nowrap}
 .reperes button[aria-pressed=true]{opacity:1;background:var(--jaune);border-color:var(--jaune);color:#0B1747}
 .var .reperes{color:var(--bleu)}
 .var .reperes button[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:#fff}
@@ -48,6 +48,7 @@
 .apres-note{font-size:13px;margin:8px 0 0}
 .lecture{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:14px;padding-top:12px;border-top:1px solid var(--trait-p2);font:600 16px 'Barlow Condensed',sans-serif}
 .lecture b{font-size:22px;color:#fff;margin-left:6px}
+.lecture>span:first-child{flex-basis:100%}.lecture .l-an{color:rgba(232,238,255,.7)}
 .etabli .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .etabli .actions button,.etabli .actions a{background:none;border:1px solid var(--trait-p2);padding:6px 12px;cursor:pointer;color:#fff;text-decoration:none;font:600 15px 'Barlow Condensed',sans-serif}
 .plan{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
@@ -55,6 +56,8 @@
 .schema{border:1px solid var(--trait-p2);background:rgba(11,23,71,.35);overflow-x:auto}
 .schema svg{display:block;width:100%;height:auto}
 @media (max-width:760px){.schema svg{min-width:760px}}
+.glisser{display:none;font-size:13px;color:rgba(232,238,255,.75);margin:0 0 6px}
+@media (max-width:760px){.glisser{display:block}}
 .noeud rect.cadre{fill:#0B1747;stroke:var(--trait-p);stroke-width:1.5}
 .noeud{cursor:pointer}.noeud:hover rect.cadre,.noeud.sel rect.cadre{stroke:var(--jaune);stroke-width:2.5}
 .noeud .t{font:700 21px 'Barlow Condensed',sans-serif;fill:#fff}
@@ -85,6 +88,10 @@
 .plan-pied{font-size:13px;color:rgba(232,238,255,.65);margin-top:14px;max-width:110ch}
 
 /* ----- Atelier ----- */
+.barre-res{display:none}
+@media (max-width:1040px){.barre-res{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:6px;justify-content:space-between;align-items:center;border:0;border-top:2px solid var(--bleu2);background:#fff;padding:9px 14px calc(9px + env(safe-area-inset-bottom));font:600 13px/1.2 var(--texte);color:var(--encre);box-shadow:0 -4px 14px rgba(13,16,38,.12);cursor:pointer;text-align:left}
+.barre-res[hidden]{display:none}.barre-res b{display:block;font:800 17px/1.1 var(--titre)}.barre-res small{display:block;font-weight:500;color:var(--encre2);font-size:11.5px}.barre-res .fl{font-size:18px;color:var(--bleu2)}
+#v-atelier{padding-bottom:90px}}
 .ecran{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;padding-bottom:60px;align-items:start}
 @media (max-width:1040px){.ecran{grid-template-columns:minmax(0,1fr)}}
 .panneau{background:#fff;border:1px solid var(--trait);padding:18px 20px}
@@ -193,6 +200,7 @@ details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2
       <div class="actions"><button id="raz-m">Remettre les réglages d'origine</button><a href="#fiction">Tous les réglages et les crises</a></div>
     </section>
     <div class="plan">
+      <p class="glisser">Le schéma est plus large que l'écran : faites-le glisser vers la gauche pour voir les administrations, les entreprises et le reste du monde.</p>
       <div class="schema"><svg id="svg" viewBox="0 0 1000 630" role="img" aria-label="Schéma des flux d'argent entre ménages, entreprises, administrations, marchés financiers et reste du monde"></svg>
         <div class="legende"><span><i style="background:var(--trait-p)"></i>flux, épaisseur selon le montant</span><span><i style="background:var(--bleu-p)"></i>plus gros qu'une France sans programme</span><span><i style="background:var(--rouge-p)"></i>plus petit</span></div>
       </div>
@@ -206,6 +214,7 @@ details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2
   <div id="travail"></div>
   <aside class="res panneau" id="res" aria-live="polite"></aside>
 </main>
+<button type="button" class="barre-res" id="barre-res" hidden aria-label="Aller au résultat"></button>
 
 <section class="vue wrap" id="v-coulisses" hidden>
   <article class="coulisses" id="coulisses"></article>
@@ -249,6 +258,7 @@ function calc() {
   RES = { vous: run({ measures: S.mesures }), origine: S.base === 'vide' ? null : run(ORIG[S.base]), sans: run(null) };
   S.mesure = M.mesurer(E, P); // ce que rapporte 1 € de dépense publique ou de transfert, avec les réglages en cours
   if (vue === 'machine') machine(); else if (vue === 'programme' || vue === 'fiction') resultats();
+  if (typeof REPERES !== 'undefined') Object.keys(REPERES).forEach(k => majRep(k, S.P[k]));
 }
 
 /* ================= La machine ================= */
@@ -305,12 +315,15 @@ const el = (tag, at, par) => { const e = document.createElementNS(NS, tag); for 
 const REPERES = { phil: [
   { v: 0.2, nom: 'Faible', src: "Zone euro, 2013-2019 : le chômage recule de 4,3 points et la hausse des salaires n'accélère que de 0,8 point (calcul à partir des chiffres de la Banque de France)" },
   { v: 0.35, nom: 'Central', src: 'FMI : 0,3 à 0,4 point par point de chômage, dans plusieurs pays dont la France' },
-  { v: 1, nom: 'Fort', src: "Insee, France 1975-2018 : 0,25 point par trimestre, soit environ 1 point par an" }] };
+  { v: 1, nom: 'Fort', src: "Insee, France 1975-2018 : 0,25 point par trimestre, soit environ 1 point par an" }],
+  mpcScale: [{ v: 1, nom: 'Insee', src: "Insee : 1 % de pouvoir d'achat en plus donne 0,5 % de consommation en plus après un an, 0,8 % à long terme. Le modèle s'en approche avec ce réglage." }] };
+const LIBRE = { phil: () => 'Valeur libre, entre 0 (les salaires ne réagissent pas) et 1,2.',
+  mpcScale: () => S.mesure && S.mesure.conso ? `Avec ce réglage, 1 % de revenu en plus donne ${F.fmt(S.mesure.conso[0], 2)} % de consommation en plus après un an, ${F.fmt(S.mesure.conso[1], 2)} % après cinq ans (Insee : 0,5 et 0,8).` : '' };
 const repHTML = (k, val) => { const r = REPERES[k]; if (!r) return ''; const on = r.find(x => Math.abs(x.v - val) < 1e-9);
-  return `<span class="reperes" data-rk="${k}" role="group" aria-label="Repères">${r.map(x => `<button type="button" data-rv="${x.v}" aria-pressed="${x === on}">${x.nom} ${F.fmt(x.v, x.v < 1 ? 2 : 0)}</button>`).join('')}</span><span class="reperes-l" data-rl="${k}">${on ? on.src : 'Valeur libre, entre 0 (les salaires ne réagissent pas) et 1,2.'}</span>`; };
+  return `<span class="reperes" data-rk="${k}" role="group" aria-label="Repères">${r.map(x => `<button type="button" data-rv="${x.v}" aria-pressed="${x === on}">${x.nom} ${F.fmt(x.v, x.v < 1 ? 2 : 0)}</button>`).join('')}</span><span class="reperes-l" data-rl="${k}">${on ? on.src : LIBRE[k]()}</span>`; };
 const majRep = (k, val, racine) => { const z = (racine || document).querySelector('[data-rk="' + k + '"]'); if (!z) return; const r = REPERES[k], on = r.find(x => Math.abs(x.v - val) < 1e-9);
   z.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', on ? Math.abs(+b.dataset.rv - on.v) < 1e-9 : false));
-  const l = (racine || document).querySelector('[data-rl="' + k + '"]'); if (l) l.textContent = on ? on.src : 'Valeur libre, entre 0 (les salaires ne réagissent pas) et 1,2.'; };
+  const l = (racine || document).querySelector('[data-rl="' + k + '"]'); if (l) l.textContent = on ? on.src : LIBRE[k](); };
 const NOTE_P = { nrShare: "N'agit qu'en cas de crise (attaque des marchés) : sans crise, il ne change pas les résultats.", enPot: "N'agit qu'en cas de crise de l'énergie : sans crise, il ne change pas les résultats.", pessYield: "N'agit que sur le bas de la fourchette, pas sur le résultat central.", optYield: "N'agit que sur le haut de la fourchette, pas sur le résultat central." };
 const CURS = [['mult', 'Multiplicateur de la dépense publique', "Ce que rapporte en PIB, la première année, 1 € de dépense publique en plus"], ['mpcScale', 'Propension à consommer', 'Part de chaque euro gagné que les ménages dépensent'], ['mc', 'Contenu en importations', "Part de la consommation achetée à l'étranger"], ['nairu', 'Chômage structurel (%)', "La France sans programme y converge ; son emploi, sa production et ses comptes publics suivent"], ['phil', 'Réaction des salaires au chômage (courbe de Phillips)', "Points de hausse de salaire en plus sur un an, pour chaque point de chômage sous son niveau structurel. C'est ce qui fait payer une surchauffe."], ['demLed', 'Lecture du long terme', "0 : l'offre décide · 1 : la demande décide"]];
 const fmtP = k => k === 'mult' ? F.fmt(S.mult, 2) : F.fmt(S.P[k], PRM[k].step < 1 ? 2 : 0);
@@ -327,7 +340,7 @@ function machine() {
     if (!$('#curseurs').children.length) $('#curseurs').innerHTML = CURS.map(c => { const p = bornes(c[0]); return `<div class="curseur"><label for="c-${c[0]}">${c[1]}<output id="o-${c[0]}"></output></label><input type="range" id="c-${c[0]}" data-k="${c[0]}" min="${p.min}" max="${p.max}" step="${p.step}">${repHTML(c[0], S.P[c[0]])}<small>${c[2]}</small></div>`; }).join('');
     CURS.forEach(c => { $('#c-' + c[0]).value = c[0] === 'mult' ? S.mult : S.P[c[0]]; $('#o-' + c[0]).textContent = fmtP(c[0]); if (REPERES[c[0]]) majRep(c[0], S.P[c[0]], $('#curseurs')); });
     const i = F.A.indexOf(2032), V = RES.vous, R0 = RES.sans;
-    $('#lecture').innerHTML = `<span>Avec ces réglages, 1 € de dépense publique rapporte<b>${F.fmt(S.mesure.depense, 2)} €</b> de PIB la 1<sup>re</sup> année ; 1 € de transfert aux ménages<b>${F.fmt(S.mesure.transfert, 2)} €</b></span><span>En 2032 :</span><span>PIB<b>${F.spct(V.y[i])}</b></span><span>chômage<b>${F.pct(V.u[i])}</b></span><span>dette<b>${F.pct(V.debt[i], 0)}</b></span><span>sans programme : chômage ${F.pct(R0.u[i])}, dette ${F.pct(R0.debt[i], 0)}</span>`;
+    $('#lecture').innerHTML = `<span>Avec ces réglages, 1 € de dépense publique rapporte<b>${F.fmt(S.mesure.depense, 2)} €</b> de PIB la 1<sup>re</sup> année ; 1 € de transfert aux ménages<b>${F.fmt(S.mesure.transfert, 2)} €</b></span><span class="l-an">En 2032 :</span><span>PIB<b>${F.spct(V.y[i])}</b></span><span>chômage<b>${F.pct(V.u[i])}</b></span><span>dette<b>${F.pct(V.debt[i], 0)}</b></span><span>sans programme : chômage ${F.pct(R0.u[i])}, dette ${F.pct(R0.debt[i], 0)}</span>`;
   }
   dessiner(); ficheM();
 }
@@ -386,7 +399,17 @@ const RDB = E.D.dec.rdb, grp = (R, t, a, b) => { let n = 0, w = 0; for (let d = 
 const LIGNES = [['y', 'Richesse produite, écart', v => F.spct(v)], ['u', 'Chômage', v => F.pct(v)], ['dE', 'Emplois, écart', v => Math.abs(v) < 5 ? '0' : (v >= 0 ? '+' : '−') + F.milliers(v)],
   ['def', 'Déficit public', v => F.pct(v)], ['debt', 'Dette publique', v => F.pct(v, 0)], ['infl', 'Inflation', v => F.pct(v)], ['b10', '10 % les plus modestes', v => F.spct(v)], ['h10', '10 % les plus aisés', v => F.spct(v)]];
 const lit = (R, k, t) => k === 'b10' ? grp(R, t, 0, 1) : k === 'h10' ? grp(R, t, 9, 10) : R[k][t];
+let resVu = false;
+const majBarre = () => { const b = $('#barre-res'); if (b) b.hidden = !S.barre || resVu; };
+if ('IntersectionObserver' in window) new IntersectionObserver(es => { resVu = es[0].isIntersecting; majBarre(); }, { threshold: 0.15 }).observe($('#res'));
+function barreRes() {
+  const b = $('#barre-res'), t = F.A.indexOf(S.an); if (!b || !RES.vous) return;
+  const it = [['y', 'Richesse', v => F.spct(v)], ['u', 'Chômage', v => F.pct(v)], ['debt', 'Dette', v => F.pct(v, 0)]];
+  b.innerHTML = it.map(x => `<span>${x[1]} ${S.an}<b>${x[2](lit(RES.vous, x[0], t))}</b>${RES.origine ? '<small>origine ' + x[2](lit(RES.origine, x[0], t)) + '</small>' : '<small>sans prog. ' + x[2](lit(RES.sans, x[0], t)) + '</small>'}</span>`).join('') + '<span class="fl" aria-hidden="true">↓</span>';
+  b.onclick = () => $('#res').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 function resultats() {
+  barreRes();
   const t = F.A.indexOf(S.an), sh = chocs().map(s => E.SHOCKS.find(d => d.id === s.id).nom), al = RES.vous.alerts[t];
   $('#res').innerHTML = `<h2>Résultat</h2><div class="annees" id="r-an">${[2028, 2030, 2032].map(a => `<button data-a="${a}" aria-pressed="${a === S.an}">${a}</button>`).join('')}<button class="apres" data-a="2037" aria-pressed="${S.an === 2037}">Après le mandat, 2037</button></div>${S.an === 2037 ? '<p class="apres-note">2037 : une tendance si les mesures restaient en place après le mandat, pas une prévision.</p>' : ''}
     <table class="kpi"><thead><tr><th></th><th><span class="sw" style="background:var(--bleu2)"></span>Votre version</th>${RES.origine ? '<th><span class="sw" style="background:#a08534"></span>' + nomBase() + ', origine</th>' : ''}<th><span class="sw" style="background:var(--fr-ref)"></span>Sans programme</th></tr></thead><tbody>
@@ -452,14 +475,16 @@ function ongletFiction() {
       <div class="reg" ${s.on ? '' : 'hidden'}><span class="seg" data-c="${s.id}">${(d.lv || []).map((l, i) => `<button data-l="${i}" aria-pressed="${i === s.level}">${l}</button>`).join('')}</span>
       <select data-cy="${s.id}" aria-label="Année de la crise">${[2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034].map(a => `<option${a === s.year ? ' selected' : ''}>${a}</option>`).join('')}</select>
       ${d.opts ? `<select data-co="${s.id}" aria-label="Variante">${d.opts.map((o, i) => `<option value="${i}"${i === s.opt ? ' selected' : ''}>${o}</option>`).join('')}</select>` : ''}</div></div>`; };
-  const pg = [...new Set(E.PARAMS.filter(p => p.simple).map(p => p.group))];
+  // les quatre réglages que règle le curseur « multiplicateur » ne sont pas montrés à part : les bouger casserait son calage (ils restent dans le simulateur complet)
+  const visible = p => p.simple && MULT_K.indexOf(p.id) < 0;
+  const pg = [...new Set(E.PARAMS.filter(visible).map(p => p.group))];
   const curseur = (id, lab, min, max, step, val, def, aide, pil) => `<div class="var"><label for="v-${id}">${lab}<output class="${Math.abs(val - def) > 1e-9 ? 'chg' : ''}">${F.fmt(val, step < 0.01 ? 3 : step < 0.1 ? 2 : step < 1 ? 1 : 0)}</output></label><input type="range" id="v-${id}" ${pil ? 'data-pil' : 'data-p'}="${id}" min="${min}" max="${max}" step="${step}" value="${val}">${REPERES[id] ? repHTML(id, val) : ''}${aide || NOTE_P[id] ? '<small>' + [REPERES[id] && aide ? aide.replace(/ Repères :.*$/, '') : aide, NOTE_P[id]].filter(Boolean).join(' ') + '</small>' : ''}</div>`;
   $('#travail').innerHTML = `<div class="cols2"><section class="panneau"><h2>Les crises</h2><p class="aide">Imaginez la crise. Chacune a trois intensités et une année ; elles se combinent. Elles s'appliquent au programme choisi (${S.base === 'vide' ? 'votre programme' : F.nomComplet(S.base)}) et à la France sans programme.</p>
     ${groupes.map(g => { const l = S.shocks.filter(s => { const d = E.SHOCKS.find(x => x.id === s.id); return (d.g || SH_G[d.id]) === g; }); return l.length ? `<details class="grp" open><summary>${g}</summary>${l.map(choc).join('')}</details>` : ''; }).join('')}
     <div class="barre-outils"><button id="chocs-raz">Retirer toutes les crises</button></div></section>
     <section class="panneau"><h2>Les variables</h2><p class="aide">Les réglages du mode simple du modèle. Valeur par défaut en bleu, valeur changée en rouge.</p>
     <div class="var"><label for="v-mult">Multiplicateur de la dépense publique, la première année<output class="${Math.abs(S.mult - M.DEFAUT) > 1e-6 ? 'chg' : ''}">${F.fmt(S.mult, 2)}</output></label><input type="range" id="v-mult" data-mult min="${M.MIN}" max="${M.MAX}" step="0.05" value="${S.mult}"><small>De 0,4 (lecture du Haut Conseil des finances publiques : la dépense publique remplace surtout de la dépense privée) à 2,4 (lecture keynésienne en période de crise). Ce curseur règle ensemble le coefficient multiplicateur des deux lectures et l'éviction. <span id="f-mult-l">${S.mesure ? 'Avec vos réglages : 1 € de dépense publique rapporte ' + F.fmt(S.mesure.depense, 2) + ' € de PIB la première année, 1 € de transfert aux ménages ' + F.fmt(S.mesure.transfert, 2) + ' €.' : ''}</span></small></div>
-    ${pg.map(g => `<details class="grp"${g === 'Demande' || g === 'Multiplicateurs' ? ' open' : ''}><summary>${g}</summary>${E.PARAMS.filter(p => p.simple && p.group === g).map(p => curseur(p.id, p.label, p.min, p.max, p.step, S.P[p.id], D0[p.id], p.help)).join('')}</details>`).join('')}
+    ${pg.map(g => `<details class="grp"${g === 'Demande' ? ' open' : ''}><summary>${g}</summary>${E.PARAMS.filter(p => visible(p) && p.group === g).map(p => curseur(p.id, p.label, p.min, p.max, p.step, S.P[p.id], D0[p.id], p.help)).join('')}</details>`).join('')}
     <details class="grp"><summary>Pilotage direct</summary>${E.PILOT.filter(k => !k.part).map(k => curseur(k.id, k.nom + ' (' + k.unit + ')', k.min, k.max, k.step, S.pilot[k.id], k.abs ? S.P[k.abs] : k.def, 'À partir de 2028', true)).join('')}</details>
     <div class="barre-outils"><button id="var-raz">Remettre les réglages d'origine</button></div></section></div>`;
   const tv = $('#travail');
@@ -501,6 +526,7 @@ function coulisses() {
     <li><time>3 décembre</time><b>Banc d'essai des rouages</b>Chaque réglage poussé à ses extrêmes, pour tous les candidats. Deux défauts corrigés : le coefficient multiplicateur ne changeait presque rien (multiplier le curseur par huit faisait passer le multiplicateur réel de 0,87 à 1,16) ; il est remplacé par un curseur qui règle vraiment le multiplicateur de la dépense publique, de 0,4 à 2,4. Et le chômage structurel ne déplaçait que le chômage de la France sans programme : son emploi, sa production et ses comptes publics suivent désormais.</li>
     <li><time>3 décembre</time><b>Courbe de Phillips et horizon</b>La réaction des salaires au chômage reçoit trois repères tirés des données : 0,2 (zone euro 2013-2019), 0,35 (FMI, plusieurs pays dont la France), 1 (Insee, France 1975-2018). La valeur par défaut passe de 0,3 à 0,35, le milieu de la fourchette du FMI ; l'effet sur les résultats ne dépasse pas 0,1 point de PIB. Les chiffres clés s'arrêtent à 2032, la fin du mandat ; au-delà, les graphiques passent en pointillés : une tendance si les mesures restaient en place, pas une prévision.</li>
     <li><time>3 décembre</time><b>Exportations, secteur par secteur</b>Une seule sensibilité aux prix (0,7, l'estimation de l'Insee pour la France) traitait le luxe comme l'agriculture. Chaque secteur a désormais la sienne : faible pour le luxe (0,22), la défense (0,22) et l'aéronautique (0,29), forte pour l'énergie (1,45) et l'agriculture (0,95), dans l'ordre que donnent les études de l'Insee et du Conseil d'analyse économique. Les services restent à la moyenne, faute d'estimation fiable. Ces valeurs sont recalées pour que leur moyenne reste 0,7 : le total des exportations ne bouge presque pas, mais les secteurs gagnants et perdants changent. Les hausses de coût concentrées sur les bas salaires (Smic, cotisations) pèsent selon la part de salariés au Smic de chaque secteur (Insee).</li>
+    <li><time>3 décembre</time><b>Téléphone et relecture</b>Le site passé page par page sur un écran de téléphone : onglets raccourcis, tableau des compromis à première colonne fixe, résultat toujours visible en bas d'écran quand on change un programme ou un réglage. Les phrases écrites automatiquement relues pour les cinq candidats, avec les mêmes formules pour tous. La propension à consommer est comparée en direct à l'estimation de l'Insee : 1 % de pouvoir d'achat en plus donne 0,5 % de consommation après un an et 0,8 % à long terme ; le modèle donne 0,55 et 0,8 avec le réglage par défaut.</li>
   </ol>
   <h2>Les choix assumés</h2>
   <table><tbody>
@@ -523,7 +549,7 @@ let vue = 'machine';
 function route() {
   const h = location.hash.slice(1); vue = ['machine', 'programme', 'fiction', 'coulisses'].indexOf(h) >= 0 ? h : 'machine';
   document.querySelectorAll('.sous-nav a').forEach(a => { if (a.dataset.v === vue) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('#v-machine').hidden = vue !== 'machine'; $('#v-atelier').hidden = vue !== 'programme' && vue !== 'fiction'; $('#v-coulisses').hidden = vue !== 'coulisses';
+  $('#v-machine').hidden = vue !== 'machine'; $('#v-atelier').hidden = vue !== 'programme' && vue !== 'fiction'; $('#v-coulisses').hidden = vue !== 'coulisses'; S.barre = vue === 'programme' || vue === 'fiction'; majBarre();
   if (vue === 'programme') ongletProgramme(); else if (vue === 'fiction') ongletFiction(); else if (vue === 'coulisses') coulisses();
   calc();
 }

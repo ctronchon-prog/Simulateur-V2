@@ -281,6 +281,9 @@ st.textContent = `.fr-chart{display:block;overflow:visible;font-family:inherit}.
 @media (prefers-reduced-motion:reduce){.fr-tip{transition:none}}`;
 document.head.appendChild(st);
 
-window.FR = { R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, serie, val, bande, groupe, apports, raisons, court, resume, titre,
+// Noms courts des secteurs, pour les tableaux et graphiques
+const SEC_COURT = { indus: 'Autre industrie', aero: 'Aéronautique', energie: 'Énergie, eau', transp: 'Transports', hr: 'Hôtels, restaurants', tech: 'Numérique', finimmo: 'Finance, immobilier', servent: 'Services aux entreprises', nonmar: 'Services publics', autres: 'Autres services' };
+const secNom = s => SEC_COURT[s.id] || s.nom;
+window.FR = { SEC_COURT, secNom, R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, serie, val, bande, groupe, apports, raisons, court, resume, titre,
   fmt, sgn, pct, spct, milliers, euros, seuros, md, NB, GLOSSAIRE, POURQUOI, fmtApport, SEUILS, dixiemeDe, uc, courbes, dixiemes, fourchettes, bulle };
 })();

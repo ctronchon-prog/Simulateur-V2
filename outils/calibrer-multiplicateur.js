@@ -42,7 +42,12 @@ function versReglages(m) {
 function mesurer(E, P) {
   const B = E.baseline(P), t = E.YEARS.indexOf(2028), dose = 0.01 * B.Yn[t];
   const un = lever => E.simulate(P, B, E.buildImpulses(P, B, { measures: [{ lever, value: dose, start: 2028, ramp: 1 }] }, [], null, 'central'), {}).y[t];
-  return { depense: un('gfonct'), transfert: un('univ') };
+  // consommation : +1 % de revenu disponible pour chaque dixième, écart de consommation après un an et après cinq ans
+  const I = E.newImp(), rdb = E.D.dec.rdb;
+  for (let k = t; k < E.YEARS.length; k++) { let m0 = 0; for (let d = 0; d < 10; d++) { const m = 0.01 * rdb[d] * E.D.RDB * B.nom[k]; I.hh[d][k] += m; m0 += m; } I.hhA[k] += 0.7 * m0; I.hhR[k] += 0.3 * m0; }
+  const niv = g => { let l = 1; return g.map(x => (l *= 1 + x / 100)); }, c1 = niv(E.simulate(P, B, I, {}).cG), c0 = niv(E.simulate(P, B, E.newImp(), {}).cG);
+  const ec = j => (c1[t + j] / c0[t + j] - 1) * 100;
+  return { depense: un('gfonct'), transfert: un('univ'), conso: [ec(0), ec(4)] };
 }
 const MIN = Math.ceil(TABLE[0][1] * 20) / 20, MAX = Math.floor(TABLE[TABLE.length - 1][1] * 20) / 20, DEFAUT = ${mesure({}).toFixed(3)};
 window.MULTIPLICATEUR = { TABLE, versReglages, mesurer, MIN, MAX, DEFAUT };
