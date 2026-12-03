@@ -1,26 +1,32 @@
-# La France de… : pistes de design
+# Quinquennat d'essai (nom provisoire)
 
-Dépôt de travail pour trouver le nouveau design du simulateur de l'économie française, version grand public. Le simulateur actuel ne bouge pas : il reste en ligne à son adresse et sert de mode expert complet.
+Version grand public du simulateur de l'économie française : la France que dessinerait, en 2032, le programme économique de chaque candidat à la présidentielle. Le simulateur actuel ne bouge pas : il reste en ligne à son adresse et sert de mode expert complet.
 
 - Simulateur actuel : https://ctronchon-prog.github.io/Simulateur-economie-France-/
 - Son code : https://github.com/ctronchon-prog/Simulateur-economie-France-
 
-## Ce qu'il y a ici
+## Le site
 
-| Dossier ou fichier | Rôle |
+| Page | Rôle |
 |---|---|
-| `index.html` | Les cinq pistes côte à côte, ce qui marche, ce qui coince, et les questions à trancher |
-| `piste-1-la-france-de/` | Galerie de portraits, la France de chaque candidat en 2032, capsules |
-| `piste-2-et-vous/` | Votre foyer, puis un ticket de caisse par candidat |
-| `piste-3-le-quinquennat/` | Récit année par année, mode expert dans la marge |
-| `piste-4-la-machine/` | L'économie en circuit de flux, rouages réglables en direct |
-| `piste-5-les-questions/` | Entrée par les questions, tableau des compromis |
-| `atelier.html` | Mode expert commun : changer le programme, economic fiction, comment on l'a construit |
+| `index.html` | La France de… : galerie de portraits en plein écran, puis la fiche 2032 du candidat (quatre chiffres, pourquoi, cinq capsules), avec les miniatures en haut |
+| `pour-vous.html` | Ce que ça change pour vous : le foyer, sa place parmi les Français, un ticket de caisse par candidat |
+| `comparer.html` | Comparer les programmes : question par question, l'échelle en 2032, les trajectoires 2027-2032, le tableau des compromis |
+| `expliquer.html` | Comment expliquer ces résultats : la machine (circuit de flux et rouages), changer le programme ou créer le sien, economic fiction, comment on l'a construit |
+
+Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
+
+## Les fichiers communs
+
+| Fichier | Rôle |
+|---|---|
 | `commun/moteur.js`, `commun/programmes.js` | Copie conforme du modèle du site actuel (commit 3211b5c, 2 décembre 2026) |
-| `commun/resultats.js` | Résultats précalculés (généré, ne pas modifier) |
+| `commun/resultats.js` | Résultats précalculés pour les cinq candidats (généré, ne pas modifier) |
 | `commun/france.js` | Lecture des résultats, phrases de résumé, glossaire, graphiques |
-| `commun/proto.js` | Bandeau de navigation entre maquettes (ne fait pas partie des designs) |
+| `commun/portraits.js` | Portraits dessinés des candidats |
+| `commun/site.css`, `commun/site.js` | Styles, en-tête, onglets, pied de page |
 | `outils/precalculer.js` | Regénère `commun/resultats.js` |
+| `pistes/` | Les cinq maquettes de départ (3 décembre 2026), gardées pour mémoire |
 
 ## Mettre à jour les résultats
 
@@ -30,15 +36,14 @@ Quand le modèle ou un programme change dans le dépôt du simulateur, recopier 
 node outils/precalculer.js
 ```
 
-Le script lance le moteur pour la référence et chaque programme, calcule les fourchettes (cinq calculs, comme le site actuel) et l'apport de chaque mesure (le programme moins le programme sans cette mesure).
+Le script lance le moteur pour la référence et chaque programme, calcule les fourchettes (cinq calculs, comme le site actuel) et l'apport de chaque mesure (le programme moins le programme sans cette mesure). La page « Comment expliquer ces résultats » fait tourner le moteur en direct.
 
 ## Mettre en ligne
 
-GitHub Pages : Settings › Pages › Source « Deploy from a branch », branche `main`, dossier `/ (root)`. Les maquettes s'ouvrent aussi en local, en ouvrant `index.html` dans un navigateur.
+GitHub Pages : Settings › Pages › Source « Deploy from a branch », branche `main`, dossier `/ (root)`.
 
-## Limites des maquettes
+## Limites
 
-- Portraits : emplacements réservés, pas de photos.
-- Piste 4 : les flux du circuit sont des ordres de grandeur reconstruits à partir des comptes du modèle.
-- Piste 2 : seuils des dixièmes de niveau de vie d'après l'Insee (2023), seuils intermédiaires approchés.
 - Programmes saisis par extrapolation, pas des chiffrages officiels.
+- La machine : les flux du circuit sont des ordres de grandeur reconstruits à partir des comptes du modèle.
+- Ce que ça change pour vous : seuils des dixièmes d'après l'Insee (niveaux de vie 2024), seuils intermédiaires approchés ; le modèle donne un écart moyen par dixième.

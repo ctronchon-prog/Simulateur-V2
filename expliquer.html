@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{site} · Comment expliquer ces résultats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun/site.css">
+<style>
+.sous-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.sous-nav a{padding:9px 14px;border:1px solid var(--trait);background:#fff;color:var(--encre);text-decoration:none;font-weight:600;font-size:15px}
+.sous-nav a[aria-current=page]{background:var(--encre);color:#fff;border-color:var(--encre)}
+.vue[hidden]{display:none}
+
+/* ----- La machine : plan bleu ----- */
+.plan-bleu{--trait-p:#E8EEFF;--trait-p2:rgba(232,238,255,.5);--jaune:#FFD35C;--rouge-p:#FF5A4E;--bleu-p:#8FB2FF;
+  --fr-focus:#8FB2FF;--fr-up:#8FB2FF;--fr-down:#FF5A4E;--fr-ref:rgba(232,238,255,.55);--fr-band:rgba(143,178,255,.18);--fr-ink:#fff;--fr-ink2:rgba(232,238,255,.7);--fr-grid:rgba(232,238,255,.1);--fr-axe:rgba(232,238,255,.35);--fr-surface:#0B1747;--fr-tip-bg:#fff;--fr-tip-ink:#0B1747;
+  color:var(--trait-p);background-color:#10205C;background-image:linear-gradient(rgba(232,238,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(232,238,255,.06) 1px,transparent 1px);background-size:24px 24px;padding:20px 0 34px}
+.cond{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
+.commandes{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:4px 0 14px}
+.commandes label{font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:rgba(232,238,255,.65);margin-right:4px}
+.segm{display:inline-flex;flex-wrap:wrap;border:1px solid var(--trait-p2)}
+.segm button{background:none;border:0;border-left:1px solid var(--trait-p2);padding:6px 11px;cursor:pointer;font:600 16px 'Barlow Condensed',sans-serif;color:var(--trait-p)}
+.segm button:first-child{border-left:0}
+.segm button[aria-pressed=true]{background:var(--trait-p);color:#0B1747}
+.rouages-b{margin-left:auto;background:none;border:1px solid var(--jaune);color:var(--jaune);padding:7px 14px;cursor:pointer;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.rouages-b[aria-pressed=true]{background:var(--jaune);color:#0B1747}
+.etat-note{font-size:13.5px;color:var(--jaune);margin:0 0 12px}
+.etat-note[hidden]{display:none}
+.etabli{border:1px solid var(--jaune);margin:0 0 18px;padding:16px 18px 18px;background:rgba(11,23,71,.6)}
+.etabli[hidden]{display:none}
+.etabli h2{font:800 26px/1 'Barlow Condensed',sans-serif;color:var(--jaune);margin:0 0 4px}
+.etabli>p{margin:0 0 14px;font-size:14.5px;color:rgba(232,238,255,.85);max-width:80ch}
+.curseurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px}
+.curseur label{display:flex;justify-content:space-between;font:600 16px 'Barlow Condensed',sans-serif}
+.curseur output{color:var(--jaune);font-variant-numeric:tabular-nums}
+.curseur input{width:100%;accent-color:var(--jaune)}
+.curseur small{display:block;font-size:12.5px;color:rgba(232,238,255,.65)}
+.lecture{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:14px;padding-top:12px;border-top:1px solid var(--trait-p2);font:600 16px 'Barlow Condensed',sans-serif}
+.lecture b{font-size:22px;color:#fff;margin-left:6px}
+.etabli .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.etabli .actions button,.etabli .actions a{background:none;border:1px solid var(--trait-p2);padding:6px 12px;cursor:pointer;color:#fff;text-decoration:none;font:600 15px 'Barlow Condensed',sans-serif}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media (max-width:1020px){.plan{grid-template-columns:minmax(0,1fr)}}
+.schema{border:1px solid var(--trait-p2);background:rgba(11,23,71,.35);overflow-x:auto}
+.schema svg{display:block;width:100%;height:auto}
+@media (max-width:760px){.schema svg{min-width:760px}}
+.noeud rect.cadre{fill:#0B1747;stroke:var(--trait-p);stroke-width:1.5}
+.noeud{cursor:pointer}.noeud:hover rect.cadre,.noeud.sel rect.cadre{stroke:var(--jaune);stroke-width:2.5}
+.noeud .t{font:700 21px 'Barlow Condensed',sans-serif;fill:#fff}
+.noeud .s{font:500 12.5px Inter,sans-serif;fill:rgba(232,238,255,.72)}
+.flux path.l{fill:none;stroke-linecap:round}
+.flux path.anim{fill:none;stroke-dasharray:2 14;stroke-linecap:round;animation:couler 1.6s linear infinite;opacity:.9}
+@keyframes couler{to{stroke-dashoffset:-32}}
+@media (prefers-reduced-motion:reduce){.flux path.anim{animation:none;display:none}}
+.flux{cursor:pointer}.flux:hover .l,.flux.sel .l{filter:drop-shadow(0 0 4px rgba(255,211,92,.8))}
+.flux text{font:600 13.5px 'Barlow Condensed',sans-serif;fill:#fff;paint-order:stroke;stroke:#0B1747;stroke-width:4px}
+.flux text.d{font-weight:700}
+.flux text.tag{display:none;fill:var(--jaune);font-size:12.5px}
+.rouages .flux text.tag{display:block}
+.legende{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-top:1px solid var(--trait-p2);font-size:13px;color:rgba(232,238,255,.75)}
+.legende i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px}
+.fiche{border:1px solid var(--trait-p2);background:#0B1747;padding:18px 18px 20px}
+.fiche h2{font:800 30px/1 'Barlow Condensed',sans-serif;margin:0 0 4px}
+.fiche .quoi{color:rgba(232,238,255,.78);font-size:14.5px;margin:0 0 14px}
+.mesure{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--trait-p2);margin-bottom:14px}
+.mesure div{padding:8px 10px}.mesure div+div{border-left:1px solid var(--trait-p2)}
+.mesure b{display:block;font:700 26px/1.05 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.mesure span{font-size:12px;color:rgba(232,238,255,.62)}
+.delta{font:700 16px 'Barlow Condensed',sans-serif;margin:0 0 12px}
+.delta.up{color:var(--bleu-p)}.delta.down{color:var(--rouge-p)}
+.fiche .explique{font-size:14.5px;margin:0 0 12px}
+.fiche .regle{border-left:3px solid var(--jaune);padding:6px 10px;font-size:13.5px;color:#fff;background:rgba(255,211,92,.08);margin-top:12px}
+.fiche .regle b{color:var(--jaune);font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.04em;display:block}
+.plan-pied{font-size:13px;color:rgba(232,238,255,.65);margin-top:14px;max-width:110ch}
+
+/* ----- Atelier ----- */
+.ecran{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;padding-bottom:60px;align-items:start}
+@media (max-width:1040px){.ecran{grid-template-columns:minmax(0,1fr)}}
+.panneau{background:#fff;border:1px solid var(--trait);padding:18px 20px}
+.panneau+.panneau{margin-top:16px}
+.panneau h2{font:700 22px/1.2 var(--titre);margin:0 0 4px}
+.panneau .aide{color:var(--encre2);margin:0 0 14px;font-size:15px}
+.chips button.vide{border-style:dashed}
+.barre-outils{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.barre-outils button{border:1px solid var(--trait);background:#fff;padding:5px 10px;cursor:pointer;font-size:13px}
+.rub{margin-top:18px}
+.rub h3{font:600 13px/1.3 var(--texte);color:var(--encre2);margin:0 0 4px;padding-bottom:6px;border-bottom:2px solid var(--encre)}
+.mes{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:9px 0;border-bottom:1px solid #eef0f5}
+.mes.off .nom{color:#9aa0b6;text-decoration:line-through}
+.mes .nom{font-size:14px}
+.mes .src{display:inline-block;font-size:11px;padding:1px 6px;margin-left:6px;background:var(--pale);color:var(--bleu);vertical-align:1px}
+.mes .src.e{background:#f6efe0;color:#7a5a10}
+.mes .modif{font-size:11px;color:var(--rouge);font-weight:700;margin-left:6px}
+.mes .val{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--encre2);white-space:nowrap}
+.mes .val input{width:82px;text-align:right;padding:4px 6px;border:1px solid var(--trait);font-variant-numeric:tabular-nums}
+.mes .suppr{border:0;background:none;color:var(--rouge);cursor:pointer;font-size:13px;padding:0}
+@media (max-width:600px){.mes{grid-template-columns:22px minmax(0,1fr)}.mes .val{grid-column:2}}
+.ajout{display:grid;grid-template-columns:minmax(0,2fr) 110px 110px 120px auto;gap:8px;align-items:end;margin-top:8px}
+@media (max-width:760px){.ajout{grid-template-columns:1fr 1fr}}
+.ajout label{display:block;font-size:12px;color:var(--encre2);margin-bottom:3px}
+.ajout select,.ajout input{width:100%;padding:7px 8px;border:1px solid var(--trait);background:#fff}
+.ajout button{padding:8px 14px;background:var(--encre);color:#fff;border:0;cursor:pointer;font-weight:600}
+.ajout .aide-l{grid-column:1/-1;font-size:12.5px;color:var(--encre2)}
+.choc{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-bottom:1px solid #eef0f5}
+.choc .nom{font-weight:600}
+.choc .desc{grid-column:2;font-size:13px;color:var(--encre2);margin:0}
+.choc .reg{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.choc .reg[hidden]{display:none}
+.seg{display:inline-flex;border:1px solid var(--trait)}
+.seg button{border:0;border-left:1px solid var(--trait);background:#fff;padding:4px 9px;cursor:pointer;font-size:13px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--bleu);color:#fff}
+.choc select{padding:4px 6px;border:1px solid var(--trait);font-size:13px}
+.var{padding:10px 0;border-bottom:1px solid #eef0f5}
+.var label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px}
+.var output{font-variant-numeric:tabular-nums;color:var(--bleu)}
+.var output.chg{color:var(--rouge)}
+.var input{width:100%;accent-color:var(--bleu)}
+.var small{display:block;color:var(--encre2);font-size:12.5px}
+details.grp{margin-top:6px}
+details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2px solid var(--encre)}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:1240px){.cols2{grid-template-columns:minmax(0,1fr)}}
+.res{position:sticky;top:74px}
+.res h2{font:700 20px/1.2 var(--titre);margin:0 0 2px}
+.res .annees{display:flex;gap:4px;margin:10px 0}
+.res .annees button{border:1px solid var(--trait);background:#fff;padding:4px 9px;cursor:pointer;font-size:13px}
+.res .annees button[aria-pressed=true]{background:var(--encre);color:#fff}
+.kpi{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.kpi th,.kpi td{padding:6px 4px;border-bottom:1px solid #eef0f5;text-align:right}
+.kpi th:first-child,.kpi td:first-child{text-align:left}
+.kpi thead th{font-size:11.5px;color:var(--encre2);font-weight:600;vertical-align:bottom}
+.kpi td.vous{font-weight:700}
+.kpi .sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+.res select{width:100%;padding:6px;border:1px solid var(--trait);margin:12px 0 6px}
+.res .alerte{font-size:12.5px;color:var(--rouge);margin-top:8px}
+.res .chocs-actifs{font-size:12.5px;color:var(--encre2);margin-top:6px}
+.res .voir{display:block;margin-top:10px;font-size:13.5px;font-weight:600}
+
+/* ----- Coulisses ----- */
+.coulisses{max-width:880px;padding-bottom:60px}
+.coulisses h2{font:800 30px/1.1 var(--titre);margin:36px 0 10px}
+.coulisses h2:first-child{margin-top:0}
+.coulisses p,.coulisses li{font-size:16.5px;line-height:1.62}
+.coulisses .ia{background:var(--blanc);border-left:6px solid var(--rouge);padding:16px 20px}
+.frise{list-style:none;margin:0;padding:0;border-left:3px solid var(--encre)}
+.frise li{position:relative;padding:0 0 22px 24px}
+.frise li::before{content:'';position:absolute;left:-8px;top:6px;width:13px;height:13px;background:var(--rouge)}
+.frise time{display:block;font:700 15px var(--titre);color:var(--bleu)}
+.frise b{display:block;font-size:17px;margin:2px 0}
+.coulisses table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+.coulisses td,.coulisses th{border-bottom:1px solid var(--trait);padding:8px 6px;text-align:left;vertical-align:top}
+.coulisses th{width:24%}
+.coulisses .liens{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body data-page="expliquer">
+<header class="titre-page wrap">
+  <h1>Comment expliquer ces résultats</h1>
+  <p>Derrière chaque chiffre du site, il y a une machine : un modèle complet de l'économie française. Regardez-la tourner, changez un programme, provoquez une crise, ou lisez comment elle a été construite.</p>
+  <nav class="sous-nav" aria-label="Sections">
+    <a href="#machine" data-v="machine">La machine</a>
+    <a href="#programme" data-v="programme">Changer le programme</a>
+    <a href="#fiction" data-v="fiction">Economic fiction</a>
+    <a href="#coulisses" data-v="coulisses">Comment on l'a construit</a>
+  </nav>
+</header>
+
+<section class="vue plan-bleu" id="v-machine" aria-label="La machine">
+  <div class="wrap">
+    <div class="commandes">
+      <div><label>Programme</label><span class="segm" id="m-qui" role="group" aria-label="Programme"></span></div>
+      <div><label>Année</label><span class="segm" id="m-an" role="group" aria-label="Année"></span></div>
+      <button class="rouages-b" id="rouages" aria-pressed="false">Voir les rouages</button>
+    </div>
+    <p class="etat-note" id="etat-note" hidden></p>
+    <section class="etabli" id="etabli" hidden aria-label="Rouages du modèle">
+      <h2>Les rouages</h2>
+      <p>Les lignes jaunes sur le schéma donnent les réglages qui font tourner chaque tuyau. Bougez-les : le modèle recalcule tout, ici même, pour le programme choisi et pour la France sans programme.</p>
+      <div class="curseurs" id="curseurs"></div>
+      <div class="lecture" id="lecture"></div>
+      <div class="actions"><button id="raz-m">Remettre les réglages d'origine</button><a href="#fiction">Tous les réglages et les crises</a></div>
+    </section>
+    <div class="plan">
+      <div class="schema"><svg id="svg" viewBox="0 0 1000 630" role="img" aria-label="Schéma des flux d'argent entre ménages, entreprises, administrations, marchés financiers et reste du monde"></svg>
+        <div class="legende"><span><i style="background:var(--trait-p)"></i>flux, épaisseur selon le montant</span><span><i style="background:var(--bleu-p)"></i>plus gros qu'une France sans programme</span><span><i style="background:var(--rouge-p)"></i>plus petit</span></div>
+      </div>
+      <aside class="fiche" id="fiche" aria-live="polite"></aside>
+    </div>
+    <p class="plan-pied">Cliquez sur un tuyau ou une case. Montants en milliards d'euros courants, ordres de grandeur : le circuit simplifie les comptes du modèle (une partie des cotisations est payée par les salariés, l'autre par les employeurs ; certaines dépenses sont laissées de côté).</p>
+  </div>
+</section>
+
+<main class="vue wrap ecran" id="v-atelier" hidden>
+  <div id="travail"></div>
+  <aside class="res panneau" id="res" aria-live="polite"></aside>
+</main>
+
+<section class="vue wrap" id="v-coulisses" hidden>
+  <article class="coulisses" id="coulisses"></article>
+</section>
+
+<script src="commun/resultats.js"></script>
+<script src="commun/france.js"></script>
+<script src="commun/moteur.js"></script>
+<script src="commun/programmes.js"></script>
+<script src="commun/site.js"></script>
+<script>
+{
+const F = FR, E = ENGINE, PG = PROGRAMMES, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+const ORIG = {}; PG.exampleProgs().slice(2).filter(p => F.QUI[p.id]).forEach(p => ORIG[p.id] = p);
+const clone = o => JSON.parse(JSON.stringify(o));
+const SH_G = { energie: 'Monde et énergie', recession: 'Monde et énergie', pandemie: 'Monde et énergie', commerce: 'Commerce mondial', dette: 'BCE et marchés', panique: 'Finance et crédit', demo: 'Long terme', climat: 'Long terme' };
+const ids = F.CANDIDATS.map(c => c.id);
+
+/* ================= État partagé par toutes les vues ================= */
+const q = new URLSearchParams(location.search).get('p');
+const pilotDef = P => { const p = { from: {} }; E.PILOT.forEach(k => { p[k.id] = k.abs ? P[k.abs] : k.def; p.from[k.id] = 2028; }); return p; };
+const S = { base: q && (ORIG[q] || q === 'vide') ? q : 'lfi', mesures: [], P: E.defaultParams(), shocks: E.SHOCKS.filter(s => !s.custom).map(s => ({ id: s.id, on: false, level: 1, year: 2029, opt: 0 })), an: 2032, vue: 'y', vueM: 2032, sel: 'conso', rouages: false };
+S.pilot = pilotDef(S.P);
+const D0 = E.defaultParams(); const PRM = {}; E.PARAMS.forEach(p => PRM[p.id] = p);
+function charger(id) { S.base = id; S.mesures = id === 'vide' ? [] : clone(ORIG[id].measures).map((m, i) => Object.assign(m, { _i: i })); let r = ''; S.mesures.forEach(m => { if (m.sec) r = m.sec; m._rub = r; }); }
+charger(S.base);
+const nomBase = () => S.base === 'vide' ? 'Votre programme' : F.QUI[S.base].nom;
+const modifs = () => S.mesures.filter(m => m._ajout || m.off || (ORIG[S.base] && m.lever && ORIG[S.base].measures[m._i] && ORIG[S.base].measures[m._i].value !== m.value)).length;
+const chocs = () => S.shocks.filter(s => s.on);
+const reglages = () => Object.keys(D0).filter(k => Math.abs(S.P[k] - D0[k]) > 1e-9).length;
+
+let RES = {};
+function calc() {
+  const P = S.P, B = E.baseline(P), sh = chocs(), pil = S.pilot;
+  const run = prog => E.simulate(P, B, E.buildImpulses(P, B, prog, sh, pil, 'central'), {});
+  RES = { vous: run({ measures: S.mesures }), origine: S.base === 'vide' ? null : run(ORIG[S.base]), sans: run(null) };
+  if (vue === 'machine') machine(); else if (vue === 'programme' || vue === 'fiction') resultats();
+}
+
+/* ================= La machine ================= */
+const NOEUDS = {
+  mar: { x: 30, y: 30, w: 210, h: 92, t: 'Marchés et BCE', s: 'prêteurs, banques, taux' },
+  apu: { x: 400, y: 30, w: 270, h: 92, t: 'Administrations', s: 'État, collectivités, Sécurité sociale' },
+  men: { x: 30, y: 300, w: 270, h: 112, t: 'Ménages', s: '31 millions de foyers, en dix dixièmes' },
+  ent: { x: 690, y: 300, w: 270, h: 112, t: 'Entreprises', s: 'grandes, ETI, PME, TPE' },
+  rdm: { x: 690, y: 530, w: 270, h: 80, t: 'Reste du monde', s: 'clients et fournisseurs' }
+};
+const FLUX = [
+  { k: 'emprunt', nom: 'Emprunts (déficit)', d: 'M240 56 L400 56', lx: 320, ly: 18, ta: 'middle', tag: 'dette → taux : 0,02' },
+  { k: 'interets', nom: 'Intérêts de la dette', d: 'M400 98 L240 98', lx: 320, ly: 128, ta: 'middle', tag: 'inflation → taux : 30 %' },
+  { k: 'epargne', nom: 'Épargne', d: 'M60 300 L60 122', lx: 72, ly: 158, ta: 'start', tag: 'précaution 0,35' },
+  { k: 'impM', nom: 'Impôts des ménages', d: 'M150 300 L410 122', lx: 236, ly: 238, ta: 'end', tag: 'revenu déclaré : élasticité 1,5' },
+  { k: 'presta', nom: 'Prestations et salaires publics', d: 'M460 122 L200 300', lx: 392, ly: 178, ta: 'start', tag: 'indexées : pensions 100 %, aides 90 %' },
+  { k: 'impE', nom: 'Impôts des entreprises', d: 'M850 300 L620 122', lx: 776, ly: 238, ta: 'start', tag: 'sociétés : élasticité 1,6' },
+  { k: 'commandes', nom: 'Commandes et aides publiques', d: 'M570 122 L800 300', lx: 720, ly: 250, ta: 'end', tag: 'éviction 0,35 (lecture offre)' },
+  { k: 'conso', nom: 'Consommation', d: 'M300 336 L690 336', lx: 495, ly: 296, ta: 'middle', tag: 'chaque dixième dépense de 98 % à 28 % · multiplicateur 1,3' },
+  { k: 'revenus', nom: 'Salaires et revenus', d: 'M690 384 L300 384', lx: 495, ly: 414, ta: 'middle', tag: 'part des salaires 66 % · Phillips 0,3' },
+  { k: 'importations', nom: 'Importations', d: 'M770 412 L770 530', lx: 758, ly: 458, ta: 'end', tag: '20 % de la consommation' },
+  { k: 'exportations', nom: 'Exportations', d: 'M880 530 L880 412', lx: 892, ly: 458, ta: 'start', tag: 'élasticité-prix 0,7' }
+];
+const TEXTES = {
+  conso: ['Ce que les ménages achètent aux entreprises.', "C'est le plus gros tuyau. Un ménage modeste dépense presque tout euro supplémentaire, un ménage aisé en épargne une grande part : donner 1 € aux premiers fait plus tourner la machine que donner 1 € aux seconds."],
+  revenus: ['Ce que les entreprises versent aux ménages : salaires, revenus des indépendants, dividendes, intérêts.', "Ce tuyau dépend de l'activité et du partage entre salaires et profits."],
+  impM: ["Impôt sur le revenu, CSG, TVA, taxes sur l'énergie et le patrimoine, cotisations salariales.", 'La TVA est payée par les ménages quand ils consomment : elle grossit quand la consommation grossit.'],
+  presta: ['Pensions, allocations, remboursements de soins, et salaires des agents publics.', "C'est le principal canal par lequel l'État soutient le revenu des ménages modestes."],
+  impE: ['Impôt sur les sociétés, impôts de production, cotisations patronales.', 'Baisser ces impôts laisse plus de marge aux entreprises, qui investissent ou embauchent, mais seulement en partie et avec retard.'],
+  commandes: ["Achats de l'État aux entreprises, investissement public, aides et subventions.", "Quand l'État commande, les entreprises produisent tout de suite : c'est le canal le plus direct de la dépense publique vers l'activité."],
+  importations: ["Ce que la France achète à l'étranger.", 'Une fuite du circuit : chaque euro dépensé en produits importés fait travailler une entreprise étrangère.'],
+  exportations: ["Ce que l'étranger achète aux entreprises françaises.", 'Dépend de la demande mondiale et des prix français par rapport à ceux des concurrents.'],
+  emprunt: ['Ce que les administrations empruntent chaque année : le déficit.', "Il s'ajoute à la dette. Plus la dette monte, plus les prêteurs demandent un taux élevé."],
+  interets: ['Ce que les administrations paient aux prêteurs.', "Plus de la moitié de la dette de l'État est détenue à l'étranger : une partie de ces intérêts sort du pays."],
+  epargne: ['Ce que les ménages mettent de côté, une fois consommé et payé leur logement.', 'Quand les ménages ont peur, ils épargnent plus et le tuyau de la consommation rétrécit.'],
+  men: ['Les ménages, du plus modeste au plus aisé.', "Barres : écart de pouvoir d'achat de chaque dixième avec une France sans programme."],
+  ent: ['Les entreprises de toutes tailles.', "Le taux de marge dit ce qu'il leur reste pour investir après salaires et impôts sur la production."],
+  apu: ["L'État, les collectivités et la Sécurité sociale.", "Le solde dit s'ils dépensent plus qu'ils n'encaissent (négatif) ou moins."],
+  mar: ["Les prêteurs de l'État, les banques et la Banque centrale européenne.", 'Le taux à dix ans de la France dépend du taux de la BCE, de l\'inflation et de la confiance dans la dette.'],
+  rdm: ['Les pays avec lesquels la France échange.', 'Balance commerciale : exportations moins importations, en % du PIB.']
+};
+const REGLES = { conso: 'Propension à consommer de chaque dixième, coefficient multiplicateur', revenus: 'Part des salaires, courbe de Phillips, SMIC', impM: 'Rendement des impôts, élasticité du revenu déclaré', presta: 'Indexation des pensions et prestations sur les prix', impE: "Élasticité de l'impôt sur les sociétés, effet emploi des baisses de cotisations", commandes: "Multiplicateur de la dépense publique, éviction en lecture offre", importations: "Contenu en importations de la consommation et de l'investissement", exportations: 'Demande mondiale, élasticité-prix', emprunt: "Sensibilité de l'écart de taux à la dette", interets: "Refinancement de 13 % de la dette par an, transmission de l'inflation aux taux", epargne: 'Épargne de précaution', men: 'Clés de répartition par dixième (Insee)', ent: 'Quatre tailles, seize secteurs', apu: 'Règles européennes : alerte au-delà de 3 % de déficit', mar: "Taux BCE piloté, écart de taux avec l'Allemagne", rdm: 'Partenaires : Allemagne, Italie, Espagne, États-Unis, Chine' };
+function idx(arr, k) { let v = 1; for (let s = 1; s <= k; s++) v *= 1 + arr[s] / 100; return v; }
+function flux(R) {
+  const k = F.A.indexOf(S.vueM), G = R.gdpN[k], G0 = R.gdpN[0], P = G / (G0 * idx(R.gdpG, k)), r = R.recI, d = R.depN;
+  return { conso: 0.526 * G0 * idx(R.cG, k) * P, revenus: G * (0.305 * R.wsh[k] / 66.3 + 0.175),
+    impM: r.ir[k] + r.csg[k] + r.tva[k] + r.acc[k] + r.cap[k] + 0.35 * r.cot[k], presta: d.presta[k] + d.salaires[k],
+    impE: r.is[k] + r.prod[k] + 0.65 * r.cot[k] + r.autres[k], commandes: d.fonct[k] + d.invest[k] + d.subv[k],
+    importations: 0.353 * G0 * idx(R.mG, k) * P, exportations: 0.339 * G0 * idx(R.xG, k) * P,
+    emprunt: Math.max(0, R.depMd[k] - R.recMd[k]), interets: d.interets[k], epargne: Math.max(0, R.sfHh[k] / 100 * G) };
+}
+const ep = v => Math.max(1.5, Math.min(10, Math.sqrt(v) * 0.26));
+const el = (tag, at, par) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; };
+const CURS = [['kappa', 'Coefficient multiplicateur', 'Amplifie les tours suivants de la dépense'], ['mpcScale', 'Propension à consommer', 'Part de chaque euro gagné que les ménages dépensent'], ['mc', 'Contenu en importations', "Part de la consommation achetée à l'étranger"], ['nairu', 'Chômage structurel (%)', "Le chômage vers lequel revient l'économie"], ['sDebt', 'Sensibilité des taux à la dette', 'Points de taux en plus par point de dette'], ['demLed', 'Lecture du long terme', "0 : l'offre décide · 1 : la demande décide"]];
+const fmtP = k => F.fmt(S.P[k], PRM[k].step < 1 ? 2 : 0);
+function machine() {
+  $('#m-qui').innerHTML = ids.map(i => `<button data-b="${i}" aria-pressed="${i === S.base}">${F.QUI[i].nom}</button>`).join('') + (S.base === 'vide' ? '<button data-b="vide" aria-pressed="true">Votre programme</button>' : '');
+  $('#m-an').innerHTML = [2028, 2030, 2032, 2037].map(a => `<button data-a="${a}" aria-pressed="${a === S.vueM}">${a}</button>`).join('');
+  const nm = modifs(), nc = chocs().length, nr = reglages(), bits = [];
+  if (nm) bits.push(nm + ' mesure' + (nm > 1 ? 's' : '') + ' changée' + (nm > 1 ? 's' : '')); if (nc) bits.push(nc + ' crise' + (nc > 1 ? 's' : '')); if (nr) bits.push(nr + ' réglage' + (nr > 1 ? 's' : '') + ' modifié' + (nr > 1 ? 's' : ''));
+  $('#etat-note').hidden = !bits.length; $('#etat-note').textContent = 'Le schéma montre votre version : ' + bits.join(', ') + '.';
+  $('#etabli').hidden = !S.rouages; $('#rouages').setAttribute('aria-pressed', S.rouages); $('#svg').classList.toggle('rouages', S.rouages);
+  if (S.rouages) {
+    if (!$('#curseurs').children.length) $('#curseurs').innerHTML = CURS.map(c => { const p = PRM[c[0]]; return `<div class="curseur"><label for="c-${c[0]}">${c[1]}<output id="o-${c[0]}"></output></label><input type="range" id="c-${c[0]}" data-k="${c[0]}" min="${p.min}" max="${p.max}" step="${p.step}"><small>${c[2]}</small></div>`; }).join('');
+    CURS.forEach(c => { $('#c-' + c[0]).value = S.P[c[0]]; $('#o-' + c[0]).textContent = fmtP(c[0]); });
+    const i = F.A.indexOf(2032), V = RES.vous, R0 = RES.sans;
+    $('#lecture').innerHTML = `<span>En 2032 avec ces réglages :</span><span>PIB<b>${F.spct(V.y[i])}</b></span><span>chômage<b>${F.pct(V.u[i])}</b></span><span>dette<b>${F.pct(V.debt[i], 0)}</b></span><span>sans programme : chômage ${F.pct(R0.u[i])}, dette ${F.pct(R0.debt[i], 0)}</span>`;
+  }
+  dessiner(); ficheM();
+}
+function dessiner() {
+  const svg = $('#svg'); svg.innerHTML = '';
+  const defs = el('defs', {}, svg);
+  [['w', '#E8EEFF'], ['b', '#8FB2FF'], ['r', '#FF5A4E']].forEach(c => { const m = el('marker', { id: 'fl-' + c[0], viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 3.2, markerHeight: 3.2, orient: 'auto-start-reverse', markerUnits: 'strokeWidth' }, defs); el('path', { d: 'M0 0 L10 5 L0 10 z', fill: c[1] }, m); });
+  const fp = flux(RES.vous), fr = flux(RES.sans), g = el('g', {}, svg);
+  FLUX.forEach(f => {
+    const v = fp[f.k], v0 = fr[f.k], dv = v - v0, rel = v0 ? dv / v0 : 0;
+    const col = Math.abs(rel) < 0.02 || Math.abs(dv) < 2 ? '#E8EEFF' : dv > 0 ? '#8FB2FF' : '#FF5A4E', mk = col === '#E8EEFF' ? 'w' : dv > 0 ? 'b' : 'r';
+    const gg = el('g', { class: 'flux' + (S.sel === f.k ? ' sel' : ''), tabindex: 0, role: 'button', 'aria-label': f.nom + ' : ' + F.fmt(v, 0) + ' milliards' }, g);
+    el('path', { d: f.d, class: 'l', stroke: col, 'stroke-width': ep(v), 'marker-end': 'url(#fl-' + mk + ')' }, gg);
+    el('path', { d: f.d, class: 'anim', stroke: '#0B1747', 'stroke-width': Math.max(1, ep(v) * 0.35) }, gg);
+    el('text', { x: f.lx, y: f.ly, 'text-anchor': f.ta }, gg).textContent = f.nom;
+    const t2 = el('text', { x: f.lx, y: f.ly + 15, class: 'd', 'text-anchor': f.ta }, gg);
+    el('tspan', { fill: '#fff' }, t2).textContent = F.fmt(v, 0) + ' Md€';
+    if (Math.abs(dv) >= 2) el('tspan', { fill: col }, t2).textContent = '  ' + (dv > 0 ? '+' : '−') + F.fmt(Math.abs(dv), 0);
+    el('text', { x: f.lx, y: f.ly + 30, class: 'tag', 'text-anchor': f.ta }, gg).textContent = f.tag;
+    gg.addEventListener('click', () => { S.sel = f.k; dessiner(); ficheM(); });
+    gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.sel = f.k; dessiner(); ficheM(); } });
+  });
+  Object.keys(NOEUDS).forEach(k => {
+    const n = NOEUDS[k], gg = el('g', { class: 'noeud' + (S.sel === k ? ' sel' : ''), tabindex: 0, role: 'button', 'aria-label': n.t }, svg);
+    el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, class: 'cadre' }, gg);
+    el('text', { x: n.x + 14, y: n.y + 28, class: 't' }, gg).textContent = n.t;
+    el('text', { x: n.x + 14, y: n.y + 47, class: 's' }, gg).textContent = n.s;
+    const V = RES.vous, R0 = RES.sans, i = F.A.indexOf(S.vueM);
+    if (k === 'men') { const v = V.dec.map(s => s[i]), m = Math.max(2, Math.max.apply(null, v.map(Math.abs))); v.forEach((x, d) => { const h = Math.abs(x) / m * 22, y0 = n.y + 84; el('rect', { x: n.x + 14 + d * 22, y: x >= 0 ? y0 - h : y0, width: 16, height: Math.max(1, h), fill: x >= 0 ? '#8FB2FF' : '#FF5A4E' }, gg); }); el('line', { x1: n.x + 12, x2: n.x + 232, y1: n.y + 84, y2: n.y + 84, stroke: 'rgba(232,238,255,.4)' }, gg); }
+    else el('text', { x: n.x + 14, y: n.y + 72, class: 's', style: 'fill:#fff;font-weight:600' }, gg).textContent = { ent: 'marge ' + F.pct(V.margin[i]) + ' (' + F.pct(R0.margin[i]) + ')', apu: 'solde ' + F.pct(-V.def[i]) + ' du PIB (' + F.pct(-R0.def[i]) + ')', mar: 'taux à 10 ans ' + F.pct(V.oat[i]) + ' (' + F.pct(R0.oat[i]) + ')', rdm: 'balance ' + F.pct(V.bal[i]) + ' du PIB (' + F.pct(R0.bal[i]) + ')' }[k];
+    gg.addEventListener('click', () => { S.sel = k; dessiner(); ficheM(); });
+    gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.sel = k; dessiner(); ficheM(); } });
+  });
+}
+function ficheM() {
+  const T = TEXTES[S.sel], nomP = nomBase();
+  let h;
+  if (NOEUDS[S.sel]) h = `<h2>${NOEUDS[S.sel].t}</h2><p class="quoi">${T[0]}</p><p class="explique">${T[1]}</p><div id="fg"></div>`;
+  else { const f = FLUX.find(x => x.k === S.sel), v = flux(RES.vous)[S.sel], v0 = flux(RES.sans)[S.sel], dv = v - v0;
+    h = `<h2>${f.nom}</h2><p class="quoi">${T[0]}</p><div class="mesure"><div><b>${F.fmt(v, 0)}</b><span>Md€ en ${S.vueM}, ${nomP}</span></div><div><b>${F.fmt(v0, 0)}</b><span>Md€, sans programme</span></div></div>
+      <p class="delta ${Math.abs(dv) < 2 ? '' : dv > 0 ? 'up' : 'down'}">${Math.abs(dv) < 2 ? 'Presque pas de différence' : (dv > 0 ? 'Plus gros de ' : 'Plus petit de ') + F.fmt(Math.abs(dv), 0) + ' Md€, soit ' + F.spct(dv / v0 * 100)}</p><p class="explique">${T[1]}</p>`; }
+  $('#fiche').innerHTML = h + `<div class="regle"><b>Dans le modèle</b>${REGLES[S.sel]}</div>`;
+  const fg = $('#fg');
+  if (fg) { if (S.sel === 'men') F.dixiemes(fg, RES.vous.dec.map(s => s[F.A.indexOf(S.vueM)]), { hauteur: 190, euros: F.R.menages });
+    else { const k = { ent: 'margin', apu: 'def', mar: 'oat', rdm: 'bal' }[S.sel]; F.courbes(fg, { series: [{ nom: nomP, data: RES.vous[k], role: 'focus' }, { nom: 'Sans programme', data: RES.sans[k], role: 'ref' }], unite: '%', hauteur: 190, etiquettes: false }); } }
+}
+$('#m-qui').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.b === S.base) return; charger(b.dataset.b); calc(); };
+$('#m-an').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.vueM = +b.dataset.a; machine(); };
+$('#rouages').onclick = () => { S.rouages = !S.rouages; machine(); };
+$('#curseurs').oninput = e => { const k = e.target.dataset.k; if (!k) return; S.P[k] = +e.target.value; $('#o-' + k).textContent = fmtP(k); clearTimeout(S._t); S._t = setTimeout(calc, 40); };
+$('#raz-m').onclick = () => { CURS.forEach(c => S.P[c[0]] = D0[c[0]]); calc(); };
+
+/* ================= Résultats (changer le programme, economic fiction) ================= */
+const RDB = E.D.dec.rdb, grp = (R, t, a, b) => { let n = 0, w = 0; for (let d = a; d < b; d++) { n += RDB[d] * R.dec[d][t]; w += RDB[d]; } return n / w; };
+const LIGNES = [['y', 'Richesse produite, écart', v => F.spct(v)], ['u', 'Chômage', v => F.pct(v)], ['dE', 'Emplois, écart', v => Math.abs(v) < 5 ? '0' : (v >= 0 ? '+' : '−') + F.milliers(v)],
+  ['def', 'Déficit public', v => F.pct(v)], ['debt', 'Dette publique', v => F.pct(v, 0)], ['infl', 'Inflation', v => F.pct(v)], ['b10', '10 % les plus modestes', v => F.spct(v)], ['h10', '10 % les plus aisés', v => F.spct(v)]];
+const lit = (R, k, t) => k === 'b10' ? grp(R, t, 0, 1) : k === 'h10' ? grp(R, t, 9, 10) : R[k][t];
+function resultats() {
+  const t = F.A.indexOf(S.an), sh = chocs().map(s => E.SHOCKS.find(d => d.id === s.id).nom), al = RES.vous.alerts[t];
+  $('#res').innerHTML = `<h2>Résultat</h2><div class="annees" id="r-an">${[2028, 2030, 2032, 2037].map(a => `<button data-a="${a}" aria-pressed="${a === S.an}">${a}</button>`).join('')}</div>
+    <table class="kpi"><thead><tr><th></th><th><span class="sw" style="background:var(--bleu2)"></span>Votre version</th>${RES.origine ? '<th><span class="sw" style="background:#a08534"></span>' + nomBase() + ', origine</th>' : ''}<th><span class="sw" style="background:var(--fr-ref)"></span>Sans programme</th></tr></thead><tbody>
+    ${LIGNES.map(l => `<tr><td>${l[1]}</td><td class="vous">${l[2](lit(RES.vous, l[0], t))}</td>${RES.origine ? '<td>' + l[2](lit(RES.origine, l[0], t)) + '</td>' : ''}<td>${l[2](lit(RES.sans, l[0], t))}</td></tr>`).join('')}</tbody></table>
+    <select id="r-vue" aria-label="Courbe affichée">${[['y', 'Richesse produite, écart en %'], ['u', 'Chômage, %'], ['def', 'Déficit, % du PIB'], ['debt', 'Dette, % du PIB'], ['infl', 'Inflation, %']].map(o => `<option value="${o[0]}"${o[0] === S.vue ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>
+    <div id="r-g"></div>
+    ${al.length ? '<p class="alerte">' + al.map(x => x.txt.replace(/(\d)\.(\d)/g, '$1,$2')).join('<br>') + '</p>' : ''}
+    ${sh.length ? '<p class="chocs-actifs">Crises en cours : ' + sh.join(', ') + '. Elles s\'appliquent aux trois colonnes.</p>' : ''}
+    <a class="voir" href="#machine">Voir ce que ça change dans la machine</a>`;
+  const ser = [{ nom: 'Votre version', data: RES.vous[S.vue], role: 'focus' }];
+  if (RES.origine) ser.push({ nom: 'Origine', data: RES.origine[S.vue], role: 'autre', couleur: '#a08534' });
+  ser.push({ nom: 'Sans programme', data: RES.sans[S.vue], role: 'ref' });
+  F.courbes($('#r-g'), { series: ser, unite: '%', hauteur: 210, zero: S.vue === 'y', signe: S.vue === 'y', dec: S.vue === 'debt' ? 0 : 1 });
+  $('#r-an').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.an = +b.dataset.a; resultats(); };
+  $('#r-vue').onchange = e => { S.vue = e.target.value; resultats(); };
+}
+
+/* ================= Changer le programme ================= */
+const fmtV = v => F.fmt(v, Math.abs(v) < 10 && v % 1 ? 2 : (v % 1 ? 1 : 0));
+function ongletProgramme() {
+  const rubs = []; S.mesures.forEach(m => { const r = m._ajout ? 'Vos mesures' : (m._rub || 'Mesures'); if (rubs.indexOf(r) < 0) rubs.push(r); });
+  const ligne = (m, j) => {
+    const lev = m.lever && E.LEV[m.lever], orig = !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i];
+    const nom = m.nom || (lev ? lev.nom : 'Mesure'), modif = orig && lev && orig.value !== m.value;
+    const src = m._ajout ? '' : `<span class="src ${m.src || 'e'}">${m.src === 'c' ? 'chiffré par le candidat' : m.src === 'm' ? 'effet calculé par le modèle' : 'ordre de grandeur du modèle'}</span>`;
+    const val = lev ? `<span class="val"><input type="number" data-j="${j}" value="${m.value}" step="${lev.step}" min="${lev.min}" max="${lev.max}" aria-label="Montant : ${nom}"> ${lev.unit} · ${m.start}</span>` : `<span class="val">${m.start || ''}</span>`;
+    return `<div class="mes${m.off ? ' off' : ''}"><input type="checkbox" data-j="${j}" ${m.off ? '' : 'checked'} aria-label="${m.off ? 'Remettre' : 'Retirer'} : ${nom}"><span class="nom">${nom}${src}${modif ? '<span class="modif">modifiée</span>' : ''}${m._ajout ? ' <button class="suppr" data-sup="' + j + '">supprimer</button>' : ''}</span>${val}</div>`;
+  };
+  const groupes = [...new Set(E.LEVERS.map(l => l.g))];
+  $('#travail').innerHTML = `<section class="panneau"><h2>Partir de</h2><p class="aide">Un programme de candidat, que vous modifiez mesure par mesure, ou une page blanche pour composer le vôtre.</p>
+    <div class="chips" id="bases">${ids.map(i => `<button data-b="${i}" aria-pressed="${i === S.base}">${F.nomComplet(i)}</button>`).join('')}<button class="vide" data-b="vide" aria-pressed="${S.base === 'vide'}">Page blanche : créer votre programme</button></div></section>
+    <section class="panneau"><h2>${S.base === 'vide' ? 'Votre programme' : 'Les mesures'}</h2>
+    <p class="aide">${S.base === 'vide' ? 'Ajoutez des mesures avec le formulaire ci-dessous. Le résultat se met à jour à chaque ajout.' : 'Décochez une mesure pour la retirer, changez un montant pour la modifier. Les mesures sans montant modifiable (barèmes, assiettes) se cochent ou se décochent.'}</p>
+    ${S.mesures.length ? '<div class="barre-outils"><button id="tout-on">Tout cocher</button><button id="tout-off">Tout décocher</button>' + (S.base !== 'vide' ? '<button id="retour">Revenir au programme d\'origine</button>' : '') + '</div>' : ''}
+    ${rubs.map(r => `<div class="rub"><h3>${r}</h3>${S.mesures.map((m, j) => ((m._ajout ? 'Vos mesures' : (m._rub || 'Mesures')) === r ? ligne(m, j) : '')).join('')}</div>`).join('')}
+    <div class="rub"><h3>Ajouter une mesure</h3>
+      <div class="ajout"><div><label for="a-lev">Levier</label><select id="a-lev">${groupes.map(g => `<optgroup label="${g}">${E.LEVERS.filter(l => l.g === g).map(l => `<option value="${l.id}">${l.nom}</option>`).join('')}</optgroup>`).join('')}</select></div>
+      <div><label for="a-val">Montant</label><input id="a-val" type="number"></div>
+      <div><label for="a-deb">Départ</label><select id="a-deb">${[2027, 2028, 2029, 2030, 2031, 2032].map(a => `<option${a === 2028 ? ' selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div><label for="a-ramp">Montée en charge</label><select id="a-ramp">${[1, 2, 3, 4, 5].map(n => `<option value="${n}">${n} an${n > 1 ? 's' : ''}</option>`).join('')}</select></div>
+      <button id="a-ok">Ajouter</button><p class="aide-l" id="a-aide"></p></div></div></section>`;
+  const majAide = () => { const l = E.LEV[$('#a-lev').value]; $('#a-val').min = l.min; $('#a-val').max = l.max; $('#a-val').step = l.step; if (!$('#a-val').value) $('#a-val').value = l.step >= 1 ? 10 * l.step : l.step * 4; $('#a-aide').textContent = 'Unité : ' + l.unit + '. Plage : de ' + fmtV(l.min) + ' à ' + fmtV(l.max) + ". Un montant positif augmente le levier (plus d'impôt, plus de dépense…)."; };
+  $('#a-lev').onchange = () => { $('#a-val').value = ''; majAide(); }; majAide();
+  $('#a-ok').onclick = () => { const l = E.LEV[$('#a-lev').value], v = +$('#a-val').value; if (!v) { $('#a-aide').textContent = 'Indiquez un montant différent de zéro.'; return; }
+    S.mesures.push({ lever: l.id, value: Math.max(l.min, Math.min(l.max, v)), start: +$('#a-deb').value, ramp: +$('#a-ramp').value, nom: l.nom + ' : ' + (v > 0 ? '+' : '') + fmtV(v) + ' ' + l.unit, _ajout: 1 }); ongletProgramme(); calc(); };
+  $('#bases').onclick = e => { const b = e.target.closest('button'); if (!b) return; charger(b.dataset.b); ongletProgramme(); calc(); };
+  const tv = $('#travail');
+  tv.onchange = e => { const j = e.target.dataset.j; if (j === undefined) return; const m = S.mesures[+j];
+    if (e.target.type === 'checkbox') { m.off = !e.target.checked; e.target.closest('.mes').classList.toggle('off', m.off); }
+    else { const l = E.LEV[m.lever]; m.value = Math.max(l.min, Math.min(l.max, +e.target.value)); ongletProgramme(); }
+    calc(); };
+  tv.onclick = e => { const s = e.target.dataset.sup; if (s !== undefined) { S.mesures.splice(+s, 1); ongletProgramme(); calc(); }
+    if (e.target.id === 'tout-on' || e.target.id === 'tout-off') { S.mesures.forEach(m => m.off = e.target.id === 'tout-off'); ongletProgramme(); calc(); }
+    if (e.target.id === 'retour') { charger(S.base); ongletProgramme(); calc(); } };
+  tv.oninput = null;
+}
+
+/* ================= Economic fiction ================= */
+function ongletFiction() {
+  const groupes = E.SHOCK_GROUPS.filter(g => g !== 'Secteurs');
+  const choc = s => { const d = E.SHOCKS.find(x => x.id === s.id);
+    return `<div class="choc"><input type="checkbox" data-c="${s.id}" ${s.on ? 'checked' : ''} aria-label="${d.nom}"><span class="nom">${d.nom}</span><p class="desc">${d.desc.length > 180 ? d.desc.slice(0, d.desc.lastIndexOf(' ', 176)) + '…' : d.desc}</p>
+      <div class="reg" ${s.on ? '' : 'hidden'}><span class="seg" data-c="${s.id}">${(d.lv || []).map((l, i) => `<button data-l="${i}" aria-pressed="${i === s.level}">${l}</button>`).join('')}</span>
+      <select data-cy="${s.id}" aria-label="Année de la crise">${[2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034].map(a => `<option${a === s.year ? ' selected' : ''}>${a}</option>`).join('')}</select>
+      ${d.opts ? `<select data-co="${s.id}" aria-label="Variante">${d.opts.map((o, i) => `<option value="${i}"${i === s.opt ? ' selected' : ''}>${o}</option>`).join('')}</select>` : ''}</div></div>`; };
+  const pg = [...new Set(E.PARAMS.filter(p => p.simple).map(p => p.group))];
+  const curseur = (id, lab, min, max, step, val, def, aide, pil) => `<div class="var"><label for="v-${id}">${lab}<output class="${Math.abs(val - def) > 1e-9 ? 'chg' : ''}">${F.fmt(val, step < 0.01 ? 3 : step < 0.1 ? 2 : step < 1 ? 1 : 0)}</output></label><input type="range" id="v-${id}" ${pil ? 'data-pil' : 'data-p'}="${id}" min="${min}" max="${max}" step="${step}" value="${val}">${aide ? '<small>' + aide + '</small>' : ''}</div>`;
+  $('#travail').innerHTML = `<div class="cols2"><section class="panneau"><h2>Les crises</h2><p class="aide">Imaginez la crise. Chacune a trois intensités et une année ; elles se combinent. Elles s'appliquent au programme choisi (${S.base === 'vide' ? 'votre programme' : F.nomComplet(S.base)}) et à la France sans programme.</p>
+    ${groupes.map(g => { const l = S.shocks.filter(s => { const d = E.SHOCKS.find(x => x.id === s.id); return (d.g || SH_G[d.id]) === g; }); return l.length ? `<details class="grp" open><summary>${g}</summary>${l.map(choc).join('')}</details>` : ''; }).join('')}
+    <div class="barre-outils"><button id="chocs-raz">Retirer toutes les crises</button></div></section>
+    <section class="panneau"><h2>Les variables</h2><p class="aide">Les réglages du mode simple du modèle. Valeur par défaut en bleu, valeur changée en rouge.</p>
+    ${pg.map(g => `<details class="grp"${g === 'Demande' || g === 'Multiplicateurs' ? ' open' : ''}><summary>${g}</summary>${E.PARAMS.filter(p => p.simple && p.group === g).map(p => curseur(p.id, p.label, p.min, p.max, p.step, S.P[p.id], D0[p.id], p.help)).join('')}</details>`).join('')}
+    <details class="grp"><summary>Pilotage direct</summary>${E.PILOT.filter(k => !k.part).map(k => curseur(k.id, k.nom + ' (' + k.unit + ')', k.min, k.max, k.step, S.pilot[k.id], k.abs ? S.P[k.abs] : k.def, 'À partir de 2028', true)).join('')}</details>
+    <div class="barre-outils"><button id="var-raz">Remettre les réglages d'origine</button></div></section></div>`;
+  const tv = $('#travail');
+  tv.onchange = e => { const c = e.target.dataset.c, cy = e.target.dataset.cy, co = e.target.dataset.co;
+    if (c && e.target.type === 'checkbox') { const s = S.shocks.find(x => x.id === c); s.on = e.target.checked; e.target.closest('.choc').querySelector('.reg').hidden = !s.on; calc(); }
+    if (cy) { S.shocks.find(x => x.id === cy).year = +e.target.value; calc(); }
+    if (co) { S.shocks.find(x => x.id === co).opt = +e.target.value; calc(); } };
+  tv.oninput = e => { const p = e.target.dataset.p, pl = e.target.dataset.pil; if (p === undefined && pl === undefined) return; const v = +e.target.value;
+    if (p !== undefined) S.P[p] = v; else S.pilot[pl] = v;
+    const o = e.target.closest('.var').querySelector('output'), st = +e.target.step; o.textContent = F.fmt(v, st < 0.01 ? 3 : st < 0.1 ? 2 : st < 1 ? 1 : 0);
+    const k = pl !== undefined && E.PILOT.find(x => x.id === pl), def = p !== undefined ? D0[p] : (k.abs ? S.P[k.abs] : k.def); o.classList.toggle('chg', Math.abs(v - def) > 1e-9);
+    clearTimeout(S._t); S._t = setTimeout(calc, 60); };
+  tv.onclick = e => { const sg = e.target.closest('.seg'); if (sg && e.target.dataset.l !== undefined) { S.shocks.find(x => x.id === sg.dataset.c).level = +e.target.dataset.l; sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.target)); calc(); }
+    if (e.target.id === 'chocs-raz') { S.shocks.forEach(s => s.on = false); ongletFiction(); calc(); }
+    if (e.target.id === 'var-raz') { S.P = E.defaultParams(); S.pilot = pilotDef(S.P); ongletFiction(); calc(); } };
+}
+
+/* ================= Comment on l'a construit ================= */
+function coulisses() {
+  $('#coulisses').innerHTML = `
+  <h2>Fait par un journaliste, avec une IA</h2>
+  <div class="ia"><p>Ce simulateur a été construit par un journaliste économique, sans équipe d'économistes ni de développeurs. Il n'aurait pas pu exister sans l'intelligence artificielle : il a été conçu et codé avec Claude, l'IA d'Anthropic.</p>
+  <p>Le partage des rôles : le journaliste a posé les questions, fait les choix de modélisation et soulevé les objections, comme sur le long terme ou sur le multiplicateur. L'IA a proposé les calibrages et leurs sources, écrit le code, testé le modèle comme l'auraient fait des économistes de chaque bord, et corrigé ce qui ne tenait pas.</p></div>
+  <p>Le résultat est un modèle néo-keynésien annuel de l'économie française. Il ne prédit pas l'avenir : il compare, toutes choses égales par ailleurs, une France qui applique un programme à une France qui prolonge le budget 2027 sans rien changer.</p>
+  <h2>Les étapes</h2>
+  <ol class="frise">
+    <li><time>10 novembre 2026</time><b>Première version</b>Un modèle annuel de 2026 à 2037 : ménages en dix dixièmes (actifs et retraités), quatre tailles d'entreprises et seize secteurs, l'État, les collectivités et la Sécurité sociale séparés, la BCE, les marchés et le commerce extérieur.</li>
+    <li><time>14 novembre</time><b>Le site, et une lecture « à la Steve Keen »</b>Mise en ligne, mesures cochables, pouvoir d'achat par groupes de ménages. Ajout des soldes financiers par secteur, de la part des salaires, de la dette détenue à l'étranger et de la dette privée.</li>
+    <li><time>16 novembre</time><b>Une objection de fond sur le long terme</b>Toutes les trajectoires revenaient au même point après 2030, comme si l'économie se stabilisait toute seule. Le modèle calcule désormais deux lectures, l'une tirée par l'offre, l'autre par la demande ; le résultat central est leur moyenne, la fourchette va de l'une à l'autre.</li>
+    <li><time>16 novembre, le soir</time><b>Premier banc d'essai</b>Le modèle a été testé « comme le ferait un économiste de chaque bord », avec des mesures extrêmes dans tous les sens. Huit défauts, huit corrections : multiplicateur réglable selon la lecture, taux qui réagissent en partie à l'inflation, temps de travail payé, limites de forme exponentielle (surchauffe, chômage plancher à 3 %, marchés plus nerveux au-delà de 120 % de dette).</li>
+    <li><time>17 novembre</time><b>Second banc d'essai, face aux chiffrages de l'OFCE</b>Ce qui était trop beau a été recalé : effet des heures en plus étalé dans le temps, retraite, immigration, SMIC, pôle public bancaire, blocage des prix, droits de douane.</li>
+    <li><time>16 au 21 novembre</time><b>Les programmes</b>Extrapolations des programmes d'Édouard Philippe, de David Lisnard et de Dominique de Villepin, à côté de ceux de La France insoumise et du Rassemblement national.</li>
+    <li><time>1<sup>er</sup> décembre</time><b>De nouvelles crises</b>Rachats de dette par la BCE, bouclier contre les attaques des marchés, droits de douane américains et chinois, krach immobilier, crise bancaire, grand mouvement social, bulle de l'IA, guerre et paix en Europe.</li>
+    <li><time>2 et 3 décembre</time><b>Données de départ mises à jour, et ce site</b>Une version pour le grand public, plus simple à l'entrée, avec toujours le modèle complet derrière.</li>
+  </ol>
+  <h2>Les choix assumés</h2>
+  <table><tbody>
+    <tr><th>Famille de modèle</th><td>Néo-keynésien : la demande compte, à court terme et, dans une des deux lectures, à long terme. Les modèles néoclassiques, où l'économie revient toujours à son équilibre, ont été écartés.</td></tr>
+    <tr><th>Multiplicateur</th><td>Plutôt élevé, vu une croissance presque à l'arrêt : 1 € de dépense publique fait environ 1 € de PIB la première année au résultat central (0,77 en lecture offre, 1,29 en lecture demande). L'OFCE donne 1 à 1,3 en bas de cycle.</td></tr>
+    <tr><th>Courbe de Phillips</th><td>Faible (pente 0,3) : son fondement empirique est jugé fragile.</td></tr>
+    <tr><th>Chiffrages</th><td>Toujours ceux du candidat quand ils existent, encadrés par un rendement plus faible (−25 %) et plus fort (+10 %). Ce que le candidat ne chiffre pas reçoit un ordre de grandeur, signalé comme tel.</td></tr>
+    <tr><th>Point de comparaison</th><td>Le budget 2027 prolongé à politique inchangée. Les mesures s'appliquent à partir de juillet 2027.</td></tr>
+  </tbody></table>
+  <h2>Ce que le modèle ne sait pas faire</h2>
+  <ul><li>Lire l'économie trimestre par trimestre, ou région par région.</li><li>Isoler le 1 % le plus riche : le dernier dixième n'est pas encore coupé en deux.</li><li>Prévoir un effet de confiance : une baisse du déficit ne fait pas baisser les taux d'elle-même.</li><li>Remplacer un chiffrage officiel : les programmes sont des extrapolations.</li></ul>
+  <h2>Les vérifications</h2>
+  <ul><li>Identités comptables exactes : dépenses moins recettes égalent le déficit, les soldes des secteurs s'annulent.</li><li>Aucune valeur aberrante sur 678 jeux de réglages poussés aux bornes.</li><li>Une même crise a le même effet quelle que soit l'année où elle tombe ; une relance de deux ans ne laisse pas d'effet permanent.</li></ul>
+  <h2>Aller au fond</h2>
+  <p class="liens"><a class="bouton" href="https://ctronchon-prog.github.io/Simulateur-economie-France-/methode.html">La méthode complète et les sources</a><a class="bouton sec" href="https://ctronchon-prog.github.io/Simulateur-economie-France-/reglages.html">Les 148 réglages du mode expert</a><a class="bouton sec" href="https://github.com/ctronchon-prog/Simulateur-economie-France-">Le code du modèle</a></p>`;
+}
+
+/* ================= Navigation entre les vues ================= */
+let vue = 'machine';
+function route() {
+  const h = location.hash.slice(1); vue = ['machine', 'programme', 'fiction', 'coulisses'].indexOf(h) >= 0 ? h : 'machine';
+  document.querySelectorAll('.sous-nav a').forEach(a => { if (a.dataset.v === vue) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#v-machine').hidden = vue !== 'machine'; $('#v-atelier').hidden = vue !== 'programme' && vue !== 'fiction'; $('#v-coulisses').hidden = vue !== 'coulisses';
+  if (vue === 'programme') ongletProgramme(); else if (vue === 'fiction') ongletFiction(); else if (vue === 'coulisses') coulisses();
+  calc();
+}
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>

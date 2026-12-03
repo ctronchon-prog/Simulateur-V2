@@ -16,9 +16,7 @@ const CANDIDATS = [
   { id: 'philippe', prenom: 'Édouard', nom: 'Philippe', parti: 'Horizons', ini: 'ÉP' },
   { id: 'villepin', prenom: 'Dominique', nom: 'de Villepin', parti: 'La France humaniste', ini: 'DV' }
 ];
-const REPERES = [
-  { id: 'avantgarde', prenom: '', nom: 'Institut Avant-garde', parti: "« L'ajustement sans les larmes », think tank", ini: 'IA', repere: true }
-];
+const REPERES = []; // repère Avant-garde retiré du site le 3 décembre 2026
 const TOUS = CANDIDATS.concat(REPERES);
 const QUI = {}; TOUS.forEach(c => QUI[c.id] = c);
 QUI.ref = { id: 'ref', prenom: '', nom: 'Sans changement', parti: 'Budget 2027 prolongé à politique inchangée', ini: '=' };
@@ -133,10 +131,11 @@ const GLOSSAIRE = {
   apport: ['Apport d\'une mesure', "On recalcule le programme sans cette mesure : la différence est son apport. Les mesures se renforcent ou se contrarient entre elles, d'où une ligne « effet d'ensemble »."]
 };
 
-/* ---------- Seuils de niveau de vie (€ par an et par unité de consommation, 2023) ----------
-   D1, médiane et D9 : Insee, 2023 (13 460, 25 760, 46 960). Seuils intermédiaires interpolés
-   sur la forme de la distribution 2021 (Insee Références 2024) : approchés. */
-const SEUILS = [13460, 17150, 20330, 23080, 25760, 28800, 32260, 37410, 46960];
+/* ---------- Seuils de niveau de vie (€ par an et par unité de consommation, 2024) ----------
+   D1, médiane et D9 : Insee, niveaux de vie 2024 (13 970, 26 740, 48 580 €). Seuils intermédiaires interpolés
+   sur la forme de la distribution 2021 (Insee Références 2024) : approchés.
+   Unités de consommation : 1 pour le premier adulte, 0,5 par personne de 14 ans ou plus, 0,3 par enfant plus jeune. */
+const SEUILS = [13970, 17800, 21100, 23960, 26740, 29870, 33440, 38740, 48580];
 const dixiemeDe = nvAnnuel => { let d = 0; while (d < 9 && nvAnnuel >= SEUILS[d]) d++; return d; }; // 0 à 9
 const uc = (adultes, ados, enfants) => 1 + 0.5 * (Math.max(1, adultes) - 1 + ados) + 0.3 * enfants;
 

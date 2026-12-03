@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{site} · Comparer les programmes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun/site.css">
+<style>
+.annees{display:inline-flex;gap:4px;margin-top:18px;background:#fff;padding:4px;border:1px solid var(--trait)}
+.annees button{border:0;background:none;padding:6px 14px;cursor:pointer;font-weight:700}
+.annees button[aria-pressed=true]{background:var(--encre);color:#fff}
+.annees-l{font-size:13.5px;color:var(--encre2);margin-left:10px}
+.jeu{display:grid;grid-template-columns:320px minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;padding-bottom:40px}
+@media (max-width:920px){.jeu{grid-template-columns:minmax(0,1fr)}}
+.questions{list-style:none;margin:0;padding:0;position:sticky;top:74px}
+@media (max-width:920px){.questions{position:static;display:flex;overflow-x:auto;gap:8px;padding-bottom:6px}.questions li{flex:0 0 230px}}
+.questions button{display:block;width:100%;text-align:left;border:0;border-left:4px solid transparent;background:none;padding:11px 14px;cursor:pointer;font-size:16px;line-height:1.3}
+.questions button:hover{background:#fff}
+.questions button[aria-current=true]{background:#fff;border-left-color:var(--rouge);font-weight:700}
+.questions small{display:block;font-size:13px;color:var(--encre2);font-weight:400;margin-top:2px}
+.reponse{background:#fff;border:1px solid var(--trait);padding:clamp(18px,3vw,34px);min-width:0}
+.reponse h2{font:700 clamp(26px,3vw,38px)/1.12 var(--titre);margin:0 0 8px;letter-spacing:-.01em}
+.reponse .def{color:var(--encre2);margin:0 0 18px;font-size:16px;max-width:68ch}
+.reponse h3.sec{font:700 18px/1.3 var(--titre);margin:26px 0 4px}
+.reponse .sec-l{font-size:14px;color:var(--encre2);margin:0 0 10px}
+.lecture{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--encre2);margin:4px 0 10px}
+.lecture i{display:inline-block;vertical-align:middle;margin-right:6px}
+.lecture .pt{width:11px;height:11px;border-radius:50%;background:var(--fr-pt)}
+.lecture .bd{width:26px;height:5px;border-radius:3px;background:rgba(59,66,82,.28)}
+.lecture .rf{width:0;height:14px;border-left:2px dashed var(--fr-ref)}
+.tri{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tri>button{border:1px solid var(--trait);background:var(--fond);padding:5px 10px;cursor:pointer;font-size:14px}
+.qui{margin:6px 0 4px}
+.verdict{border-top:2px solid var(--encre);margin-top:22px;padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:700px){.verdict{grid-template-columns:1fr}}
+.verdict h3{font:700 17px/1.3 var(--titre);margin:0 0 6px}
+.verdict p{margin:0;font-size:15.5px}
+.detail{margin-top:22px;background:var(--pale);padding:16px 18px}
+.detail h3{margin:0 0 6px;font:700 18px var(--titre)}
+.detail ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.detail .ast{font-size:13.5px;color:var(--encre2);margin-top:8px}
+
+.compromis{padding:clamp(30px,5vw,60px) 0;background:#fff;border-top:1px solid var(--trait)}
+.compromis h2{font:800 clamp(28px,3.6vw,44px)/1.1 var(--titre);margin:0 0 6px}
+.compromis .wrap>p{color:var(--encre2);max-width:66ch;margin:0 0 22px}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 10px;border-bottom:1px solid var(--trait);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:14px;color:var(--encre2);font-weight:700;vertical-align:bottom}
+thead th .m{display:block;width:40px;height:40px;border-radius:50%;overflow:hidden;margin:0 0 6px auto}
+thead th .m svg{display:block;width:100%;height:100%}
+tbody th{font-weight:400}
+td button{border:0;background:none;padding:4px 6px;cursor:pointer;font-variant-numeric:tabular-nums}
+td.tete button{outline:2px solid var(--encre);font-weight:700}
+td.ref{color:var(--encre2)}
+
+.creer{background:var(--encre);color:#fff;padding:clamp(34px,6vw,70px) 0}
+.creer h2{font:800 clamp(30px,4vw,50px)/1.05 var(--titre);margin:0 0 10px;max-width:20ch}
+.creer p{color:#c4c9d6;max-width:60ch;margin:0}
+.creer .portes{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.creer a{padding:13px 18px;text-decoration:none;font-weight:700;border:2px solid #fff;color:#fff}
+.creer a:first-child{background:#fff;color:var(--encre)}
+</style>
+</head>
+<body data-page="comparer">
+<header class="titre-page wrap">
+  <h1>Comparer les programmes</h1>
+  <p>Partez de ce qui compte pour vous. Pour chaque question, tous les candidats sont placés sur la même échelle, avec leur fourchette et leur trajectoire de 2027 à 2032. Aucun ne répond le mieux à toutes : le tableau des compromis, plus bas, montre ce que chacun gagne et ce qu'il cède.</p>
+  <div><span class="annees" id="annees" role="group" aria-label="Année lue"></span><span class="annees-l">année lue dans le classement et le tableau</span></div>
+</header>
+
+<main class="wrap jeu">
+  <ul class="questions" id="questions"></ul>
+  <section class="reponse" id="reponse" aria-live="polite"></section>
+</main>
+
+<section class="compromis">
+  <div class="wrap">
+    <h2>Le tableau des compromis</h2>
+    <p>Chaque ligne est une question, chaque colonne un programme. Le cadre noir signale le résultat le plus favorable au sens de la question, quand la question en a un. Cliquez sur une case pour l'ouvrir plus haut.</p>
+    <div class="tab"><table id="tableau"></table></div>
+  </div>
+</section>
+
+<section class="creer">
+  <div class="wrap">
+    <h2>Aucun programme ne vous convient tout à fait ?</h2>
+    <p>Composez le vôtre à partir du catalogue de mesures, ou partez d'un programme existant et changez ce qui vous gêne. Le modèle recalcule tout.</p>
+    <div class="portes">
+      <a href="expliquer.html?p=vide#programme">Créer votre programme</a>
+      <a id="l-prog" href="expliquer.html#programme">Changer un programme</a>
+      <a href="expliquer.html#machine">Comment expliquer ces résultats</a>
+    </div>
+  </div>
+</section>
+
+<script src="commun/resultats.js"></script>
+<script src="commun/france.js"></script>
+<script src="commun/portraits.js"></script>
+<script src="commun/site.js"></script>
+<script>
+{
+const F = FR, $ = s => document.querySelector(s);
+let an = 2032, q = 'emploi', choisi = null, alpha = false;
+// dir : +1 si plus haut répond mieux à la question, -1 si plus bas, 0 si la question n'a pas de sens favorable
+const Q = [
+  { id: 'emploi', k: 'dE', titre: "Qui crée le plus d'emplois ?", court: 'Emplois', sous: 'emplois en plus ou en moins', dir: 1, unite: 'milliers', ecart: true, fmt: v => Math.abs(v) < 5 ? '0' : (v >= 0 ? '+' : '−') + F.milliers(v), def: "Nombre d'emplois en plus ou en moins qu'une France sans changement, en milliers. Il dépend de l'activité, mais aussi du nombre de personnes qui travaillent ou cherchent un emploi : retraite, immigration, temps de travail." },
+  { id: 'modestes', k: 'bas10', titre: "Qui améliore le plus le pouvoir d'achat des plus modestes ?", court: '10 % les plus modestes', sous: '10 % les plus modestes', dir: 1, unite: '%', signe: true, ecart: true, grp: true, def: "Écart de pouvoir d'achat des 10 % de ménages les plus modestes avec une France sans changement." },
+  { id: 'moitie', k: 'bas50', titre: 'Et pour la moitié des ménages la moins aisée ?', court: 'Moitié la moins aisée', sous: 'la moitié la moins aisée', dir: 1, unite: '%', signe: true, ecart: true, grp: true, def: "Écart de pouvoir d'achat de la moitié des ménages la moins aisée, des plus modestes jusqu'au revenu médian." },
+  { id: 'aises', k: 'haut10', titre: 'Et pour les 10 % les plus aisés ?', court: '10 % les plus aisés', sous: '10 % les plus aisés', dir: 1, unite: '%', signe: true, ecart: true, grp: true, def: "Écart de pouvoir d'achat des 10 % de ménages les plus aisés." },
+  { id: 'croissance', k: 'y', titre: "Qui fait le plus grandir l'économie ?", court: 'Richesse produite', sous: 'écart de PIB', dir: 1, unite: '%', signe: true, ecart: true, def: "Richesse produite en plus ou en moins qu'une France sans changement : le PIB, en volume." },
+  { id: 'deficit', k: 'def', titre: 'Qui réduit le plus le déficit ?', court: 'Déficit public', sous: '% du PIB', dir: -1, unite: '%', def: "Ce que l'État, les collectivités et la Sécurité sociale dépensent de plus qu'ils n'encaissent, en % du PIB. La règle européenne vise moins de 3 %." },
+  { id: 'dette', k: 'debt', titre: 'Qui fait le plus baisser la dette ?', court: 'Dette publique', sous: '% du PIB', dir: -1, unite: '%', dec: 0, def: "Dette des administrations, en % de la richesse produite en un an." },
+  { id: 'prix', k: 'infl', titre: 'Qui fait le moins monter les prix ?', court: 'Inflation', sous: '% sur un an', dir: -1, unite: '%', def: "Hausse des prix sur l'année. Une inflation plus forte rogne le pouvoir d'achat mais allège le poids de la dette." },
+  { id: 'partage', k: 'wsh', titre: 'Comment se partage la richesse créée par les entreprises ?', court: 'Part des salaires', sous: '% de la valeur ajoutée', dir: 0, unite: '%', def: "Part de la valeur ajoutée des entreprises versée en salaires. Le reste va aux marges (investissement, dividendes) et aux impôts sur la production. Pas de bonne réponse : c'est un choix de partage." }
+];
+const QQ = {}; Q.forEach(x => QQ[x.id] = x);
+const ids = F.CANDIDATS.map(c => c.id);
+const nom = i => F.nomComplet(i);
+const serieQ = (x, i) => x.grp ? (i === 'ref' ? F.A.map(() => 0) : F.prog(i).central.grp[x.k]) : (i === 'ref' && x.ecart ? F.A.map(() => 0) : F.serie(i, x.k));
+const v = (x, i, a) => serieQ(x, i)[F.A.indexOf(a || an)];
+const refV = x => v(x, 'ref');
+const dec = x => x.k === 'dE' ? 0 : (x.dec === undefined ? 1 : x.dec);
+const fv = (x, val) => x.fmt ? x.fmt(val) : (x.signe ? F.sgn : F.fmt)(val, dec(x)) + F.NB + x.unite;
+const meilleur = x => { if (!x.dir) return null; let b = null; ids.forEach(i => { if (b === null || x.dir * (v(x, i) - v(x, b)) > 0) b = i; }); return b; };
+const rang = (x, i) => ids.slice().sort((a, b) => x.dir * (v(x, b) - v(x, a))).indexOf(i);
+
+$('#annees').innerHTML = [2030, 2032, 2037].map(a => `<button data-a="${a}" aria-pressed="${a === an}">${a}</button>`).join('');
+$('#annees').onclick = e => { const b = e.target.closest('button'); if (!b) return; an = +b.dataset.a; document.querySelectorAll('#annees button').forEach(x => x.setAttribute('aria-pressed', x === b)); tout(); };
+$('#questions').innerHTML = Q.map(x => `<li><button data-q="${x.id}">${x.titre}<small>${x.sous}</small></button></li>`).join('');
+$('#questions').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; tout(); };
+
+function reponse() {
+  const x = QQ[q], items = ids.map(i => { const b = F.bande(i, x.k, an); return { id: i, nom: nom(i), v: v(x, i), lo: b[0], hi: b[1] }; });
+  if (!alpha) items.sort((a, b) => (x.dir || 1) * (b.v - a.v));
+  const best = meilleur(x);
+  let ctr;
+  if (best) {
+    let pire = null; Q.filter(y => y.dir && y.id !== x.id && y.id !== 'aises').forEach(y => { const r = rang(y, best); if (!pire || r > pire.r) pire = { y, r }; });
+    const b = F.bande(best, x.k, an);
+    ctr = `<div><h3>En tête en ${an} : ${nom(best)}</h3><p>${fv(x, v(x, best))}, avec une fourchette de ${fv(x, b[0])} à ${fv(x, b[1])}.</p></div>
+      <div><h3>En contrepartie</h3><p>${pire.r >= 2 ? `Sur « ${pire.y.court.toLowerCase()} », ce programme se classe ${pire.r + 1}<sup>e</sup> sur ${ids.length} : ${fv(pire.y, v(pire.y, best))}.` : 'Ce programme se classe dans les deux premiers sur toutes les autres questions.'}</p></div>`;
+  } else ctr = `<div><h3>Pas de classement</h3><p>Cette question n'a pas de bonne réponse en soi : elle décrit un choix. Comparez chaque programme à la France sans changement (${fv(x, refV(x))}).</p></div>`;
+  $('#reponse').innerHTML = `<h2>${x.titre}</h2><p class="def">${x.def}</p>
+    <h3 class="sec">En ${an}</h3>
+    <div class="tri"><div class="lecture"><span><i class="pt"></i>résultat central</span><span><i class="bd"></i>fourchette</span><span><i class="rf"></i>France sans changement</span></div>
+    <button id="alpha">${alpha ? 'Classer par résultat' : 'Ordre alphabétique'}</button></div>
+    <div id="g-an"></div>
+    <h3 class="sec">De 2027 à 2032</h3><p class="sec-l">Choisissez un candidat pour suivre sa trajectoire et sa fourchette.</p>
+    <div class="chips qui" id="qui">${ids.map(i => `<button data-i="${i}" aria-pressed="${i === choisi}">${F.QUI[i].nom}</button>`).join('')}</div>
+    <div id="g-tr"></div>
+    <div class="verdict">${ctr}</div><div id="detail"></div>`;
+  F.fourchettes($('#g-an'), items, { ref: refV(x), unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), signe: !!x.signe || x.k === 'dE', focus: choisi, ligne: 40, clic: i => { choisi = i; reponse(); } });
+  // trajectoires : tous les candidats en gris, celui qu'on suit en bleu avec sa fourchette
+  const series = ids.filter(i => i !== choisi).map(i => ({ nom: F.QUI[i].nom, data: serieQ(x, i), role: 'autre' }));
+  if (choisi) series.push({ nom: F.QUI[choisi].nom, data: serieQ(x, choisi), role: 'focus' });
+  series.push({ nom: 'Sans changement', data: serieQ(x, 'ref'), role: 'ref' });
+  F.courbes($('#g-tr'), { series, bande: choisi ? F.prog(choisi).bande[x.k] : null, de: 2027, a: 2032, unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), hauteur: 280, zero: !!x.ecart, signe: !!x.ecart });
+  $('#alpha').onclick = () => { alpha = !alpha; reponse(); };
+  $('#qui').onclick = e => { const b = e.target.closest('button'); if (!b) return; choisi = choisi === b.dataset.i ? null : b.dataset.i; reponse(); };
+  if (choisi) detail();
+}
+function detail() {
+  const x = QQ[q], k = x.k, P = F.POURQUOI[k] || { haut: 'Ce qui le fait monter', bas: 'Ce qui le fait baisser' };
+  const r = F.raisons(choisi, k, F.R.anneesApport.indexOf(an) >= 0 ? an : 2032, 3);
+  const li = l => l.map(m => `<li>${F.court(m.nom, 90)} : <b>${F.fmtApport(k, m.v)}</b></li>`).join('');
+  $('#detail').innerHTML = `<div class="detail"><h3>Pourquoi ${nom(choisi)} arrive là en ${an}</h3>
+    ${r.hausse.length ? '<p><b>' + P.haut + '</b></p><ul>' + li(r.hausse) + '</ul>' : ''}${r.baisse.length ? '<p><b>' + P.bas + '</b></p><ul>' + li(r.baisse) + '</ul>' : ''}
+    <p class="ast">Chaque mesure est retirée à tour de rôle du programme ; la différence est son apport. <a href="expliquer.html?p=${choisi}#programme">Modifier ce programme</a></p></div>`;
+}
+function tableau() {
+  let h = '<thead><tr><th>Question</th>' + ids.map(i => `<th><span class="m">${F.portrait(i)}</span>${F.QUI[i].nom}</th>`).join('') + '<th>Sans changement</th></tr></thead><tbody>';
+  Q.forEach(x => { const best = meilleur(x);
+    h += `<tr><th scope="row">${x.court}</th>` + ids.map(i => `<td class="${i === best ? 'tete' : ''}"><button data-q="${x.id}" data-i="${i}" aria-label="${x.court}, ${nom(i)}">${fv(x, v(x, i))}</button></td>`).join('') + `<td class="ref">${fv(x, refV(x))}</td></tr>`; });
+  $('#tableau').innerHTML = h + '</tbody>';
+}
+$('#tableau').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; choisi = b.dataset.i; tout(); $('#reponse').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+function tout() { document.querySelectorAll('#questions button').forEach(b => b.setAttribute('aria-current', b.dataset.q === q)); reponse(); tableau(); $('#l-prog').href = 'expliquer.html?p=' + (choisi || 'lfi') + '#programme'; }
+tout();
+}
+</script>
+</body>
+</html>

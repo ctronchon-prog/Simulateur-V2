@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{site} · Ce que ça change pour vous</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun/site.css">
+<style>
+.foyer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start;padding-bottom:clamp(28px,4vw,48px)}
+@media (max-width:900px){.foyer{grid-template-columns:1fr}}
+.carte{background:#fff;border:1px solid var(--trait);padding:clamp(18px,2.6vw,30px)}
+.carte h2,.place h2{font:700 24px/1.15 var(--titre);margin:0 0 4px}
+.carte .sous{color:var(--encre2);margin:0 0 18px;font-size:14px}
+.personas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.personas button{border:1.5px solid var(--trait);background:#fff;padding:7px 11px;cursor:pointer;font-size:14px;text-align:left}
+.personas button[aria-pressed=true]{border-color:var(--bleu2);background:var(--pale)}
+.personas button small{display:block;color:var(--encre2);font-size:12px}
+.champ{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:12px 0;border-top:1px solid #eef0f5}
+.champ label{font-weight:600}
+.champ .aide{grid-column:1/-1;font-size:12.5px;color:var(--encre2)}
+.revenu{display:flex;align-items:baseline;gap:6px}
+.revenu input{width:120px;text-align:right;font:800 26px/1 var(--titre);border:0;border-bottom:2px solid var(--encre);padding:2px 4px;font-variant-numeric:tabular-nums}
+.compteur{display:flex;align-items:center;border:1.5px solid var(--trait)}
+.compteur button{width:40px;height:40px;border:0;background:#f4f5f8;cursor:pointer;font-size:18px;font-weight:700}
+.compteur output{min-width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--bleu2)}
+
+.place{background:var(--bleu);color:#fff;padding:clamp(18px,2.6vw,30px)}
+.echelle{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:30px 0 8px}
+.echelle span{height:60px;background:rgba(255,255,255,.16);position:relative}
+.echelle span.vous{background:#fff}
+.echelle span.vous::after{content:'vous';position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700}
+.echelle-l{display:flex;justify-content:space-between;font-size:12.5px;color:#c3c9f5}
+.place p{margin:14px 0 0;color:#e3e6ff}
+.place b{color:#fff}
+.parts{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25);font-size:14px;color:#cdd3f7}
+
+.tickets-zone{background:#16227A;color:#fff;padding:clamp(28px,4vw,56px) 0 clamp(36px,5vw,64px)}
+.tickets-zone h2{font:800 clamp(30px,4.4vw,54px)/1 var(--titre);margin:0}
+.tickets-zone .chapeau{margin:10px 0 0;color:#cfd5f7;max-width:62ch}
+.tickets{display:flex;gap:clamp(14px,2vw,24px);overflow-x:auto;padding:28px 4px 18px;scroll-snap-type:x proximity;align-items:flex-start}
+.ticket{flex:0 0 clamp(270px,22vw,300px);scroll-snap-align:start;background:#fff;color:#17181f;font:14px/1.45 'Courier Prime','Courier New',monospace;padding:26px 20px 30px;position:relative;cursor:pointer;
+  --dent:9px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/calc(2*var(--dent)) var(--dent) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--dent)) no-repeat;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/calc(2*var(--dent)) var(--dent) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--dent)) no-repeat;transition:transform .2s}
+.ticket:hover{transform:translateY(-4px)}
+.ticket.ouvert{transform:translateY(-8px) rotate(-.6deg)}
+.ticket .en-tete{text-align:center;border-bottom:1px dashed #9a9ca8;padding-bottom:12px;margin-bottom:12px}
+.ticket .en-tete .mini{width:56px;height:56px;border-radius:50%;overflow:hidden;margin:0 auto 8px}
+.ticket .en-tete .mini svg{display:block;width:100%;height:100%}
+.ticket .en-tete b{display:block;font-size:16px;letter-spacing:.02em}
+.ticket .en-tete small{display:block;color:#6a6c78;font-size:12px}
+.ticket ul{list-style:none;margin:0;padding:0}
+.ticket li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:4px 0;align-items:baseline}
+.ticket li .m{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.ticket li.moins .m{color:var(--rouge)}
+.ticket li.autre{color:#6a6c78}
+.ticket .total{border-top:2px solid #17181f;margin-top:10px;padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
+.ticket .total b{font-size:15px}
+.ticket .total .m{font:800 28px/1 var(--titre);font-variant-numeric:tabular-nums}
+.ticket .total .m.moins{color:var(--rouge)}
+.ticket .mois{text-align:right;font-size:13px;color:#6a6c78;margin-top:4px}
+.ticket .fin{border-top:1px dashed #9a9ca8;margin-top:14px;padding-top:10px;font-size:12px;color:#6a6c78}
+.ticket .plus{display:block;margin:14px auto 0;background:none;border:1.5px solid #17181f;padding:6px 12px;font:600 13px var(--texte);cursor:pointer}
+
+.pays{background:#fff;padding:clamp(28px,4vw,56px) 0}
+.pays h2{font:800 clamp(26px,3.4vw,40px)/1.05 var(--titre);margin:0 0 6px}
+.pays .sous{color:var(--encre2);margin:0 0 24px;max-width:62ch}
+.pays-grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid var(--encre)}
+@media (max-width:820px){.pays-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pays-grille div{padding:16px 16px 16px 0;border-bottom:1px solid var(--trait)}
+.pays-grille b{display:block;font:800 32px/1.05 var(--titre);font-variant-numeric:tabular-nums}
+.pays-grille span{font-size:13.5px;color:var(--encre2)}
+.pourquoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:32px}
+@media (max-width:820px){.pourquoi{grid-template-columns:1fr}}
+.pourquoi h3{font:700 19px/1.25 var(--titre);margin:0 0 10px}
+.pourquoi p{margin:0 0 10px}
+.suite{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.note{font-size:13px;color:var(--encre2);margin-top:22px;max-width:80ch}
+</style>
+</head>
+<body data-page="pour-vous">
+<header class="titre-page wrap">
+  <h1>Ce que ça change pour vous</h1>
+  <p>Dites qui vit chez vous et ce que gagne votre foyer. Pour chaque candidat, on imprime le ticket de votre foyer en 2032 : ce que vous gagneriez ou perdriez par an, mesure par mesure.</p>
+</header>
+
+<section class="foyer wrap" aria-label="Votre foyer">
+  <div class="carte">
+    <h2>Votre foyer</h2>
+    <p class="sous">Rien n'est enregistré ni envoyé : le calcul se fait dans votre navigateur.</p>
+    <div class="personas" id="personas" role="group" aria-label="Exemples de foyers"></div>
+    <div class="champ"><label for="rev">Revenu net du foyer, par mois</label>
+      <span class="revenu"><input id="rev" type="number" inputmode="numeric" min="0" max="40000" step="50"> €</span>
+      <input type="range" id="rev-r" min="500" max="15000" step="50" aria-label="Revenu net du foyer">
+      <span class="aide">Tout ce qui entre chaque mois, pour tout le foyer : salaires, pensions, allocations, revenus du patrimoine, après impôt sur le revenu.</span></div>
+    <div class="champ"><label>Adultes</label><span class="compteur" data-k="adultes"></span></div>
+    <div class="champ"><label>Jeunes de 14 ans et plus</label><span class="compteur" data-k="ados"></span></div>
+    <div class="champ"><label>Enfants de moins de 14 ans</label><span class="compteur" data-k="enfants"></span></div>
+  </div>
+  <div class="place" aria-live="polite">
+    <h2>Votre place dans le pays</h2>
+    <div class="echelle" id="echelle" aria-hidden="true"></div>
+    <div class="echelle-l"><span>10 % les plus modestes</span><span>10 % les plus aisés</span></div>
+    <p id="place-txt"></p>
+    <p class="parts" id="parts"></p>
+  </div>
+</section>
+
+<section class="tickets-zone" aria-label="Les tickets de votre foyer">
+  <div class="wrap">
+    <h2>Votre ticket 2032</h2>
+    <p class="chapeau">Ce que gagnerait ou perdrait votre foyer en 2032, en euros d'aujourd'hui et par an, par rapport à une France où rien ne change. Touchez un ticket pour voir le pays qui va avec.</p>
+    <div class="tickets" id="tickets"></div>
+  </div>
+</section>
+
+<section class="pays" id="pays">
+  <div class="wrap">
+    <h2 id="pays-titre"></h2>
+    <p class="sous">Votre ticket dépend aussi de l'état du pays : emplois, prix, comptes publics. Voici ce que le modèle projette pour 2032.</p>
+    <div class="pays-grille" id="pays-grille"></div>
+    <div class="pourquoi" id="pays-pourquoi"></div>
+    <div class="suite">
+      <a class="bouton" id="l-fiche" href="index.html">Voir toute la France de ce candidat</a>
+      <a class="bouton sec" href="comparer.html">Comparer les programmes</a>
+      <a class="bouton sec" id="l-prog" href="expliquer.html#programme">Changer ce programme</a>
+    </div>
+    <p class="note">Le modèle calcule un écart moyen pour chaque dixième de ménages : votre foyer réel peut s'en écarter (statut, patrimoine, logement). Seuils des dixièmes : Insee, niveaux de vie 2024 (1<sup>er</sup> dixième, médiane, 9<sup>e</sup> dixième), seuils intermédiaires approchés.</p>
+  </div>
+</section>
+
+<script src="commun/resultats.js"></script>
+<script src="commun/france.js"></script>
+<script src="commun/portraits.js"></script>
+<script src="commun/site.js"></script>
+<script>
+{
+const F = FR, $ = s => document.querySelector(s), a = 2032;
+const SLUG = { rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', villepin: 'villepin' };
+const PERSONAS = [
+  { nom: 'Aide-soignante, seule avec un enfant', rev: 1900, adultes: 1, ados: 0, enfants: 1 },
+  { nom: 'Couple sans enfant', rev: 4000, adultes: 2, ados: 0, enfants: 0 },
+  { nom: 'Couple de retraités', rev: 3300, adultes: 2, ados: 0, enfants: 0 },
+  { nom: 'Couple, deux enfants, un salaire et demi', rev: 3400, adultes: 2, ados: 0, enfants: 2 },
+  { nom: 'Étudiant', rev: 950, adultes: 1, ados: 0, enfants: 0 },
+  { nom: 'Couple de cadres, deux enfants', rev: 8200, adultes: 2, ados: 1, enfants: 1 }
+];
+const st = Object.assign({}, PERSONAS[1]); let persona = 1, ouvert = 'lfi';
+const pluriel = (n, s, p) => n + ' ' + (n > 1 ? p : s);
+
+$('#personas').innerHTML = PERSONAS.map((p, i) => `<button data-i="${i}" aria-pressed="${i === persona}">${p.nom}<small>${F.fmt(p.rev, 0)} € par mois</small></button>`).join('');
+$('#personas').onclick = e => { const b = e.target.closest('button'); if (!b) return; persona = +b.dataset.i; Object.assign(st, PERSONAS[persona]); maj(); };
+document.querySelectorAll('.compteur').forEach(c => { const k = c.dataset.k; c.innerHTML = '<button aria-label="Moins">−</button><output></output><button aria-label="Plus">+</button>';
+  c.onclick = e => { const b = e.target.closest('button'); if (!b) return; const min = k === 'adultes' ? 1 : 0; st[k] = Math.max(min, Math.min(6, st[k] + (b.textContent === '+' ? 1 : -1))); persona = -1; maj(); }; });
+$('#rev').oninput = e => { st.rev = Math.max(0, +e.target.value || 0); persona = -1; maj(true); };
+$('#rev-r').oninput = e => { st.rev = +e.target.value; persona = -1; maj(); };
+
+/* Niveau de vie au sens de l'Insee : revenu du foyer divisé par le nombre d'unités de consommation */
+const parts = () => F.uc(st.adultes, st.ados, st.enfants);
+const equivalent = () => st.rev / parts(); // revenu mensuel d'une personne seule qui vivrait aussi bien
+const dixieme = () => F.dixiemeDe(equivalent() * 12);
+
+function maj(saisie) {
+  document.querySelectorAll('#personas button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === persona));
+  if (!saisie) $('#rev').value = st.rev; $('#rev-r').value = Math.min(15000, st.rev);
+  document.querySelectorAll('.compteur').forEach(c => c.querySelector('output').textContent = st[c.dataset.k]);
+  const d = dixieme(), n = st.adultes + st.ados + st.enfants, eq = Math.round(equivalent() / 10) * 10, pt = parts();
+  $('#echelle').innerHTML = Array.from({ length: 10 }, (_, i) => `<span class="${i === d ? 'vous' : ''}"></span>`).join('');
+  $('#place-txt').innerHTML = n === 1
+    ? `Vous vivez seul avec ${F.fmt(st.rev, 0)} € par mois. Vous êtes dans le <b>${d + 1}${d ? 'e' : 'er'} dixième</b> : ${phrase(d)}.`
+    : `Votre foyer de ${n} personnes vit avec ${F.fmt(st.rev, 0)} € par mois. C'est le même niveau de vie qu'<b>une personne seule qui gagnerait ${F.fmt(eq, 0)} € par mois</b>. Vous êtes dans le <b>${d + 1}${d ? 'e' : 'er'} dixième</b> : ${phrase(d)}.`;
+  $('#parts').innerHTML = n === 1 ? "Pour comparer des foyers de tailles différentes, l'Insee compte 1 part pour le premier adulte, 0,5 pour chaque autre personne de 14 ans ou plus, 0,3 par enfant plus jeune."
+    : `Pourquoi pas ${F.fmt(st.rev / n, 0)} € par personne ? À plusieurs, on partage le loyer, l'énergie, la voiture : il ne faut pas ${n} fois le revenu d'une personne seule pour vivre aussi bien. L'Insee compte 1 part pour le premier adulte, 0,5 pour chaque autre personne de 14 ans ou plus, 0,3 par enfant plus jeune. Votre foyer compte ${F.fmt(pt, pt % 1 ? 1 : 0)} parts : ${F.fmt(st.rev, 0)} € divisés par ${F.fmt(pt, pt % 1 ? 1 : 0)}, cela fait ${F.fmt(eq, 0)} €.`;
+  tickets();
+}
+const phrase = d => d === 0 ? 'parmi les 10 % des Français les plus modestes' : d === 9 ? 'parmi les 10 % les plus aisés' : (d * 10) + ' % des Français vivent avec moins que vous';
+
+function ticket(id) {
+  const d = dixieme(), k = 'd' + (d + 1), an = st.rev * 12, c = F.QUI[id];
+  const tot = F.val(id, 'dec.' + d, a), b = F.bande(id, k, a);
+  const r = F.raisons(id, k, a, 30).toutes, montrees = r.slice(0, 6), reste = r.slice(6);
+  const eur = v => an * v / 100, arr = v => Math.round(eur(v) / 10) * 10;
+  const ligne = (nom, v, cls) => `<li class="${cls || ''}${arr(v) < 0 ? ' moins' : ''}"><span>${nom}</span><span class="m">${F.seuros(eur(v))}</span></li>`;
+  let h = `<div class="en-tete"><div class="mini">${F.portrait(id)}</div><small>La France de</small><b>${(c.prenom + ' ' + c.nom).toUpperCase()}</b><small>Ticket 2032 · votre foyer · ${d + 1}${d ? 'e' : 'er'} dixième</small></div><ul>`;
+  montrees.forEach(m => h += ligne(F.court(m.nom, 48), m.v));
+  const vReste = reste.reduce((s, m) => s + m.v, 0) + F.prog(id).interactions[a][F.R.cles.indexOf(k)];
+  if (Math.abs(arr(vReste)) >= 10) h += ligne(pluriel(reste.length, 'autre mesure', 'autres mesures') + " et effets d'ensemble", vReste, 'autre');
+  h += `</ul><div class="total"><b>TOTAL PAR AN</b><span class="m${arr(tot) < 0 ? ' moins' : ''}">${F.seuros(eur(tot))}</span></div>
+    <div class="mois">soit ${F.seuros(eur(tot) / 12)} par mois</div>
+    <div class="fin">Fourchette : de ${F.seuros(eur(b[0]))} à ${F.seuros(eur(b[1]))} par an, selon le rendement des mesures et la lecture du long terme.</div>
+    <button class="plus" type="button">Voir le pays de ce ticket</button>`;
+  return h;
+}
+function tickets() {
+  $('#tickets').innerHTML = F.CANDIDATS.map(c => `<article class="ticket${c.id === ouvert ? ' ouvert' : ''}" data-id="${c.id}" tabindex="0" aria-label="Ticket : ${c.prenom} ${c.nom}">${ticket(c.id)}</article>`).join('');
+  pays();
+}
+$('#tickets').addEventListener('click', e => { const t = e.target.closest('.ticket'); if (!t) return; ouvert = t.dataset.id; document.querySelectorAll('.ticket').forEach(x => x.classList.toggle('ouvert', x === t)); pays(); if (e.target.closest('.plus')) $('#pays').scrollIntoView({ behavior: 'smooth' }); });
+$('#tickets').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.ticket')) e.target.closest('.ticket').click(); });
+
+function pays() {
+  const id = ouvert, c = F.QUI[id], d = dixieme(), k = 'd' + (d + 1);
+  $('#pays-titre').textContent = 'Le pays de ' + c.prenom + ' ' + c.nom + ', en 2032';
+  const v = kk => F.val(id, kk, a), vr = kk => F.val('ref', kk, a);
+  const cases = [[F.spct(v('y')), "de richesse produite par rapport à une France sans changement"], [F.pct(v('u')), 'de chômage (' + F.pct(vr('u')) + ' sans changement)'],
+    [F.pct(v('infl')), "d'inflation en 2032 (" + F.pct(vr('infl')) + ')'], [F.pct(v('debt'), 0), 'de dette publique (' + F.pct(vr('debt'), 0) + ')']];
+  $('#pays-grille').innerHTML = cases.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const r = F.raisons(id, k, a, 2), P = F.POURQUOI[k];
+  const lst = l => l.map(m => '<b>' + F.court(m.nom, 70) + '</b> (' + F.fmtApport(k, m.v) + ')').join(', ');
+  $('#pays-pourquoi').innerHTML = `<div><h3>Pourquoi votre ticket ressemble à ça</h3>
+    ${r.hausse.length ? '<p>' + P.haut + ' : ' + lst(r.hausse) + '.</p>' : ''}${r.baisse.length ? '<p>' + P.bas + ' : ' + lst(r.baisse) + '.</p>' : ''}</div>
+    <div><h3>Et pour tout le monde</h3><p>${F.resume(id, a).slice(1).map(p => p.t).join(' ')}</p></div>`;
+  $('#l-fiche').href = 'index.html#' + SLUG[id];
+  $('#l-prog').href = 'expliquer.html?p=' + id + '#programme';
+}
+maj();
+}
+</script>
+</body>
+</html>

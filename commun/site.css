@@ -1,0 +1,47 @@
+/* Styles communs du site : direction artistique « Cocarde » (bleu, blanc froid, rouge, traits d'encre). */
+:root{
+  --bleu:#1B2A8F; --bleu2:#2E49C8; --rouge:#D12F23; --encre:#0D1026; --encre2:#4d5270; --fond:#F4F5F9; --blanc:#fff; --trait:#d9dce8; --pale:#EEF1FB;
+  --titre:'Bricolage Grotesque',system-ui,sans-serif; --texte:Inter,system-ui,sans-serif;
+  --fr-focus:var(--bleu2); --fr-up:var(--bleu2); --fr-down:var(--rouge); --fr-ref:#8b90a6; --fr-autre:#b4b8c8; --fr-band:rgba(46,73,200,.13);
+  --fr-ink:var(--encre); --fr-ink2:var(--encre2); --fr-grid:#e4e6ef; --fr-axe:#b8bccd; --fr-pt:#3b3f55; --fr-surface:#fff; --fr-tip-bg:var(--encre); --fr-tip-font:Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.55 var(--texte);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--bleu)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.wrap{max-width:1240px;margin-left:auto;margin-right:auto;padding-left:clamp(16px,4vw,40px);padding-right:clamp(16px,4vw,40px)}
+
+/* En-tête et onglets */
+.site{background:var(--blanc);border-bottom:1px solid var(--trait);position:sticky;top:0;z-index:40}
+.site .wrap{display:flex;align-items:center;gap:8px 28px;min-height:58px;flex-wrap:wrap}
+.marque{display:flex;align-items:center;gap:10px;font:800 21px/1 var(--titre);color:var(--encre);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.marque i{display:inline-flex;gap:3px}.marque i b{display:block;width:7px;height:18px}
+.marque i b:nth-child(1){background:var(--bleu)}.marque i b:nth-child(2){background:#e3e6f0}.marque i b:nth-child(3){background:var(--rouge)}
+.onglets-site{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.onglets-site::-webkit-scrollbar{display:none}
+.onglets-site a{padding:18px 12px 15px;color:var(--encre2);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap;border-bottom:3px solid transparent}
+.onglets-site a:hover{color:var(--encre)}
+.onglets-site a[aria-current=page]{color:var(--encre);border-bottom-color:var(--rouge)}
+@media (max-width:900px){.site .wrap{min-height:0;padding-top:10px}.onglets-site{margin-left:0;width:100%}.onglets-site a{padding:10px 10px 9px;font-size:14px}}
+
+/* Pied de page */
+.pied-site{border-top:1px solid var(--trait);background:var(--blanc);padding:26px 0 40px;font-size:13.5px;color:var(--encre2)}
+.pied-site .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px 40px}
+@media (max-width:760px){.pied-site .wrap{grid-template-columns:1fr}}
+.pied-site p{margin:0 0 6px}
+
+/* Glossaire */
+.mot{border-bottom:1px dotted var(--encre2);cursor:help}
+
+/* Éléments partagés */
+.bouton{display:inline-block;padding:12px 18px;background:var(--encre);color:#fff;text-decoration:none;font-weight:600;border:2px solid var(--encre);cursor:pointer}
+.bouton.sec{background:#fff;color:var(--encre)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--trait);background:#fff;padding:7px 12px;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--encre);color:#fff;border-color:var(--encre)}
+.titre-page{padding-top:clamp(28px,5vw,56px);padding-bottom:clamp(18px,3vw,28px)}
+.titre-page h1{font:800 clamp(38px,6vw,74px)/.98 var(--titre);letter-spacing:-.025em;margin:0;max-width:18ch}
+.titre-page p{max-width:62ch;color:var(--encre2);font-size:17px;margin:14px 0 0}

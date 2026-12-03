@@ -3,166 +3,271 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La France de… · cinq pistes de design</title>
+<title>{site} · La France de…</title>
+<meta name="description" content="La France que dessinerait, en 2032, le programme économique de chaque candidat à la présidentielle : emploi, revenus, dette, entreprises.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun/site.css">
 <style>
-:root{--bleu:#1B2A8F;--rouge:#D12F23;--encre:#0D1026;--encre2:#4d5270;--fond:#F4F5F9;--trait:#d9dce8;--titre:'Bricolage Grotesque',system-ui,sans-serif;--texte:Inter,system-ui,sans-serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.55 var(--texte);-webkit-font-smoothing:antialiased}
-a{color:var(--bleu)}
-:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
-.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-header{background:#fff;border-bottom:1px solid var(--trait);padding:clamp(32px,6vw,72px) 0 clamp(24px,4vw,40px)}
-.tri{display:flex;gap:6px;margin-bottom:18px}.tri i{width:28px;height:6px;display:block}.tri i:nth-child(1){background:var(--bleu)}.tri i:nth-child(2){background:#e5e7f0}.tri i:nth-child(3){background:var(--rouge)}
-h1{font:800 clamp(40px,6.5vw,84px)/.95 var(--titre);letter-spacing:-.025em;margin:0;max-width:16ch}
-header p{max-width:66ch;color:var(--encre2);font-size:17px;margin:18px 0 0}
-.regle{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:28px;border-top:3px solid var(--encre)}
-@media (max-width:760px){.regle{grid-template-columns:1fr}}
-.regle div{padding:14px 16px 6px 0}
-.regle b{display:block;font:700 18px/1.2 var(--titre)}
-.regle span{font-size:14px;color:var(--encre2)}
+/* ----- Galerie plein écran ----- */
+.hero{min-height:calc(100vh - 58px);display:flex;flex-direction:column;justify-content:center;background:var(--blanc);padding:clamp(28px,5vh,56px) 0}
+.hero[hidden]{display:none}
+.hero>.wrap{width:100%}
+.hero h1{font:800 clamp(56px,11vw,156px)/.84 var(--titre);letter-spacing:-.035em;margin:0;color:var(--bleu)}
+.hero h1 span{color:var(--rouge)}
+.hero .consigne{max-width:50ch;margin:18px 0 0;color:var(--encre2);font-size:clamp(16px,1.6vw,19px)}
+.galerie{display:flex;align-items:flex-start;gap:clamp(12px,1.8vw,24px);margin:clamp(24px,5vh,52px) -14px 0;padding:18px 14px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.portrait{flex:0 0 clamp(150px,16.4vw,206px);scroll-snap-align:center;background:none;border:0;padding:0;cursor:pointer;text-align:left;display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;min-width:0}
+.galerie:hover .portrait:not(:hover){opacity:.6}
+.portrait:hover,.portrait:focus-visible{transform:scale(1.08);opacity:1;position:relative;z-index:2}
+.portrait .cadre{display:block;aspect-ratio:5/6;overflow:hidden}
+.portrait .cadre svg{display:block;width:100%;height:100%}
+.portrait .nom{display:block;margin-top:12px;font:700 clamp(17px,1.6vw,21px)/1.15 var(--titre)}
+.portrait .parti{display:block;font-size:13.5px;color:var(--encre2);margin-top:2px}
+.raccourcis{margin-top:clamp(18px,3vh,32px);font-size:15px;color:var(--encre2)}
+.raccourcis a{margin-left:6px}
 
-.pistes{padding-top:clamp(28px,5vw,56px);padding-bottom:clamp(28px,5vw,56px)}
-.piste{display:grid;grid-template-columns:120px minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);padding:28px 0;border-bottom:1px solid var(--trait)}
-@media (max-width:900px){.piste{grid-template-columns:1fr}}
-.num{font:800 76px/.8 var(--titre);color:var(--bleu)}
-.piste h2{font:800 clamp(26px,3vw,36px)/1.05 var(--titre);margin:0 0 6px}
-.piste h2 a{color:inherit;text-decoration:none}
-.piste h2 a:hover{text-decoration:underline}
-.piste .idee{font-size:17px;margin:0 0 12px}
-.chemin{list-style:none;margin:12px 0;padding:0;display:flex;flex-wrap:wrap;gap:0}
-.chemin li{font-size:13.5px;padding:6px 12px 6px 10px;background:#fff;border:1px solid var(--trait);margin:0 -1px -1px 0}
-.chemin li b{display:block;font-size:11.5px;color:var(--encre2);font-weight:600}
-.ouvrir{display:inline-block;margin-top:6px;padding:10px 16px;background:var(--encre);color:#fff;text-decoration:none;font-weight:600}
-.pour h3{font:600 13px var(--texte);color:var(--encre2);margin:0 0 4px}
-.pour ul{margin:0 0 14px;padding-left:18px;font-size:15px}
-.pour li{margin-bottom:3px}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;background:#fff;border:1px solid var(--trait);margin-right:4px}
+/* ----- Bandeau des miniatures ----- */
+.bandeau{position:sticky;top:58px;z-index:30;background:var(--encre);color:#fff}
+.bandeau .wrap{display:flex;align-items:center;gap:14px;min-height:72px;overflow-x:auto}
+.bandeau .lab{font:800 20px/1 var(--titre);white-space:nowrap}
+.minis{display:flex;gap:10px}
+.mini{width:52px;height:52px;border-radius:50%;overflow:hidden;border:0;padding:0;cursor:pointer;flex:0 0 52px;box-shadow:0 0 0 2px rgba(255,255,255,.25);transition:transform .15s}
+.mini:hover{transform:scale(1.1)}
+.mini[aria-current=true]{box-shadow:0 0 0 3px var(--encre),0 0 0 6px var(--rouge)}
+.mini svg{display:block;width:100%;height:100%}
+.bandeau .nomc{font:700 17px/1.2 var(--titre);white-space:nowrap}
+.bandeau .tous{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;padding:7px 12px;cursor:pointer;font-size:14px;white-space:nowrap}
+@media (max-width:900px){.bandeau{top:88px}.bandeau .lab{display:none}.mini{width:44px;height:44px;flex-basis:44px}}
 
-.bloc{background:#fff;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);padding:clamp(28px,5vw,56px) 0}
-.bloc+.bloc{border-top:0}
-.bloc h2{font:800 clamp(28px,3.4vw,42px)/1.05 var(--titre);margin:0 0 12px}
-.bloc p,.bloc li{max-width:72ch}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px)}
-@media (max-width:800px){.cols{grid-template-columns:1fr}}
-.cols h3{font:700 19px/1.2 var(--titre);margin:0 0 8px}
-.avis{border-left:6px solid var(--rouge);padding:4px 0 4px 20px}
-.questions li{margin-bottom:10px}
-footer{padding:24px 0 48px;color:var(--encre2);font-size:13.5px}
+/* ----- Fiche 2032 ----- */
+.fiche[hidden]{display:none}
+.fiche .contenu{padding-top:clamp(26px,4vw,52px);padding-bottom:clamp(30px,5vw,60px)}
+.entete{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:end;border-bottom:3px solid var(--encre);padding-bottom:18px}
+.entete h2{font:800 clamp(32px,4.8vw,62px)/1 var(--titre);letter-spacing:-.02em;margin:0}
+.entete h2 small{display:block;font:600 16px/1.3 var(--texte);letter-spacing:0;color:var(--encre2);margin-bottom:8px}
+.annee{font:800 clamp(44px,7vw,92px)/.8 var(--titre);color:var(--rouge);letter-spacing:-.04em}
+.titre-ligne{grid-column:1/-1;font-size:18px;font-weight:600;margin:0}
+.corps{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);margin-top:28px}
+@media (max-width:860px){.corps{grid-template-columns:1fr}}
+.faits{list-style:none;margin:0;padding:0}
+.fait{display:grid;grid-template-columns:152px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--trait)}
+@media (max-width:520px){.fait{grid-template-columns:1fr;gap:8px}}
+.fait .chiffre{font:800 32px/1 var(--titre);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fait .chiffre small{display:block;font:500 12.5px/1.3 var(--texte);color:var(--encre2);margin-top:6px;letter-spacing:0}
+.fait p{margin:0}.fait .f{display:block;font-size:13px;color:var(--encre2);margin-top:4px}
+.pourquoi{background:var(--blanc);border:1px solid var(--trait);padding:22px}
+.pourquoi h3{font:700 22px/1.2 var(--titre);margin:0 0 4px}
+.pourquoi .aide{font-size:13.5px;color:var(--encre2);margin:0 0 14px}
+.pourquoi .chips{margin-bottom:12px}
+.raisons h4{font:600 13px/1.3 var(--texte);margin:14px 0 6px;color:var(--encre2)}
+.raison{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-top:1px solid #eef0f5;font-size:14px}
+.raison .barre{grid-column:1/-1;height:5px;background:#eef0f5;position:relative}
+.raison .barre i{position:absolute;top:0;bottom:0;left:0;border-radius:0 3px 3px 0}
+.raison .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ensemble{font-size:13px;color:var(--encre2);margin-top:12px}
+
+.capsules{margin-top:clamp(40px,6vw,72px)}
+.capsules>h3{font:800 clamp(24px,3vw,34px)/1.1 var(--titre);margin:0 0 6px}
+.capsules>p{color:var(--encre2);margin:0 0 18px;max-width:60ch}
+.ong{display:flex;border-bottom:2px solid var(--encre);overflow-x:auto}
+.ong button{background:none;border:0;padding:12px 16px 10px;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap;border-bottom:4px solid transparent;margin-bottom:-2px;color:var(--encre2)}
+.ong button[aria-selected=true]{border-color:var(--rouge);color:var(--encre)}
+.capsule{background:var(--blanc);border:1px solid var(--trait);border-top:0;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+@media (max-width:860px){.capsule{grid-template-columns:1fr}}
+.capsule h4{font:700 20px/1.25 var(--titre);margin:0 0 10px}
+.capsule .txt p{margin:0 0 12px}
+.capsule .note{font-size:13.5px;color:var(--encre2)}
+.capsule .suite{font-weight:600}
+.mini-t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:6px}
+.mini-t th,.mini-t td{padding:7px 6px;border-bottom:1px solid #eef0f5;text-align:right}.mini-t th:first-child,.mini-t td:first-child{text-align:left}
+.mini-t th{font-weight:600;color:var(--encre2);font-size:12px}
+.graphe+.graphe{margin-top:18px}
+.graphe h5{font:600 13px/1.3 var(--texte);margin:0 0 6px;color:var(--encre2)}
+
+.loin{background:var(--encre);color:#fff;padding:clamp(36px,6vw,72px) 0}
+.loin h3{font:800 clamp(26px,3.4vw,40px)/1.05 var(--titre);margin:0 0 8px}
+.loin>.wrap>p{color:#b9bdd3;max-width:60ch;margin:0 0 26px}
+.portes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#2a2e4a}
+@media (max-width:760px){.portes{grid-template-columns:1fr}}
+.porte{background:var(--encre);padding:24px 24px 48px;color:#fff;text-decoration:none;display:block;position:relative}
+.porte:hover,.porte:focus-visible{background:#161a38}
+.porte b{display:block;font:700 22px/1.15 var(--titre);margin-bottom:8px}
+.porte span{color:#b9bdd3;font-size:14px}
+.porte::after{content:'';position:absolute;left:24px;bottom:20px;width:36px;height:4px;background:var(--rouge)}
 </style>
 </head>
-<body>
-<header>
+<body data-page="accueil">
+
+<section class="hero" id="hero">
   <div class="wrap">
-    <div class="tri" aria-hidden="true"><i></i><i></i><i></i></div>
-    <h1>Cinq façons d'entrer dans le simulateur</h1>
-    <p>Le modèle reste le même : complexe et précis. Ce qui change, c'est la porte d'entrée. Chaque piste est une maquette cliquable qui tourne sur les vrais résultats du modèle, pour les six programmes. Toutes mènent au même atelier pour passer en mode expert.</p>
-    <div class="regle">
-      <div><b>Niveau 1 : comprendre</b><span>une réponse claire en moins d'une minute, sans vocabulaire</span></div>
-      <div><b>Niveau 2 : explorer</b><span>les capsules, le pourquoi, la comparaison</span></div>
-      <div><b>Niveau 3 : l'atelier</b><span>changer le programme, economic fiction, comment on l'a construit</span></div>
-    </div>
-  </div>
-</header>
-
-<main class="wrap pistes">
-  <article class="piste">
-    <div class="num">1</div>
-    <div>
-      <h2><a href="piste-1-la-france-de/index.html">La France de…</a></h2>
-      <p class="idee">Ton idée, dessinée. Une galerie de portraits qui grossissent au survol ; un clic, et la France du candidat en 2032 tient en quatre chiffres, avec le pourquoi mesure par mesure. Puis cinq capsules : niveau de vie, comptes publics, entreprises, emploi, et après 2032.</p>
-      <ol class="chemin"><li><b>Entrée</b>un visage</li><li><b>Niveau 1</b>4 chiffres en 2032</li><li><b>Niveau 2</b>pourquoi + 5 capsules</li><li><b>Niveau 3</b>3 portes vers l'atelier</li></ol>
-      <a class="ouvrir" href="piste-1-la-france-de/index.html">Ouvrir la piste 1</a>
-    </div>
-    <div class="pour"><h3>Ce qui marche</h3><ul><li>Immédiat : on sait quoi faire en une seconde.</li><li>Le « pourquoi » montre que chaque chiffre vient de mesures précises.</li><li>Garde la direction artistique Cocarde du site actuel.</li></ul>
-      <h3>Ce qui coince</h3><ul><li>Entrée par la personne : on regarde d'abord « son » candidat, ce qui favorise la lecture partisane.</li><li>Portraits : il faut des photos dont on a les droits, traitées de la même façon pour tous.</li></ul></div>
-  </article>
-
-  <article class="piste">
-    <div class="num">2</div>
-    <div>
-      <h2><a href="piste-2-et-vous/index.html">Et vous ?</a></h2>
-      <p class="idee">On commence par vous : revenu et composition du foyer, et l'on vous situe parmi les Français. Puis un ticket de caisse par candidat : ce que votre foyer gagnerait ou perdrait par an en 2032, ligne par ligne. Le pays vient ensuite, pour expliquer le ticket.</p>
-      <ol class="chemin"><li><b>Entrée</b>votre foyer</li><li><b>Niveau 1</b>votre dixième, vos tickets</li><li><b>Niveau 2</b>le pays derrière le ticket</li><li><b>Niveau 3</b>l'atelier</li></ol>
-      <a class="ouvrir" href="piste-2-et-vous/index.html">Ouvrir la piste 2</a>
-    </div>
-    <div class="pour"><h3>Ce qui marche</h3><ul><li>Le plus concret pour quelqu'un qui ne connaît rien à l'économie : des euros, chez soi.</li><li>Le ticket décompose le résultat mesure par mesure, sans un mot de jargon.</li><li>Très partageable.</li></ul>
-      <h3>Ce qui coince</h3><ul><li>Le modèle donne une moyenne par dixième : un retraité et un salarié du même dixième ont le même ticket.</li><li>Risque de réduire l'élection au porte-monnaie.</li></ul></div>
-  </article>
-
-  <article class="piste">
-    <div class="num">3</div>
-    <div>
-      <h2><a href="piste-3-le-quinquennat/index.html">Le quinquennat</a></h2>
-      <p class="idee">Un récit qui défile, année par année, de juillet 2027 à 2032, puis un épilogue en 2037. Un graphique reste fixe et se trace au fil de la lecture. Un interrupteur « mode expert » fait apparaître, dans la marge, les mécanismes du modèle et leurs réglages.</p>
-      <ol class="chemin"><li><b>Entrée</b>un programme</li><li><b>Niveau 1</b>un chapitre par année</li><li><b>Niveau 2</b>notes de mécanisme en marge</li><li><b>Niveau 3</b>l'atelier</li></ol>
-      <a class="ouvrir" href="piste-3-le-quinquennat/index.html">Ouvrir la piste 3</a>
-    </div>
-    <div class="pour"><h3>Ce qui marche</h3><ul><li>Le temps devient lisible : ce qui arrive vite, ce qui met des années.</li><li>Le mode expert vit dans le texte, au bon endroit, sans changer de page.</li><li>Proche d'un format de reportage, déclinable en vidéo.</li></ul>
-      <h3>Ce qui coince</h3><ul><li>Un seul programme à la fois : la comparaison passe au second plan.</li><li>Long à faire défiler sur téléphone.</li></ul></div>
-  </article>
-
-  <article class="piste">
-    <div class="num">4</div>
-    <div>
-      <h2><a href="piste-4-la-machine/index.html">La machine</a></h2>
-      <p class="idee">L'économie dessinée comme un plan : des tuyaux d'argent entre ménages, entreprises, administrations, marchés et reste du monde. Un programme élargit ou rétrécit les tuyaux, en milliards d'euros. Le bouton « Voir les rouages » affiche les réglages sur chaque tuyau et les rend modifiables, avec le moteur qui recalcule en direct.</p>
-      <ol class="chemin"><li><b>Entrée</b>le circuit</li><li><b>Niveau 1</b>ce qui grossit, ce qui maigrit</li><li><b>Niveau 2</b>un tuyau expliqué</li><li><b>Niveau 3</b>les rouages, en direct</li></ol>
-      <a class="ouvrir" href="piste-4-la-machine/index.html">Ouvrir la piste 4</a>
-    </div>
-    <div class="pour"><h3>Ce qui marche</h3><ul><li>La seule piste qui apprend comment marche l'économie, pas seulement ce que donne un programme.</li><li>Le passage au mode expert est naturel : les rouages sont déjà sur le schéma.</li><li>Visuel fort et original.</li></ul>
-      <h3>Ce qui coince</h3><ul><li>Plus abstrait au premier coup d'œil.</li><li>Le circuit simplifie les comptes : les montants sont des ordres de grandeur.</li><li>Sur téléphone, le schéma se fait défiler de côté.</li></ul></div>
-  </article>
-
-  <article class="piste">
-    <div class="num">5</div>
-    <div>
-      <h2><a href="piste-5-les-questions/index.html">Les questions</a></h2>
-      <p class="idee">On part de ce qui compte pour vous : l'emploi, le pouvoir d'achat des plus modestes, la dette, les prix… Pour chaque question, tous les candidats sur la même échelle, avec leur fourchette et ce qu'ils cèdent ailleurs. Puis le tableau des compromis, et « Créer votre programme ».</p>
-      <ol class="chemin"><li><b>Entrée</b>une question</li><li><b>Niveau 1</b>tous les candidats sur une échelle</li><li><b>Niveau 2</b>pourquoi, contreparties, compromis</li><li><b>Niveau 3</b>créer votre programme</li></ol>
-      <a class="ouvrir" href="piste-5-les-questions/index.html">Ouvrir la piste 5</a>
-    </div>
-    <div class="pour"><h3>Ce qui marche</h3><ul><li>Neutre par construction : on compare des résultats, pas des personnes.</li><li>Montre qu'aucun programme ne gagne partout.</li><li>« Créer votre programme » arrive au bon moment, quand on a vu les compromis.</li></ul>
-      <h3>Ce qui coince</h3><ul><li>Moins d'émotion à l'entrée.</li><li>Classer pousse à lire un palmarès, alors que les fourchettes se chevauchent souvent.</li></ul></div>
-  </article>
-</main>
-
-<section class="bloc">
-  <div class="wrap cols">
-    <div>
-      <h2>Ce qui est commun</h2>
-      <ul>
-        <li><a href="atelier.html#programme">L'atelier</a> : changer le programme (ou partir d'une page blanche, ce qui règle la question de « Créez votre programme » sans ajouter de porte), economic fiction (25 chocs, les réglages du mode simple, le pilotage direct), et comment on l'a construit.</li>
-        <li>Les phrases sont écrites par le site à partir des résultats, avec les mêmes règles pour chaque candidat, au conditionnel.</li>
-        <li>Le « pourquoi » : chaque mesure est retirée à tour de rôle du programme, la différence est son apport.</li>
-        <li>Toujours une fourchette, toujours la comparaison avec une France sans changement.</li>
-        <li>Candidats dans l'ordre alphabétique, aucune couleur de parti.</li>
-        <li>Le site actuel reste en ligne, à son adresse, comme simulateur complet.</li>
-      </ul>
-    </div>
-    <div class="avis">
-      <h2>Mon avis</h2>
-      <p>Ne pas choisir une piste, mais en assembler trois. Ta page de garde « La France de… » comme porte d'entrée, parce qu'elle est la plus immédiate. Le ticket de la piste 2 comme capsule « Niveau de vie », parce que c'est la façon la plus parlante de montrer qui gagne et qui perd. Le tableau des compromis de la piste 5 comme page « Comparer ».</p>
-      <p>La machine de la piste 4 ferait une très bonne page « Comment ça marche », juste avant l'atelier. Le récit de la piste 3 se prête mieux à un format éditorial ou vidéo qu'à la navigation du site.</p>
-    </div>
+    <h1>La France de<span>…</span></h1>
+    <p class="consigne">Choisissez un candidat : voici la France que son programme dessinerait en 2032, à la fin du mandat, comparée à une France où rien ne change.</p>
+    <div class="galerie" id="galerie" role="list"></div>
+    <p class="raccourcis">Vous préférez partir de votre situation ?<a href="pour-vous.html">Ce que ça change pour vous</a> · <a href="comparer.html">Comparer les programmes</a></p>
   </div>
 </section>
 
-<section class="bloc">
-  <div class="wrap">
-    <h2>À trancher ensemble</h2>
-    <ol class="questions">
-      <li><b>Les portraits.</b> Photos officielles sous licence, photos d'agence, ou illustrations faites pour le site ? Il faut le même traitement pour tous.</li>
-      <li><b>Le nom du site.</b> « La France de… » marche comme titre de page de garde ; faut-il en faire le nom du site ?</li>
-      <li><b>Le repère Avant-garde</b> à côté des candidats : le garder dans la galerie, ou seulement dans les comparaisons ?</li>
-      <li><b>L'ordre des candidats.</b> Alphabétique ici. Un tirage au sort, comme pour les panneaux électoraux, serait une autre option.</li>
-      <li><b>La mention de l'IA</b> dans « Comment on l'a construit » : la page cite Claude ; à toi de voir comment tu veux le présenter.</li>
-      <li><b>Le classement</b> dans la piste 5 : faut-il classer, ou seulement placer sur l'échelle ?</li>
-    </ol>
+<section class="fiche" id="fiche" hidden>
+  <div class="bandeau"><div class="wrap">
+    <span class="lab">La France de</span>
+    <div class="minis" id="minis" role="group" aria-label="Changer de candidat"></div>
+    <span class="nomc" id="nomc"></span>
+    <button class="tous" id="tous">Tous les candidats</button>
+  </div></div>
+  <div class="wrap contenu" aria-live="polite">
+    <header class="entete">
+      <h2 id="f-nom"></h2>
+      <div class="annee" aria-hidden="true">2032</div>
+      <p class="titre-ligne" id="f-titre"></p>
+    </header>
+    <div class="corps">
+      <ul class="faits" id="f-faits"></ul>
+      <aside class="pourquoi">
+        <h3>Pourquoi ?</h3>
+        <p class="aide">Chaque mesure est retirée du programme à tour de rôle : la différence montre son poids. <span class="mot" data-g="apport" tabindex="0">Comment ça se calcule</span></p>
+        <div class="chips" id="f-k" role="group" aria-label="Indicateur expliqué"></div>
+        <div class="raisons" id="f-raisons"></div>
+      </aside>
+    </div>
+    <div class="capsules">
+      <h3>Dans le détail</h3>
+      <p>Cinq capsules pour comprendre qui gagne, qui perd et ce que deviennent les comptes du pays.</p>
+      <div class="ong" role="tablist" id="ong"></div>
+      <div class="capsule" role="tabpanel" id="capsule"></div>
+    </div>
   </div>
+  <section class="loin">
+    <div class="wrap">
+      <h3>Aller plus loin</h3>
+      <p>Derrière ces chiffres, un modèle complet de l'économie française. Trois façons de le regarder de plus près.</p>
+      <div class="portes">
+        <a class="porte" href="pour-vous.html"><b>Ce que ça change pour vous</b><span>Votre foyer, votre revenu : ce que chaque programme vous ferait gagner ou perdre, ligne par ligne.</span></a>
+        <a class="porte" href="comparer.html"><b>Comparer les programmes</b><span>Tous les candidats sur la même échelle, question par question, de 2027 à 2032, avec leurs fourchettes.</span></a>
+        <a class="porte" id="p-expl" href="expliquer.html"><b>Comment expliquer ces résultats</b><span>La machine économique, les mesures à changer, les crises à déclencher, et comment on a construit tout ça.</span></a>
+      </div>
+    </div>
+  </section>
 </section>
-<footer class="wrap">Maquettes de design. Résultats calculés avec le modèle du site actuel (copie conforme du moteur et des programmes, données du 2 décembre 2026). Programmes saisis par extrapolation, pas des chiffrages officiels. Simulateur complet : <a href="https://ctronchon-prog.github.io/Simulateur-economie-France-/">ctronchon-prog.github.io/Simulateur-economie-France-</a>.</footer>
+
+<script src="commun/resultats.js"></script>
+<script src="commun/france.js"></script>
+<script src="commun/portraits.js"></script>
+<script src="commun/site.js"></script>
+<script>
+{
+const F = FR, $ = s => document.querySelector(s);
+// adresses lisibles : #melenchon, #le-pen…
+const SLUG = { rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', villepin: 'villepin' };
+const DE_SLUG = {}; Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
+let choisi = null, kPourquoi = 'y', capsule = 'niveau';
+
+$('#galerie').innerHTML = F.CANDIDATS.map(c => `<button class="portrait" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}"><span class="cadre">${F.portrait(c.id)}</span><span class="nom">${c.prenom} ${c.nom}</span><span class="parti">${c.parti}</span></button>`).join('');
+$('#minis').innerHTML = F.CANDIDATS.map(c => `<button class="mini" data-id="${c.id}" title="${c.prenom} ${c.nom}" aria-label="${c.prenom} ${c.nom}">${F.portrait(c.id)}</button>`).join('');
+$('#galerie').addEventListener('click', e => { const b = e.target.closest('.portrait'); if (b) location.hash = SLUG[b.dataset.id]; });
+$('#minis').addEventListener('click', e => { const b = e.target.closest('.mini'); if (b) location.hash = SLUG[b.dataset.id]; });
+$('#tous').onclick = () => { history.pushState(null, '', location.pathname); route(); };
+
+function route() {
+  const id = DE_SLUG[location.hash.slice(1)];
+  if (!id) { $('#hero').hidden = false; $('#fiche').hidden = true; choisi = null; return; }
+  $('#hero').hidden = true; $('#fiche').hidden = false;
+  if (id !== choisi) { choisi = id; rendre(); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+function rendre() {
+  const c = F.QUI[choisi];
+  document.querySelectorAll('.mini').forEach(b => b.setAttribute('aria-current', b.dataset.id === choisi));
+  $('#nomc').textContent = c.prenom + ' ' + c.nom;
+  $('#f-nom').innerHTML = '<small>La France de</small>' + c.prenom + ' ' + c.nom;
+  $('#f-titre').textContent = F.titre(choisi);
+  faits(); boutonsK(); pourquoi(); onglets(); montrer();
+  $('#p-expl').href = 'expliquer.html?p=' + choisi + '#machine';
+}
+function faits() {
+  const id = choisi, a = 2032, y = F.val(id, 'y', a), by = F.bande(id, 'y', a), ph = F.resume(id, a), b10 = F.groupe(id, 'bas10', a);
+  const L = [
+    [F.spct(y), 'richesse produite', ph[0].t, 'Fourchette : ' + F.spct(by[0]) + ' à ' + F.spct(by[1]) + ', selon le rendement des mesures et la lecture du long terme.', 'pib'],
+    [F.pct(F.val(id, 'u', a)), 'chômage', ph[1].t, '', 'chomage'],
+    [F.pct(F.val(id, 'debt', a), 0), 'dette publique', ph[2].t, '', 'dette'],
+    [F.spct(b10), '10 % les plus modestes', ph[3].t, '', 'pa']
+  ];
+  $('#f-faits').innerHTML = L.map(l => `<li class="fait"><div class="chiffre">${l[0]}<small><span class="mot" data-g="${l[4]}" tabindex="0">${l[1]}</span></small></div><p>${l[2]}${l[3] ? '<span class="f">' + l[3] + '</span>' : ''}</p></li>`).join('');
+}
+const KS = [['y', 'Activité'], ['dE', 'Emploi'], ['debt', 'Dette'], ['bas10', 'Plus modestes'], ['haut10', 'Plus aisés']];
+function boutonsK() {
+  $('#f-k').innerHTML = KS.map(k => `<button aria-pressed="${k[0] === kPourquoi}" data-k="${k[0]}">${k[1]}</button>`).join('');
+  $('#f-k').onclick = e => { const b = e.target.closest('button'); if (!b) return; kPourquoi = b.dataset.k; boutonsK(); pourquoi(); };
+}
+function pourquoi() {
+  const r = F.raisons(choisi, kPourquoi, 2032, 3), P = F.POURQUOI[kPourquoi];
+  const max = Math.max.apply(null, r.hausse.concat(r.baisse).map(m => Math.abs(m.v)).concat([1e-6]));
+  const lig = (m, col) => `<div class="raison"><span>${F.court(m.nom, 80)}</span><span class="v">${F.fmtApport(kPourquoi, m.v)}</span><span class="barre"><i style="width:${Math.abs(m.v) / max * 100}%;background:${col}"></i></span></div>`;
+  let h = '';
+  if (r.hausse.length) h += '<h4>' + P.haut + '</h4>' + r.hausse.map(m => lig(m, 'var(--bleu2)')).join('');
+  if (r.baisse.length) h += '<h4>' + P.bas + '</h4>' + r.baisse.map(m => lig(m, 'var(--rouge)')).join('');
+  if (Math.abs(r.ensemble) > 0.05) h += '<p class="ensemble">Effet d\'ensemble des mesures, qui se renforcent ou se contrarient : ' + F.fmtApport(kPourquoi, r.ensemble) + '.</p>';
+  $('#f-raisons').innerHTML = h;
+}
+const CAPS = [['niveau', 'Niveau de vie'], ['comptes', 'Comptes publics'], ['entreprises', 'Entreprises'], ['emploi', 'Emploi'], ['apres', 'Et après 2032 ?']];
+function onglets() {
+  $('#ong').innerHTML = CAPS.map(c => `<button role="tab" aria-selected="${c[0] === capsule}" data-c="${c[0]}">${c[1]}</button>`).join('');
+  $('#ong').onclick = e => { const b = e.target.closest('button'); if (!b) return; capsule = b.dataset.c; onglets(); montrer(); };
+}
+function montrer() {
+  const id = choisi, a = 2032, el = $('#capsule'), t = F.A.indexOf(a), R = F.R, nomC = F.QUI[id].nom;
+  const top = (k, n) => { const r = F.raisons(id, k, a, n || 2); return r.hausse.concat(r.baisse).sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, n || 2).map(m => F.court(m.nom, 60) + ' (' + F.fmtApport(k, m.v) + ')').join(' ; '); };
+  const ref = k => F.serie('ref', k), s = k => F.serie(id, k);
+  if (capsule === 'niveau') {
+    const dec = s('dec').map(x => x[t]), b10 = F.groupe(id, 'bas10', a), h10 = F.groupe(id, 'haut10', a), b50 = F.groupe(id, 'bas50', a);
+    el.innerHTML = `<div><div class="graphe" id="g1"></div></div><div class="txt"><h4>Qui gagne, qui perd ?</h4>
+      <p>Les ménages sont rangés du plus modeste au plus aisé, puis coupés en dix groupes de même taille, les <span class="mot" data-g="dixieme" tabindex="0">dixièmes</span>. Chaque barre montre l'écart de <span class="mot" data-g="pa" tabindex="0">pouvoir d'achat</span> en 2032 avec une France sans changement.</p>
+      <p>Les 10 % les plus modestes : <b>${F.spct(b10)}</b>, soit ${F.seuros(R.menages[0] * dec[0] / 100)} par ménage et par an. La moitié la moins aisée : <b>${F.spct(b50)}</b>. Les 10 % les plus aisés : <b>${F.spct(h10)}</b>, soit ${F.seuros(R.menages[9] * dec[9] / 100)}.</p>
+      <p class="note">Ce qui pèse le plus pour les plus modestes : ${top('bas10')}. Pour les plus aisés : ${top('haut10')}.</p>
+      <p><a class="suite" href="pour-vous.html">Calculer pour votre foyer</a></p></div>`;
+    F.dixiemes($('#g1'), dec, { hauteur: 260, euros: R.menages });
+  } else if (capsule === 'comptes') {
+    const noms = { etat: 'État', ct: 'Collectivités', secu: 'Sécurité sociale' };
+    el.innerHTML = `<div><div class="graphe"><h5>Déficit public, en % du PIB</h5><div id="g1"></div></div><div class="graphe"><h5>Dette publique, en % du PIB</h5><div id="g2"></div></div></div>
+      <div class="txt"><h4>Les comptes du pays</h4>
+      <p>Le <span class="mot" data-g="deficit" tabindex="0">déficit</span> passerait de ${F.pct(s('def')[1])} en 2027 à <b>${F.pct(s('def')[t])}</b> en 2032 (${F.pct(ref('def')[t])} sans changement). La <span class="mot" data-g="dette" tabindex="0">dette</span> atteindrait <b>${F.pct(s('debt')[t], 0)}</b> du PIB (${F.pct(ref('debt')[t], 0)}).</p>
+      <table class="mini-t"><thead><tr><th>Solde 2032, Md€</th><th>${nomC}</th><th>Sans changement</th></tr></thead><tbody>
+      ${['etat', 'ct', 'secu'].map(k => `<tr><td>${noms[k]}</td><td>${F.fmt(F.serie(id, 'sub.' + k + '.solde')[t], 0)}</td><td>${F.fmt(F.serie('ref', 'sub.' + k + '.solde')[t], 0)}</td></tr>`).join('')}</tbody></table>
+      <p class="note" style="margin-top:12px">Ce qui pèse le plus sur la dette : ${top('debt')}.</p></div>`;
+    F.courbes($('#g1'), { series: [{ nom: nomC, data: s('def'), role: 'focus' }, { nom: 'Sans changement', data: ref('def'), role: 'ref' }], bande: F.prog(id).bande.def, unite: '%', hauteur: 190, a: 2032 });
+    F.courbes($('#g2'), { series: [{ nom: nomC, data: s('debt'), role: 'focus' }, { nom: 'Sans changement', data: ref('debt'), role: 'ref' }], bande: F.prog(id).bande.debt, unite: '%', dec: 0, hauteur: 190, a: 2032 });
+  } else if (capsule === 'entreprises') {
+    const T = R.tailles, sz = k => F.serie(id, 'size.' + k + '.va')[t], mg = k => F.serie(id, 'size.' + k + '.margin')[t], mgR = k => F.serie('ref', 'size.' + k + '.margin')[t];
+    el.innerHTML = `<div><div class="graphe"><h5>Activité en 2032, écart en %, par taille d'entreprise</h5><div id="g1"></div></div></div>
+      <div class="txt"><h4>Les entreprises</h4>
+      <p>Le <span class="mot" data-g="marge" tabindex="0">taux de marge</span> des entreprises serait de <b>${F.pct(F.val(id, 'margin', a))}</b> en 2032 (${F.pct(F.val('ref', 'margin', a))} sans changement) ; la <span class="mot" data-g="salaires" tabindex="0">part des salaires</span>, de ${F.pct(F.val(id, 'wsh', a))} (${F.pct(F.val('ref', 'wsh', a))}).</p>
+      <table class="mini-t"><thead><tr><th>Taux de marge 2032</th><th>${nomC}</th><th>Sans changement</th></tr></thead><tbody>
+      ${T.map(x => `<tr><td>${x.nom}</td><td>${F.pct(mg(x.id))}</td><td>${F.pct(mgR(x.id))}</td></tr>`).join('')}</tbody></table></div>`;
+    F.fourchettes($('#g1'), T.map(x => ({ id: x.id, nom: x.nom, v: sz(x.id) })), { ref: 0, unite: '%', signe: true });
+  } else if (capsule === 'emploi') {
+    const secs = R.secteurs.map(x => ({ nom: x.nom, v: F.serie(id, 'sec.' + x.id + '.emp')[t] })).sort((p, q) => q.v - p.v);
+    const fE = v => (v > 0 ? '+' : '−') + F.milliers(v);
+    el.innerHTML = `<div><div class="graphe"><h5>Taux de chômage, en %</h5><div id="g1"></div></div></div>
+      <div class="txt"><h4>Le travail</h4><p>${F.resume(id, a)[1].t}</p>
+      <table class="mini-t"><thead><tr><th>Secteurs qui bougent le plus</th><th>Emplois en 2032</th></tr></thead><tbody>
+      ${secs.slice(0, 3).concat(secs.slice(-3)).map(x => `<tr><td>${x.nom}</td><td>${fE(x.v)}</td></tr>`).join('')}</tbody></table>
+      <p class="note" style="margin-top:12px">Ce qui pèse le plus sur l'emploi : ${top('dE')}.</p></div>`;
+    F.courbes($('#g1'), { series: [{ nom: nomC, data: s('u'), role: 'focus' }, { nom: 'Sans changement', data: ref('u'), role: 'ref' }], bande: F.prog(id).bande.u, unite: '%', hauteur: 260 });
+  } else {
+    const b = F.prog(id).bande.y;
+    el.innerHTML = `<div><div class="graphe"><h5>Richesse produite, écart en % avec une France sans changement</h5><div id="g1"></div></div></div>
+      <div class="txt"><h4>Et après 2032 ?</h4>
+      <p>Au-delà du mandat, personne ne sait vraiment. Le modèle propose deux lectures : une économie tirée par l'offre (ce que les entreprises peuvent produire) et une économie tirée par la demande (ce que les ménages, l'État et l'étranger achètent).</p>
+      <p>La zone colorée montre l'écart entre ces lectures et le rendement plus ou moins bon des mesures. En 2037, la <span class="mot" data-g="fourchette" tabindex="0">fourchette</span> va de <b>${F.spct(b[11][0])}</b> à <b>${F.spct(b[11][1])}</b>.</p>
+      <p><a class="suite" href="expliquer.html?p=${id}#machine">Comprendre comment le modèle calcule</a></p></div>`;
+    F.courbes($('#g1'), { series: [{ nom: nomC, data: s('y'), role: 'focus' }, { nom: 'Sans changement', data: ref('y'), role: 'ref' }], bande: b, unite: '%', hauteur: 280, zero: true, signe: true });
+  }
+}
+route();
+}
+</script>
 </body>
 </html>

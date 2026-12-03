@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La France de… · cinq pistes de design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bleu:#1B2A8F;--rouge:#D12F23;--encre:#0D1026;--encre2:#4d5270;--fond:#F4F5F9;--trait:#d9dce8;--titre:'Bricolage Grotesque',system-ui,sans-serif;--texte:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.55 var(--texte);-webkit-font-smoothing:antialiased}
+a{color:var(--bleu)}
+:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+header{background:#fff;border-bottom:1px solid var(--trait);padding:clamp(32px,6vw,72px) 0 clamp(24px,4vw,40px)}
+.tri{display:flex;gap:6px;margin-bottom:18px}.tri i{width:28px;height:6px;display:block}.tri i:nth-child(1){background:var(--bleu)}.tri i:nth-child(2){background:#e5e7f0}.tri i:nth-child(3){background:var(--rouge)}
+h1{font:800 clamp(40px,6.5vw,84px)/.95 var(--titre);letter-spacing:-.025em;margin:0;max-width:16ch}
+header p{max-width:66ch;color:var(--encre2);font-size:17px;margin:18px 0 0}
+.regle{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:28px;border-top:3px solid var(--encre)}
+@media (max-width:760px){.regle{grid-template-columns:1fr}}
+.regle div{padding:14px 16px 6px 0}
+.regle b{display:block;font:700 18px/1.2 var(--titre)}
+.regle span{font-size:14px;color:var(--encre2)}
+
+.pistes{padding-top:clamp(28px,5vw,56px);padding-bottom:clamp(28px,5vw,56px)}
+.piste{display:grid;grid-template-columns:120px minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);padding:28px 0;border-bottom:1px solid var(--trait)}
+@media (max-width:900px){.piste{grid-template-columns:1fr}}
+.num{font:800 76px/.8 var(--titre);color:var(--bleu)}
+.piste h2{font:800 clamp(26px,3vw,36px)/1.05 var(--titre);margin:0 0 6px}
+.piste h2 a{color:inherit;text-decoration:none}
+.piste h2 a:hover{text-decoration:underline}
+.piste .idee{font-size:17px;margin:0 0 12px}
+.chemin{list-style:none;margin:12px 0;padding:0;display:flex;flex-wrap:wrap;gap:0}
+.chemin li{font-size:13.5px;padding:6px 12px 6px 10px;background:#fff;border:1px solid var(--trait);margin:0 -1px -1px 0}
+.chemin li b{display:block;font-size:11.5px;color:var(--encre2);font-weight:600}
+.ouvrir{display:inline-block;margin-top:6px;padding:10px 16px;background:var(--encre);color:#fff;text-decoration:none;font-weight:600}
+.pour h3{font:600 13px var(--texte);color:var(--encre2);margin:0 0 4px}
+.pour ul{margin:0 0 14px;padding-left:18px;font-size:15px}
+.pour li{margin-bottom:3px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;background:#fff;border:1px solid var(--trait);margin-right:4px}
+
+.bloc{background:#fff;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);padding:clamp(28px,5vw,56px) 0}
+.bloc+.bloc{border-top:0}
+.bloc h2{font:800 clamp(28px,3.4vw,42px)/1.05 var(--titre);margin:0 0 12px}
+.bloc p,.bloc li{max-width:72ch}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px)}
+@media (max-width:800px){.cols{grid-template-columns:1fr}}
+.cols h3{font:700 19px/1.2 var(--titre);margin:0 0 8px}
+.avis{border-left:6px solid var(--rouge);padding:4px 0 4px 20px}
+.questions li{margin-bottom:10px}
+footer{padding:24px 0 48px;color:var(--encre2);font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="tri" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>Cinq façons d'entrer dans le simulateur</h1>
+    <p>Le modèle reste le même : complexe et précis. Ce qui change, c'est la porte d'entrée. Chaque piste est une maquette cliquable qui tourne sur les vrais résultats du modèle, pour les six programmes. Toutes mènent au même atelier pour passer en mode expert.</p>
+    <div class="regle">
+      <div><b>Niveau 1 : comprendre</b><span>une réponse claire en moins d'une minute, sans vocabulaire</span></div>
+      <div><b>Niveau 2 : explorer</b><span>les capsules, le pourquoi, la comparaison</span></div>
+      <div><b>Niveau 3 : l'atelier</b><span>changer le programme, economic fiction, comment on l'a construit</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap pistes">
+  <article class="piste">
+    <div class="num">1</div>
+    <div>
+      <h2><a href="piste-1-la-france-de/index.html">La France de…</a></h2>
+      <p class="idee">Ton idée, dessinée. Une galerie de portraits qui grossissent au survol ; un clic, et la France du candidat en 2032 tient en quatre chiffres, avec le pourquoi mesure par mesure. Puis cinq capsules : niveau de vie, comptes publics, entreprises, emploi, et après 2032.</p>
+      <ol class="chemin"><li><b>Entrée</b>un visage</li><li><b>Niveau 1</b>4 chiffres en 2032</li><li><b>Niveau 2</b>pourquoi + 5 capsules</li><li><b>Niveau 3</b>3 portes vers l'atelier</li></ol>
+      <a class="ouvrir" href="piste-1-la-france-de/index.html">Ouvrir la piste 1</a>
+    </div>
+    <div class="pour"><h3>Ce qui marche</h3><ul><li>Immédiat : on sait quoi faire en une seconde.</li><li>Le « pourquoi » montre que chaque chiffre vient de mesures précises.</li><li>Garde la direction artistique Cocarde du site actuel.</li></ul>
+      <h3>Ce qui coince</h3><ul><li>Entrée par la personne : on regarde d'abord « son » candidat, ce qui favorise la lecture partisane.</li><li>Portraits : il faut des photos dont on a les droits, traitées de la même façon pour tous.</li></ul></div>
+  </article>
+
+  <article class="piste">
+    <div class="num">2</div>
+    <div>
+      <h2><a href="piste-2-et-vous/index.html">Et vous ?</a></h2>
+      <p class="idee">On commence par vous : revenu et composition du foyer, et l'on vous situe parmi les Français. Puis un ticket de caisse par candidat : ce que votre foyer gagnerait ou perdrait par an en 2032, ligne par ligne. Le pays vient ensuite, pour expliquer le ticket.</p>
+      <ol class="chemin"><li><b>Entrée</b>votre foyer</li><li><b>Niveau 1</b>votre dixième, vos tickets</li><li><b>Niveau 2</b>le pays derrière le ticket</li><li><b>Niveau 3</b>l'atelier</li></ol>
+      <a class="ouvrir" href="piste-2-et-vous/index.html">Ouvrir la piste 2</a>
+    </div>
+    <div class="pour"><h3>Ce qui marche</h3><ul><li>Le plus concret pour quelqu'un qui ne connaît rien à l'économie : des euros, chez soi.</li><li>Le ticket décompose le résultat mesure par mesure, sans un mot de jargon.</li><li>Très partageable.</li></ul>
+      <h3>Ce qui coince</h3><ul><li>Le modèle donne une moyenne par dixième : un retraité et un salarié du même dixième ont le même ticket.</li><li>Risque de réduire l'élection au porte-monnaie.</li></ul></div>
+  </article>
+
+  <article class="piste">
+    <div class="num">3</div>
+    <div>
+      <h2><a href="piste-3-le-quinquennat/index.html">Le quinquennat</a></h2>
+      <p class="idee">Un récit qui défile, année par année, de juillet 2027 à 2032, puis un épilogue en 2037. Un graphique reste fixe et se trace au fil de la lecture. Un interrupteur « mode expert » fait apparaître, dans la marge, les mécanismes du modèle et leurs réglages.</p>
+      <ol class="chemin"><li><b>Entrée</b>un programme</li><li><b>Niveau 1</b>un chapitre par année</li><li><b>Niveau 2</b>notes de mécanisme en marge</li><li><b>Niveau 3</b>l'atelier</li></ol>
+      <a class="ouvrir" href="piste-3-le-quinquennat/index.html">Ouvrir la piste 3</a>
+    </div>
+    <div class="pour"><h3>Ce qui marche</h3><ul><li>Le temps devient lisible : ce qui arrive vite, ce qui met des années.</li><li>Le mode expert vit dans le texte, au bon endroit, sans changer de page.</li><li>Proche d'un format de reportage, déclinable en vidéo.</li></ul>
+      <h3>Ce qui coince</h3><ul><li>Un seul programme à la fois : la comparaison passe au second plan.</li><li>Long à faire défiler sur téléphone.</li></ul></div>
+  </article>
+
+  <article class="piste">
+    <div class="num">4</div>
+    <div>
+      <h2><a href="piste-4-la-machine/index.html">La machine</a></h2>
+      <p class="idee">L'économie dessinée comme un plan : des tuyaux d'argent entre ménages, entreprises, administrations, marchés et reste du monde. Un programme élargit ou rétrécit les tuyaux, en milliards d'euros. Le bouton « Voir les rouages » affiche les réglages sur chaque tuyau et les rend modifiables, avec le moteur qui recalcule en direct.</p>
+      <ol class="chemin"><li><b>Entrée</b>le circuit</li><li><b>Niveau 1</b>ce qui grossit, ce qui maigrit</li><li><b>Niveau 2</b>un tuyau expliqué</li><li><b>Niveau 3</b>les rouages, en direct</li></ol>
+      <a class="ouvrir" href="piste-4-la-machine/index.html">Ouvrir la piste 4</a>
+    </div>
+    <div class="pour"><h3>Ce qui marche</h3><ul><li>La seule piste qui apprend comment marche l'économie, pas seulement ce que donne un programme.</li><li>Le passage au mode expert est naturel : les rouages sont déjà sur le schéma.</li><li>Visuel fort et original.</li></ul>
+      <h3>Ce qui coince</h3><ul><li>Plus abstrait au premier coup d'œil.</li><li>Le circuit simplifie les comptes : les montants sont des ordres de grandeur.</li><li>Sur téléphone, le schéma se fait défiler de côté.</li></ul></div>
+  </article>
+
+  <article class="piste">
+    <div class="num">5</div>
+    <div>
+      <h2><a href="piste-5-les-questions/index.html">Les questions</a></h2>
+      <p class="idee">On part de ce qui compte pour vous : l'emploi, le pouvoir d'achat des plus modestes, la dette, les prix… Pour chaque question, tous les candidats sur la même échelle, avec leur fourchette et ce qu'ils cèdent ailleurs. Puis le tableau des compromis, et « Créer votre programme ».</p>
+      <ol class="chemin"><li><b>Entrée</b>une question</li><li><b>Niveau 1</b>tous les candidats sur une échelle</li><li><b>Niveau 2</b>pourquoi, contreparties, compromis</li><li><b>Niveau 3</b>créer votre programme</li></ol>
+      <a class="ouvrir" href="piste-5-les-questions/index.html">Ouvrir la piste 5</a>
+    </div>
+    <div class="pour"><h3>Ce qui marche</h3><ul><li>Neutre par construction : on compare des résultats, pas des personnes.</li><li>Montre qu'aucun programme ne gagne partout.</li><li>« Créer votre programme » arrive au bon moment, quand on a vu les compromis.</li></ul>
+      <h3>Ce qui coince</h3><ul><li>Moins d'émotion à l'entrée.</li><li>Classer pousse à lire un palmarès, alors que les fourchettes se chevauchent souvent.</li></ul></div>
+  </article>
+</main>
+
+<section class="bloc">
+  <div class="wrap cols">
+    <div>
+      <h2>Ce qui est commun</h2>
+      <ul>
+        <li><a href="atelier.html#programme">L'atelier</a> : changer le programme (ou partir d'une page blanche, ce qui règle la question de « Créez votre programme » sans ajouter de porte), economic fiction (25 chocs, les réglages du mode simple, le pilotage direct), et comment on l'a construit.</li>
+        <li>Les phrases sont écrites par le site à partir des résultats, avec les mêmes règles pour chaque candidat, au conditionnel.</li>
+        <li>Le « pourquoi » : chaque mesure est retirée à tour de rôle du programme, la différence est son apport.</li>
+        <li>Toujours une fourchette, toujours la comparaison avec une France sans changement.</li>
+        <li>Candidats dans l'ordre alphabétique, aucune couleur de parti.</li>
+        <li>Le site actuel reste en ligne, à son adresse, comme simulateur complet.</li>
+      </ul>
+    </div>
+    <div class="avis">
+      <h2>Mon avis</h2>
+      <p>Ne pas choisir une piste, mais en assembler trois. Ta page de garde « La France de… » comme porte d'entrée, parce qu'elle est la plus immédiate. Le ticket de la piste 2 comme capsule « Niveau de vie », parce que c'est la façon la plus parlante de montrer qui gagne et qui perd. Le tableau des compromis de la piste 5 comme page « Comparer ».</p>
+      <p>La machine de la piste 4 ferait une très bonne page « Comment ça marche », juste avant l'atelier. Le récit de la piste 3 se prête mieux à un format éditorial ou vidéo qu'à la navigation du site.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bloc">
+  <div class="wrap">
+    <h2>À trancher ensemble</h2>
+    <ol class="questions">
+      <li><b>Les portraits.</b> Photos officielles sous licence, photos d'agence, ou illustrations faites pour le site ? Il faut le même traitement pour tous.</li>
+      <li><b>Le nom du site.</b> « La France de… » marche comme titre de page de garde ; faut-il en faire le nom du site ?</li>
+      <li><b>Le repère Avant-garde</b> à côté des candidats : le garder dans la galerie, ou seulement dans les comparaisons ?</li>
+      <li><b>L'ordre des candidats.</b> Alphabétique ici. Un tirage au sort, comme pour les panneaux électoraux, serait une autre option.</li>
+      <li><b>La mention de l'IA</b> dans « Comment on l'a construit » : la page cite Claude ; à toi de voir comment tu veux le présenter.</li>
+      <li><b>Le classement</b> dans la piste 5 : faut-il classer, ou seulement placer sur l'échelle ?</li>
+    </ol>
+  </div>
+</section>
+<footer class="wrap">Maquettes de design. Résultats calculés avec le modèle du site actuel (copie conforme du moteur et des programmes, données du 2 décembre 2026). Programmes saisis par extrapolation, pas des chiffrages officiels. Simulateur complet : <a href="https://ctronchon-prog.github.io/Simulateur-economie-France-/">ctronchon-prog.github.io/Simulateur-economie-France-</a>.</footer>
+</body>
+</html>
