@@ -98,7 +98,7 @@ const PARAMS = [
   ['prodG', 'Productivité, gains tendanciels (%/an)', 0.9, -0.5, 2.5, 0.05, 'Moteur de long terme', 1, 'Avec la population active, donne la croissance potentielle'],
   ['penTrend', "Prix réel de l'énergie dans la référence (%/an dès 2028)", 0, -10, 15, 0.5, 'Moteur de long terme', 1, 'Zéro : énergie stable au niveau de 2027'],
   ['enPot', "Sensibilité du potentiel à l'énergie (% de PIB pour +10 % de prix durable)", 0.15, 0, 2, 0.05, 'Moteur de long terme', 1, "Vision standard : 0,1 à 0,2 · thèse de l'énergie facteur central : 1 et plus"],
-  ['nairu', 'Chômage structurel (%)', 7.8, 5, 10, 0.1, 'Référence', 1, ''],
+  ['nairu', 'Chômage structurel (%)', 7.8, 5, 10, 0.1, 'Référence', 1, 'La France sans programme y converge (15 % de l\'écart comblé chaque année) ; son emploi, sa production, ses recettes et ses allocations chômage suivent'],
   ['gDep', 'Tendance de la dépense primaire en volume (%/an)', 1.1, -1, 3, 0.1, 'Référence', 1, 'À politique inchangée, après 2027'],
   ['bund', 'Taux allemand à 10 ans (%)', 3.4, 0, 7, 0.1, 'Référence', 0, 'Environ 3,3 à 3,4 % en novembre 2026'],
   ['spreadBase', 'Écart de taux France-Allemagne de référence (pts)', 1.5, 0, 4, 0.05, 'Référence', 0, 'Environ 1,5 point fin novembre 2026 (1,7 au plus haut, le 22 octobre ; 0,7 un an plus tôt)'],
@@ -108,7 +108,7 @@ const PARAMS = [
   ['gap2026', 'Écart de production 2026 (% du potentiel)', -1.3, -4, 2, 0.1, 'Référence', 0, 'Creusé en 2026 : croissance de 0,1 % pour un potentiel proche de 1 %'],
   ['gapClose', 'Rattrapage spontané vers le potentiel (vitesse)', 0.3, 0, 1, 0.05, 'Moteur de long terme', 1, 'Zéro : pas de rattrapage sans demande supplémentaire'],
   ['ondam', 'Tendance des dépenses maladie (%/an, valeur)', 3.3, 1, 5, 0.1, 'Référence', 0, ''],
-  ['kappa', 'Coefficient multiplicateur', 1.3, 0.3, 2.5, 0.05, 'Demande', 1, "Amplifie les tours suivants : la part redépensée des revenus que l'activité crée, la même pour tous les dixièmes, et l'investissement des entreprises. Ne change pas le premier tour, fixé par la propension de chaque dixième. S'applique en entier à la lecture demande ; le résultat central fait la moyenne avec la lecture offre, qui a son propre coefficient"],
+  ['kappa', 'Coefficient multiplicateur', 1.3, 0.3, 3.5, 0.05, 'Demande', 1, "Amplifie les tours suivants : la part redépensée des revenus que l'activité crée, la même pour tous les dixièmes, et l'investissement des entreprises. Ne change pas le premier tour, fixé par la propension de chaque dixième. S'applique en entier à la lecture demande ; le résultat central fait la moyenne avec la lecture offre, qui a son propre coefficient"],
   ['multSep', 'Coefficient multiplicateur commun à tous les dixièmes', 1, 0, 1, 1, 'Multiplicateurs', 0, '0 : ancienne façon, où le coefficient rapprochait de 100 % la propension de chaque dixième', 1],
   ['multNorm', 'Coefficient multiplicateur : valeur de référence', 1.15, 0.5, 2, 0.05, 'Multiplicateurs', 0, 'Valeur du coefficient pour laquelle chaque dixième dépense exactement sa propension'],
   ['mpcScale', 'Propension à consommer (ajustement)', 1.0, 0.5, 1.2, 0.05, 'Demande', 1, "Part d'un euro de revenu en plus que chaque dixième dépense dans l'année : de 98 % pour le dixième le plus modeste à 28 % pour le plus aisé, avant ajustement, et jamais plus de 100 %. Joue au premier tour comme aux suivants"],
@@ -190,8 +190,9 @@ const PARAMS = [
   ['demNairu', 'Lecture demande : vitesse à laquelle le chômage structurel suit le chômage', 0.4, 0, 1, 0.05, 'Lecture du long terme', 0, 'Économie « à haute pression »'],
   ['verdoorn', "Lecture demande : gain de productivité pour 1 % d'activité en plus", 0.3, 0, 0.6, 0.05, 'Lecture du long terme', 0, 'Loi de Kaldor-Verdoorn : estimations entre 0,3 et 0,5'],
   ['extSpread', "Lecture demande : hausse du taux d'emprunt par point de solde courant perdu", 0.1, 0, 0.5, 0.05, 'Lecture du long terme', 0, 'Frein extérieur. Convention de la maquette'],
-  ['kappaS', 'Lecture offre : coefficient multiplicateur', 0.8, 0.3, 2.5, 0.05, 'Multiplicateurs', 1, "Plus bas qu'en lecture demande : les ménages épargnent davantage un surcroît de revenu en attendant des impôts futurs, et la dépense publique remplace en partie la dépense privée. Agit sur tous les tours. En lecture demande, c'est le coefficient multiplicateur général qui s'applique ; à mi-chemin, la moyenne des deux"],
+  ['kappaS', 'Lecture offre : coefficient multiplicateur', 0.8, 0.3, 3.5, 0.05, 'Multiplicateurs', 1, "Plus bas qu'en lecture demande : les ménages épargnent davantage un surcroît de revenu en attendant des impôts futurs, et la dépense publique remplace en partie la dépense privée. Agit sur tous les tours. En lecture demande, c'est le coefficient multiplicateur général qui s'applique ; à mi-chemin, la moyenne des deux"],
   ['evict', 'Lecture offre : part de la dépense publique qui remplace de la dépense privée (éviction)', 0.35, 0, 0.7, 0.05, 'Multiplicateurs', 1, 'Zéro en lecture demande. Avec 0,35, un euro de dépense publique fait environ 0,7 euro de PIB la première année'],
+  ['evictD', 'Lecture demande : part de la dépense publique qui remplace de la dépense privée (éviction)', 0, 0, 1, 0.05, 'Multiplicateurs', 0, 'Zéro par défaut : pas d\'éviction en lecture demande. Réglé par le curseur « multiplicateur de la dépense publique » pour les valeurs basses'],
   ['capGap', 'Surchauffe : écart au potentiel à partir duquel la production plafonne (% du PIB)', 1.5, 0, 99, 0.5, 'Limites', 0, 'Au-delà, la demande part en importations. 99 : pas de plafond'],
   ['capRoom', 'Surchauffe : marge maximale au-dessus de ce seuil (% du PIB)', 2.5, 0.5, 6, 0.5, 'Limites', 0, "Depuis 1980, l'écart au potentiel estimé pour la France n'a pas dépassé 3 à 4 %"],
   ['uSoft', 'Chômage à partir duquel les embauches deviennent difficiles (%)', 5, 0, 8, 0.5, 'Limites', 0, 'Zéro : pas de plancher'],
@@ -243,23 +244,28 @@ const PARAMS = [
   ['defEU', 'Guerre en Europe : part du réarmement payée par des dons européens (%)', 0, 0, 100, 5, 'Chocs : BCE et Europe', 0, 'Zéro : tout est payé par la dette française. Les prêts européens (programme SAFE) comptent dans la dette française : ils restent à zéro ici']
 ].map(a => ({ id: a[0], label: a[1], def: a[2], min: a[3], max: a[4], step: a[5], group: a[6], simple: !!a[7], help: a[8], sw: !!a[9] }));
 const defaultParams = () => { const p = {}; PARAMS.forEach(x => p[x.id] = x.def); return p; };
+const NAIRU_REF = PARAMS.find(x => x.id === 'nairu').def; // chômage structurel du calage de la référence
 
 /* ---------- Trajectoire de référence ---------- */
 function baseline(P) {
-  const B = {}; ['gpot', 'pen', 'g', 'gap', 'pi', 'defl', 'Yr', 'Yn', 'Pgdp', 'Pc', 'u', 'E', 'LF', 'ecb', 'oat', 'wg', 'msg', 'dep', 'rec', 'int', 'def', 'D', 'iavg'].forEach(k => B[k] = Z());
+  const B = {}; ['gpot', 'pen', 'g', 'gap', 'pi', 'defl', 'Yr', 'Yn', 'Pgdp', 'Pc', 'u', 'u0', 'adjU', 'E', 'LF', 'ecb', 'oat', 'wg', 'msg', 'dep', 'rec', 'int', 'def', 'D', 'iavg'].forEach(k => B[k] = Z());
   B.Yr[0] = B.Yn[0] = D.Y0; B.g[0] = 0.1; B.gap[0] = P.gap2026; B.pi[0] = 2.2; B.defl[0] = 1.6; B.Pgdp[0] = B.Pc[0] = 1;
-  B.u[0] = 8.2; B.E[0] = D.E0; B.LF[0] = D.E0 / (1 - 0.082); // 2026 : croissance 0,1 % (acquis fin T3), chômage 8,2 % (moyenne des trois premiers trimestres)
+  B.u[0] = B.u0[0] = 8.2; B.E[0] = D.E0; B.LF[0] = D.E0 / (1 - 0.082); // 2026 : croissance 0,1 % (acquis fin T3), chômage 8,2 % (moyenne des trois premiers trimestres)
   const prodTr = Math.max(0, P.prodG); B.pen[0] = 100; B.gpot[0] = P.lfg + P.prodG;
   for (let t = 1; t < N; t++) {
     const dpen = t >= 2 ? P.penTrend : 0; B.pen[t] = B.pen[t - 1] * (1 + dpen / 100);
-    const gp = P.lfg + P.prodG - P.enPot / 10 * dpen; B.gpot[t] = gp;
-    const g = t === 1 ? P.g2027 : gp + P.gapClose * (-B.gap[t - 1]);
+    const gp0 = P.lfg + P.prodG - P.enPot / 10 * dpen, g0 = t === 1 ? P.g2027 : gp0 + P.gapClose * (-B.gap[t - 1]);
+    // Chômage structurel (3 décembre 2026) : le chômage de la référence converge vers le réglage ; u0 est la trajectoire du calage (7,8 %).
+    // L'écart d'emploi entre les deux s'ajoute au potentiel (part du travail 0,67), sans changer l'écart de production ni l'inflation de la référence.
+    B.u[t] = t === 1 ? P.u2027 : B.u[t - 1] - P.okun * (g0 - gp0) - 0.15 * (B.u[t - 1] - P.nairu);
+    B.u0[t] = t === 1 ? P.u2027 : B.u0[t - 1] - P.okun * (g0 - gp0) - 0.15 * (B.u0[t - 1] - NAIRU_REF);
+    const ext = 0.67 * ((B.u0[t] - B.u[t]) - (B.u0[t - 1] - B.u[t - 1]));
+    const gp = gp0 + ext, g = g0 + ext; B.gpot[t] = gp;
     B.g[t] = g; B.gap[t] = B.gap[t - 1] + g - gp;
     B.pi[t] = (t === 1 ? P.pi2027 : P.piLT + (B.pi[t - 1] - P.piLT) * 0.3) + 0.03 * dpen;
     B.defl[t] = t === 1 ? 1.7 + (B.pi[t] - 1.8) : B.pi[t] - 0.1;
     B.Yr[t] = B.Yr[t - 1] * (1 + g / 100); B.Pgdp[t] = B.Pgdp[t - 1] * (1 + B.defl[t] / 100); B.Pc[t] = B.Pc[t - 1] * (1 + B.pi[t] / 100);
     B.Yn[t] = B.Yr[t] * B.Pgdp[t];
-    B.u[t] = t === 1 ? P.u2027 : B.u[t - 1] - P.okun * (g - gp) - 0.15 * (B.u[t - 1] - P.nairu);
     B.LF[t] = B.LF[t - 1] * (1 + P.lfg / 100); B.E[t] = B.LF[t] * (1 - B.u[t] / 100);
     B.wg[t] = B.pi[t] + 0.9 * prodTr; B.msg[t] = B.wg[t] + (B.E[t] / B.E[t - 1] - 1) * 100;
   }
@@ -273,8 +279,9 @@ function baseline(P) {
     const rmkt = (P.shortShare * (B.ecb[t] + 0.2) + (1 - P.shortShare) * B.oat[t]) / 100;
     B.iavg[t] = B.iavg[t - 1] + P.roll * (rmkt - B.iavg[t - 1]);
     B.int[t] = B.iavg[t] * B.D[t - 1];
-    const prim = (B.dep[t - 1] - B.int[t - 1]) * (1 + P.gDep / 100) * (1 + B.defl[t] / 100);
-    B.dep[t] = prim + B.int[t]; B.rec[t] = B.rec[t - 1] * B.Yn[t] / B.Yn[t - 1];
+    const prim = (B.dep[t - 1] - B.int[t - 1] - B.adjU[t - 1]) * (1 + P.gDep / 100) * (1 + B.defl[t] / 100);
+    B.adjU[t] = B.LF[t] * (B.u[t] - B.u0[t]) / 100 * P.benPerU / 1000 * B.Pgdp[t] / B.Pgdp[1] * 0.75; // allocations des chômeurs en plus ou en moins que dans le calage
+    B.dep[t] = prim + B.adjU[t] + B.int[t]; B.rec[t] = B.rec[t - 1] * B.Yn[t] / B.Yn[t - 1];
     B.def[t] = B.dep[t] - B.rec[t]; B.D[t] = B.D[t - 1] + B.def[t];
   }
   // Recettes par instrument, dépenses par nature
@@ -835,7 +842,7 @@ function simulate(P, B, I, opt) {
     const ecbDev = I.ecb[t] + P.tayFr * S.dpi; // la BCE réagit à l'inflation de la zone euro : ici, la part qu'y ajoute la France
     const sancSpread = S.sanc ? P.sanctionSpread : 0;
     const lam = P.demLed || 0; // 0 : l'offre fixe le potentiel ; 1 : le potentiel suit la demande
-    const kap = P.kappaS + lam * (P.kappa - P.kappaS), kapD = P.kappaS + lam * (P.multNorm - P.kappaS), ev = P.evict * (1 - lam); // multiplicateurs : plus faibles en lecture offre
+    const kap = P.kappaS + lam * (P.kappa - P.kappaS), kapD = P.kappaS + lam * (P.multNorm - P.kappaS), ev = P.evict * (1 - lam) + (P.evictD || 0) * lam; // multiplicateurs : plus faibles en lecture offre ; evictD : éviction en lecture demande (0 par défaut)
     const amp = Math.exp(P.mktConv * Math.max(0, S.debtLvl - P.mktBase)); // marchés plus nerveux quand la dette est haute
     const sBase = (P.sDebt * S.debtR + P.sDef * S.defR) * amp; let spreadDev = sBase * (I.mktAsym && sBase < 0 ? 1 / (I.mkt || 1) : (I.mkt || 1)) + I.spread[t] + sancSpread + lam * P.extSpread * Math.max(0, -S.caDev);
     // bouclier de la BCE (1 : sous conditions, 2 : sans condition, 3 : refus annoncé)
