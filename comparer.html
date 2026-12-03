@@ -13,6 +13,10 @@
 .annees button{border:0;background:none;padding:6px 14px;cursor:pointer;font-weight:700}
 .annees button[aria-pressed=true]{background:var(--encre);color:#fff}
 .annees-l{font-size:13.5px;color:var(--encre2);margin-left:10px}
+.apres-c{display:inline-flex;align-items:center;gap:6px;margin-left:16px;font-size:13.5px;color:var(--encre2);cursor:pointer}
+.apres-c input{accent-color:var(--bleu)}
+.apres-n{font-size:13.5px;color:var(--encre2);margin:8px 0 0;max-width:62ch}
+.apres-n[hidden]{display:none}
 .jeu{display:grid;grid-template-columns:320px minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;padding-bottom:40px}
 @media (max-width:920px){.jeu{grid-template-columns:minmax(0,1fr)}}
 .questions{list-style:none;margin:0;padding:0;position:sticky;top:calc(var(--entete,58px) + 16px)}
@@ -70,7 +74,8 @@ td.ref{color:var(--encre2)}
 <header class="titre-page wrap">
   <h1>Comparer les programmes</h1>
   <p>Partez de ce qui compte pour vous. Pour chaque question, tous les candidats sont placés sur la même échelle, avec leur fourchette et leur trajectoire de 2027 à 2032. Aucun ne répond le mieux à toutes : le tableau des compromis, plus bas, montre ce que chacun gagne et ce qu'il cède.</p>
-  <div><span class="annees" id="annees" role="group" aria-label="Année lue"></span><span class="annees-l">année lue dans le classement et le tableau</span></div>
+  <div><span class="annees" id="annees" role="group" aria-label="Année lue"></span><span class="annees-l">année lue dans le classement et le tableau</span><label class="apres-c"><input type="checkbox" id="apres"> Voir après le mandat (2037)</label>
+  <p class="apres-n" id="apres-n" hidden>2037 : ce que donneraient les programmes si leurs mesures restaient en place cinq ans après le mandat. Une tendance, pas une prévision : la fourchette s'élargit et une autre majorité pourrait tout changer.</p></div>
 </header>
 
 <main class="wrap jeu">
@@ -129,8 +134,10 @@ const fv = (x, val) => x.fmt ? x.fmt(val) : (x.signe ? F.sgn : F.fmt)(val, dec(x
 const meilleur = x => { if (!x.dir) return null; let b = null; ids.forEach(i => { if (b === null || x.dir * (v(x, i) - v(x, b)) > 0) b = i; }); return b; };
 const rang = (x, i) => ids.slice().sort((a, b) => x.dir * (v(x, b) - v(x, a))).indexOf(i);
 
-$('#annees').innerHTML = [2030, 2032, 2037].map(a => `<button data-a="${a}" aria-pressed="${a === an}">${a}</button>`).join('');
-$('#annees').onclick = e => { const b = e.target.closest('button'); if (!b) return; an = +b.dataset.a; document.querySelectorAll('#annees button').forEach(x => x.setAttribute('aria-pressed', x === b)); tout(); };
+$('#annees').innerHTML = [2030, 2032].map(a => `<button data-a="${a}" aria-pressed="${a === an}">${a}</button>`).join('');
+const majApres = () => { $('#apres').checked = an === 2037; $('#apres-n').hidden = an !== 2037; document.querySelectorAll('#annees button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.a === an)); };
+$('#annees').onclick = e => { const b = e.target.closest('button'); if (!b) return; an = +b.dataset.a; majApres(); tout(); };
+$('#apres').onchange = e => { an = e.target.checked ? 2037 : 2032; majApres(); tout(); };
 $('#questions').innerHTML = Q.map(x => `<li><button data-q="${x.id}">${x.titre}<small>${x.sous}</small></button></li>`).join('');
 $('#questions').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; tout(); };
 
@@ -142,7 +149,7 @@ function reponse() {
   if (best) {
     let pire = null; Q.filter(y => y.dir && y.id !== x.id && y.id !== 'aises').forEach(y => { const r = rang(y, best); if (!pire || r > pire.r) pire = { y, r }; });
     const b = F.bande(best, x.k, an);
-    ctr = `<div><h3>En tête en ${an} : ${nom(best)}</h3><p>${fv(x, v(x, best))}, avec une fourchette de ${fv(x, b[0])} à ${fv(x, b[1])}.</p></div>
+    ctr = `<div><h3>En tête en ${an}${an === 2037 ? ' (tendance)' : ''} : ${nom(best)}</h3><p>${fv(x, v(x, best))}, avec une fourchette de ${fv(x, b[0])} à ${fv(x, b[1])}.</p></div>
       <div><h3>En contrepartie</h3><p>${pire.r >= 2 ? `Sur « ${pire.y.court.toLowerCase()} », ce programme se classe ${pire.r + 1}<sup>e</sup> sur ${ids.length} : ${fv(pire.y, v(pire.y, best))}.` : 'Ce programme se classe dans les deux premiers sur toutes les autres questions.'}</p></div>`;
   } else ctr = `<div><h3>Pas de classement</h3><p>Cette question n'a pas de bonne réponse en soi : elle décrit un choix. Comparez chaque programme à la France sans changement (${fv(x, refV(x))}).</p></div>`;
   $('#reponse').innerHTML = `<h2>${x.titre}</h2><p class="def">${x.def}</p>
@@ -150,7 +157,7 @@ function reponse() {
     <div class="tri"><div class="lecture"><span><i class="pt"></i>résultat central</span><span><i class="bd"></i>fourchette</span><span><i class="rf"></i>France sans changement</span></div>
     <button id="alpha">${alpha ? 'Classer par résultat' : 'Ordre alphabétique'}</button></div>
     <div id="g-an"></div>
-    <h3 class="sec">De 2027 à 2032</h3><p class="sec-l">Choisissez un candidat pour suivre sa trajectoire et sa fourchette.</p>
+    <h3 class="sec">De 2027 à ${an === 2037 ? '2037' : '2032'}</h3><p class="sec-l">Choisissez un candidat pour suivre sa trajectoire et sa fourchette.</p>
     <div class="chips qui" id="qui">${ids.map(i => `<button data-i="${i}" aria-pressed="${i === choisi}">${F.QUI[i].nom}</button>`).join('')}</div>
     <div id="g-tr"></div>
     <div class="verdict">${ctr}</div><div id="detail"></div>`;
@@ -159,7 +166,7 @@ function reponse() {
   const series = ids.filter(i => i !== choisi).map(i => ({ nom: F.QUI[i].nom, data: serieQ(x, i), role: 'autre' }));
   if (choisi) series.push({ nom: F.QUI[choisi].nom, data: serieQ(x, choisi), role: 'focus' });
   series.push({ nom: 'Sans changement', data: serieQ(x, 'ref'), role: 'ref' });
-  F.courbes($('#g-tr'), { series, bande: choisi ? F.prog(choisi).bande[x.k] : null, de: 2027, a: 2032, unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), hauteur: 280, zero: !!x.ecart, signe: !!x.ecart });
+  F.courbes($('#g-tr'), { series, bande: choisi ? F.prog(choisi).bande[x.k] : null, de: 2027, a: an === 2037 ? 2037 : 2032, unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), hauteur: 280, zero: !!x.ecart, signe: !!x.ecart });
   $('#alpha').onclick = () => { alpha = !alpha; reponse(); };
   $('#qui').onclick = e => { const b = e.target.closest('button'); if (!b) return; choisi = choisi === b.dataset.i ? null : b.dataset.i; reponse(); };
   if (choisi) detail();

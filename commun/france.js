@@ -179,14 +179,23 @@ function courbes(el, o) {
     idx.forEach(i => { if ((A[i] - de) % (W < 480 ? 2 : 1) && i !== idx[idx.length - 1]) return; const t = sv('text', { x: X(i), y: H - 6, 'text-anchor': 'middle', class: 'fr-ax' }, s); t.textContent = W < 480 ? "'" + String(A[i]).slice(2) : A[i]; });
     // jusqua : la trajectoire du candidat n'est tracée que jusqu'à cette année (récit année par année)
     const jq = o.jusqua ? idx.filter(i => A[i] <= o.jusqua) : idx;
-    if (o.bande) { let d = ''; jq.forEach((i, j) => d += (j ? 'L' : 'M') + X(i) + ' ' + Yv(o.bande[i][1])); jq.slice().reverse().forEach(i => d += 'L' + X(i) + ' ' + Yv(o.bande[i][0])); sv('path', { d: d + 'Z', fill: css(el, '--fr-band', 'rgba(46,73,200,.14)') }, s); }
+    // après le mandat (2032) : zone grisée, traits en pointillés, fourchette plus pâle — une tendance, pas une prévision
+    const MD = o.mandat === false ? null : (o.mandat || 2032), apres = MD && a > MD && de < MD;
+    if (apres) { const x0 = X(A.indexOf(MD)); sv('rect', { x: x0, y: m.t, width: W - m.r - x0, height: H - m.t - m.b, fill: css(el, '--fr-apres', 'rgba(13,16,38,.045)') }, s);
+      const t = sv('text', { x: x0 + 6, y: m.t + 12, class: 'fr-ax fr-apres-l' }, s); t.textContent = W < 480 ? 'Après le mandat' : 'Après le mandat : une tendance'; }
+    const coupe = (pts, f) => { if (!apres) return [pts.map(f), []]; return [pts.filter(i => A[i] <= MD).map(f), pts.filter(i => A[i] >= MD).map(f)]; };
+    const chemin = l => l.map((p, j) => (j ? 'L' : 'M') + p[0] + ' ' + p[1]).join('');
+    if (o.bande) { const bd = (pts, op) => { if (pts.length < 2) return; const d = pts.map((i, j) => (j ? 'L' : 'M') + X(i) + ' ' + Yv(o.bande[i][1])).join('') + pts.slice().reverse().map(i => 'L' + X(i) + ' ' + Yv(o.bande[i][0])).join(''); sv('path', { d: d + 'Z', fill: css(el, '--fr-band', 'rgba(46,73,200,.14)'), 'fill-opacity': op }, s); };
+      if (apres) { bd(jq.filter(i => A[i] <= MD), 1); bd(jq.filter(i => A[i] >= MD), 0.5); } else bd(jq, 1); }
     const labs = [];
     o.series.forEach(se => {
       const col = se.role === 'focus' ? css(el, '--fr-focus', '#2E49C8') : se.role === 'ref' ? css(el, '--fr-ref', '#8a8fa3') : (se.couleur || css(el, '--fr-autre', '#b5b9c9'));
       const pts = se.role === 'focus' ? jq : idx;
-      let d = ''; pts.forEach((i, j) => d += (j ? 'L' : 'M') + X(i) + ' ' + Yv(se.data[i]));
+      const [av, ap] = coupe(pts, i => [X(i), Yv(se.data[i])]);
       if (se.role === 'focus' && o.jusqua && jq.length < idx.length) { let d2 = ''; idx.filter(i => A[i] >= o.jusqua).forEach((i, j) => d2 += (j ? 'L' : 'M') + X(i) + ' ' + Yv(se.data[i])); sv('path', { d: d2, fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-dasharray': '1 4', 'stroke-linecap': 'round', opacity: 0.45 }, s); }
-      sv('path', { d, fill: 'none', stroke: col, 'stroke-width': se.role === 'focus' ? 2.5 : 1.5, 'stroke-dasharray': se.role === 'ref' ? '5 4' : 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
+      const sw = se.role === 'focus' ? 2.5 : 1.5;
+      if (av.length > 1) sv('path', { d: chemin(av), fill: 'none', stroke: col, 'stroke-width': sw, 'stroke-dasharray': se.role === 'ref' ? '5 4' : 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
+      if (ap.length > 1) sv('path', { d: chemin(ap), fill: 'none', stroke: col, 'stroke-width': sw, 'stroke-dasharray': se.role === 'ref' ? '5 4' : '2 5', 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: 0.6 }, s);
       const li = pts[pts.length - 1];
       if (se.role === 'focus' && o.jusqua) sv('circle', { cx: X(li), cy: Yv(se.data[li]), r: 5, fill: col, stroke: css(el, '--fr-surface', '#fff'), 'stroke-width': 2 }, s);
       labs.push({ y: Yv(se.data[li]), nom: se.nom, col: se.role === 'focus' ? css(el, '--fr-ink', '#0D1026') : ink2, x: X(li) });

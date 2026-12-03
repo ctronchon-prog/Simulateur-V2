@@ -264,7 +264,7 @@ function montrer() {
     el.innerHTML = `<div><div class="graphe"><h5>Richesse produite, écart en % avec une France sans changement</h5><div id="g1"></div></div></div>
       <div class="txt"><h4>Et après 2032 ?</h4>
       <p>Au-delà du mandat, personne ne sait vraiment. Le modèle propose deux lectures : une économie tirée par l'offre (ce que les entreprises peuvent produire) et une économie tirée par la demande (ce que les ménages, l'État et l'étranger achètent).</p>
-      <p>La zone colorée montre l'écart entre ces lectures et le rendement plus ou moins bon des mesures. En 2037, la <span class="mot" data-g="fourchette" tabindex="0">fourchette</span> va de <b>${F.spct(b[11][0])}</b> à <b>${F.spct(b[11][1])}</b>.</p>
+      <p>La zone colorée montre l'écart entre ces lectures et le rendement plus ou moins bon des mesures. Après 2032, le graphique passe en pointillés : c'est une tendance, calculée comme si les mesures restaient en place, pas une prévision. En 2037, la <span class="mot" data-g="fourchette" tabindex="0">fourchette</span> irait de <b>${F.spct(b[F.A.indexOf(2037)][0])}</b> à <b>${F.spct(b[F.A.indexOf(2037)][1])}</b>.</p>
       <p><a class="suite" href="expliquer.html?p=${id}#machine">Comprendre comment le modèle calcule</a></p></div>`;
     F.courbes($('#g1'), { series: [{ nom: nomC, data: s('y'), role: 'focus' }, { nom: 'Sans changement', data: ref('y'), role: 'ref' }], bande: b, unite: '%', hauteur: 280, zero: true, signe: true });
   }

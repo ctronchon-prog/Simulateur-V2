@@ -136,7 +136,7 @@ const PARAMS = [
   ['epsX', 'Élasticité-prix des exportations', 0.7, 0.1, 1.5, 0.05, 'Extérieur', 1, ''],
   ['epsM', 'Élasticité-prix des importations', 0.4, 0, 1.2, 0.05, 'Extérieur', 0, ''],
   ['xWd', 'Élasticité des exportations à la demande mondiale', 1.0, 0.5, 1.5, 0.05, 'Extérieur', 0, ''],
-  ['phil', 'Pente de la courbe de Phillips (pts de salaire par pt de chômage)', 0.3, 0, 1.2, 0.05, 'Prix et salaires', 1, ''],
+  ['phil', 'Réaction des salaires au chômage (courbe de Phillips)', 0.35, 0, 1.2, 0.05, 'Prix et salaires', 1, "Points de hausse de salaire en plus sur un an, pour chaque point de chômage sous son niveau structurel. Repères : 0,2 (zone euro 2013-2019), 0,35 (FMI, plusieurs pays dont la France), 1 (Insee, France 1975-2018)"],
   ['idxW', 'Indexation immédiate des salaires sur les prix', 0.3, 0, 1, 0.05, 'Prix et salaires', 0, ''],
   ['idxW2', 'Indexation retardée des salaires sur les prix', 0.4, 0, 1, 0.05, 'Prix et salaires', 0, ''],
   ['aUlc', 'Poids des coûts salariaux dans les prix', 0.55, 0.3, 0.8, 0.05, 'Prix et salaires', 0, ''],
