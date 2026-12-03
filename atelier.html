@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'atelier · mode expert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bleu:#1B2A8F; --bleu2:#2E49C8; --rouge:#D12F23; --encre:#0D1026; --encre2:#4d5270; --fond:#F4F5F9; --blanc:#fff; --trait:#d9dce8; --pale:#EEF1FB;
+  --titre:'Bricolage Grotesque',system-ui,sans-serif; --texte:Inter,system-ui,sans-serif;
+  --fr-focus:var(--bleu2); --fr-up:var(--bleu2); --fr-down:var(--rouge); --fr-ref:#8b90a6; --fr-autre:#b59a3a; --fr-band:rgba(46,73,200,.13); --fr-ink:var(--encre); --fr-ink2:var(--encre2); --fr-grid:#e4e6ef; --fr-axe:#b8bccd; --fr-tip-bg:var(--encre); --fr-tip-font:Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:15px/1.5 var(--texte);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(14px,3vw,36px)}
+.tete{background:var(--encre);color:#fff;padding:clamp(24px,4vw,44px) 0 0}
+.tete h1{font:800 clamp(38px,5.6vw,72px)/.95 var(--titre);margin:0;letter-spacing:-.02em}
+.tete p{color:#bfc3d9;max-width:70ch;margin:12px 0 22px;font-size:16px}
+.onglets{display:flex;gap:2px;overflow-x:auto}
+.onglets a{padding:12px 18px;color:#bfc3d9;text-decoration:none;font-weight:600;border-top:4px solid transparent;white-space:nowrap}
+.onglets a[aria-current=page]{background:var(--fond);color:var(--encre);border-top-color:var(--rouge)}
+.ecran{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;padding-top:24px;padding-bottom:60px;align-items:start}
+.ecran.plein{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1040px){.ecran{grid-template-columns:1fr}}
+.panneau{background:var(--blanc);border:1px solid var(--trait);padding:18px 20px}
+.panneau+.panneau{margin-top:16px}
+.panneau h2{font:700 22px/1.2 var(--titre);margin:0 0 4px}
+.panneau .aide{color:var(--encre2);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chips button{border:1px solid var(--trait);background:var(--fond);padding:6px 11px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--encre);color:#fff;border-color:var(--encre)}
+.chips button.vide{border-style:dashed}
+.barre-outils{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.barre-outils button{border:1px solid var(--trait);background:#fff;padding:5px 10px;cursor:pointer;font-size:13px}
+.rub{margin-top:18px}
+.rub h3{font:600 13px/1.3 var(--texte);color:var(--encre2);margin:0 0 4px;padding-bottom:6px;border-bottom:2px solid var(--encre)}
+.mes{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:9px 0;border-bottom:1px solid #eef0f5}
+.mes.off .nom{color:#9aa0b6;text-decoration:line-through}
+.mes .nom{font-size:14px}
+.mes .src{display:inline-block;font-size:11px;padding:1px 6px;margin-left:6px;background:var(--pale);color:var(--bleu);vertical-align:1px}
+.mes .src.e{background:#f6efe0;color:#7a5a10}
+.mes .modif{font-size:11px;color:var(--rouge);font-weight:700;margin-left:6px}
+.mes .val{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--encre2);white-space:nowrap}
+.mes .val input{width:82px;text-align:right;padding:4px 6px;border:1px solid var(--trait);font-variant-numeric:tabular-nums}
+.mes .suppr{border:0;background:none;color:var(--rouge);cursor:pointer;font-size:13px;padding:0}
+.ajout{display:grid;grid-template-columns:minmax(0,2fr) 110px 110px 120px auto;gap:8px;align-items:end;margin-top:8px}
+@media (max-width:760px){.ajout{grid-template-columns:1fr 1fr}}
+.ajout label{display:block;font-size:12px;color:var(--encre2);margin-bottom:3px}
+.ajout select,.ajout input{width:100%;padding:7px 8px;border:1px solid var(--trait);background:#fff}
+.ajout button{padding:8px 14px;background:var(--encre);color:#fff;border:0;cursor:pointer;font-weight:600}
+.ajout .aide-l{grid-column:1/-1;font-size:12.5px;color:var(--encre2)}
+
+.choc{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-bottom:1px solid #eef0f5}
+.choc .nom{font-weight:600}
+.choc .desc{grid-column:2;font-size:13px;color:var(--encre2);margin:0}
+.choc .reg{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.choc .reg[hidden]{display:none}
+.seg{display:inline-flex;border:1px solid var(--trait)}
+.seg button{border:0;border-left:1px solid var(--trait);background:#fff;padding:4px 9px;cursor:pointer;font-size:13px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--bleu);color:#fff}
+.choc select{padding:4px 6px;border:1px solid var(--trait);font-size:13px}
+.var{padding:10px 0;border-bottom:1px solid #eef0f5}
+.var label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px}
+.var output{font-variant-numeric:tabular-nums;color:var(--bleu)}
+.var output.chg{color:var(--rouge)}
+.var input{width:100%;accent-color:var(--bleu)}
+.var small{display:block;color:var(--encre2);font-size:12.5px}
+details.grp{margin-top:6px}
+details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2px solid var(--encre)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1240px){.cols2{grid-template-columns:1fr}}
+
+.res{position:sticky;top:44px}
+.res h2{font:700 20px/1.2 var(--titre);margin:0 0 2px}
+.res .annees{display:flex;gap:4px;margin:10px 0}
+.res .annees button{border:1px solid var(--trait);background:#fff;padding:4px 9px;cursor:pointer;font-size:13px}
+.res .annees button[aria-pressed=true]{background:var(--encre);color:#fff}
+.kpi{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.kpi th,.kpi td{padding:6px 4px;border-bottom:1px solid #eef0f5;text-align:right}
+.kpi th:first-child,.kpi td:first-child{text-align:left}
+.kpi thead th{font-size:11.5px;color:var(--encre2);font-weight:600;vertical-align:bottom}
+.kpi td.vous{font-weight:700}
+.kpi .sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+.res select{width:100%;padding:6px;border:1px solid var(--trait);margin:12px 0 6px}
+.res .alerte{font-size:12.5px;color:var(--rouge);margin-top:8px}
+.res .chocs-actifs{font-size:12.5px;color:var(--encre2);margin-top:6px}
+.lien-complet{display:block;margin-top:12px;font-size:13px}
+
+.coulisses{max-width:900px}
+.coulisses h2{font:800 30px/1.1 var(--titre);margin:34px 0 10px}
+.coulisses h2:first-child{margin-top:0}
+.coulisses p,.coulisses li{font-size:16px;line-height:1.6}
+.frise{list-style:none;margin:0;padding:0;border-left:3px solid var(--encre)}
+.frise li{position:relative;padding:0 0 22px 24px}
+.frise li::before{content:'';position:absolute;left:-8px;top:6px;width:13px;height:13px;background:var(--rouge)}
+.frise time{display:block;font:700 15px var(--titre);color:var(--bleu)}
+.frise b{display:block;font-size:17px;margin:2px 0}
+.coulisses table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+.coulisses td,.coulisses th{border-bottom:1px solid var(--trait);padding:7px 6px;text-align:left;vertical-align:top}
+.coulisses .liens a{display:inline-block;margin:4px 10px 4px 0;padding:10px 14px;background:var(--encre);color:#fff;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body data-racine="">
+<header class="tete">
+  <div class="wrap">
+    <h1>L'atelier</h1>
+    <p>Le mode expert, commun à toutes les pistes. Le modèle tourne ici, dans votre navigateur : chaque changement recalcule dix ans d'économie française en quelques millisecondes.</p>
+    <nav class="onglets" aria-label="Sections de l'atelier">
+      <a href="#programme" data-t="programme">Changer le programme</a>
+      <a href="#fiction" data-t="fiction">Economic fiction</a>
+      <a href="#coulisses" data-t="coulisses">Comment on l'a construit</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap ecran" id="ecran">
+  <div id="travail"></div>
+  <aside class="res panneau" id="res" aria-live="polite"></aside>
+</main>
+
+<script src="commun/resultats.js"></script>
+<script src="commun/france.js"></script>
+<script src="commun/moteur.js"></script>
+<script src="commun/programmes.js"></script>
+<script src="commun/proto.js"></script>
+<script>
+(function () {
+const F = FR, E = ENGINE, PG = PROGRAMMES, $ = s => document.querySelector(s);
+const ORIG = {}; PG.exampleProgs().slice(2).forEach(p => ORIG[p.id] = p);
+const clone = o => JSON.parse(JSON.stringify(o));
+const SH_G = { energie: 'Monde et énergie', recession: 'Monde et énergie', pandemie: 'Monde et énergie', commerce: 'Commerce mondial', dette: 'BCE et marchés', panique: 'Finance et crédit', demo: 'Long terme', climat: 'Long terme' };
+
+/* ----- État ----- */
+const q = new URLSearchParams(location.search).get('p');
+const S = { base: q && (ORIG[q] || q === 'vide') ? q : 'lfi', mesures: [], P: E.defaultParams(), shocks: E.SHOCKS.filter(s => !s.custom).map(s => ({ id: s.id, on: false, level: 1, year: 2029, opt: 0 })), an: 2032, vue: 'y' };
+const pilotDef = P => { const p = { from: {} }; E.PILOT.forEach(k => { p[k.id] = k.abs ? P[k.abs] : k.def; p.from[k.id] = 2028; }); return p; };
+S.pilot = pilotDef(S.P);
+const charger = id => { S.base = id; S.mesures = id === 'vide' ? [] : clone(ORIG[id].measures).map((m, i) => Object.assign(m, { _i: i })); let r = ''; S.mesures.forEach(m => { if (m.sec) r = m.sec; m._rub = r; }); };
+charger(S.base);
+
+/* ----- Calcul ----- */
+let RES = {};
+function calc() {
+  const P = S.P, B = E.baseline(P), sh = S.shocks.filter(s => s.on), pil = S.pilot;
+  const run = prog => E.simulate(P, B, E.buildImpulses(P, B, prog, sh, pil, 'central'), {});
+  RES = { vous: run({ measures: S.mesures }), origine: S.base === 'vide' ? null : run(ORIG[S.base]), sans: run(null) };
+  resultats();
+}
+
+/* ----- Panneau des résultats ----- */
+const LIGNES = [
+  ['y', 'Richesse produite, écart', v => F.spct(v)], ['u', 'Chômage', v => F.pct(v)], ['dE', 'Emplois, écart', v => Math.abs(v) < 5 ? '0' : (v >= 0 ? '+' : '−') + F.milliers(v)],
+  ['def', 'Déficit public', v => F.pct(v)], ['debt', 'Dette publique', v => F.pct(v, 0)], ['infl', 'Inflation', v => F.pct(v)],
+  ['b10', '10 % les plus modestes', v => F.spct(v)], ['h10', '10 % les plus aisés', v => F.spct(v)]
+];
+const RDB = E.D.dec.rdb, grp = (R, t, a, b) => { let n = 0, w = 0; for (let d = a; d < b; d++) { n += RDB[d] * R.dec[d][t]; w += RDB[d]; } return n / w; };
+const lit = (R, k, t) => k === 'b10' ? grp(R, t, 0, 1) : k === 'h10' ? grp(R, t, 9, 10) : R[k][t];
+function resultats() {
+  if (S.onglet === 'coulisses') return;
+  const t = F.A.indexOf(S.an), nomB = S.base === 'vide' ? 'Page blanche' : (F.QUI[S.base].repere ? 'Avant-garde' : F.QUI[S.base].nom);
+  const sh = S.shocks.filter(s => s.on).map(s => E.SHOCKS.find(d => d.id === s.id).nom);
+  const al = RES.vous.alerts[t];
+  $('#res').innerHTML = `<h2>Résultat</h2><div class="annees" id="r-an">${[2028, 2030, 2032, 2037].map(a => `<button data-a="${a}" aria-pressed="${a === S.an}">${a}</button>`).join('')}</div>
+    <table class="kpi"><thead><tr><th></th><th><span class="sw" style="background:var(--bleu2)"></span>Votre version</th>${RES.origine ? '<th><span class="sw" style="background:var(--fr-autre)"></span>' + nomB + ', origine</th>' : ''}<th><span class="sw" style="background:var(--fr-ref)"></span>Sans programme</th></tr></thead><tbody>
+    ${LIGNES.map(l => `<tr><td>${l[1]}</td><td class="vous">${l[2](lit(RES.vous, l[0], t))}</td>${RES.origine ? '<td>' + l[2](lit(RES.origine, l[0], t)) + '</td>' : ''}<td>${l[2](lit(RES.sans, l[0], t))}</td></tr>`).join('')}</tbody></table>
+    <select id="r-vue" aria-label="Courbe affichée">${[['y', 'Richesse produite, écart en %'], ['u', 'Chômage, %'], ['def', 'Déficit, % du PIB'], ['debt', 'Dette, % du PIB'], ['infl', 'Inflation, %']].map(o => `<option value="${o[0]}"${o[0] === S.vue ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>
+    <div id="r-g"></div>
+    ${al.length ? '<p class="alerte">' + al.map(x => x.txt.replace(/(\d)\.(\d)/g, '$1,$2')).join('<br>') + '</p>' : ''}
+    ${sh.length ? '<p class="chocs-actifs">Chocs en cours : ' + sh.join(', ') + '. Ils s\'appliquent aux trois colonnes.</p>' : ''}
+    <a class="lien-complet" href="https://ctronchon-prog.github.io/Simulateur-economie-France-/">Ouvrir le simulateur complet (site actuel) : comparaisons, détail par secteur, scénarios</a>`;
+  const ser = [{ nom: 'Votre version', data: RES.vous[S.vue], role: 'focus' }];
+  if (RES.origine) ser.push({ nom: 'Origine', data: RES.origine[S.vue], role: 'autre', couleur: '#b59a3a' });
+  ser.push({ nom: 'Sans programme', data: RES.sans[S.vue], role: 'ref' });
+  F.courbes($('#r-g'), { series: ser, unite: '%', hauteur: 210, zero: S.vue === 'y', signe: S.vue === 'y', dec: S.vue === 'debt' ? 0 : 1 });
+  $('#r-an').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.an = +b.dataset.a; resultats(); };
+  $('#r-vue').onchange = e => { S.vue = e.target.value; resultats(); };
+}
+
+/* ----- Onglet : changer le programme ----- */
+const SRC = { c: ['chiffré par le candidat', 'c'], m: ['mesure du candidat, effet calculé par le modèle', 'm'], e: ['ordre de grandeur du modèle', 'e'] };
+const fmtV = v => F.fmt(v, Math.abs(v) < 10 && v % 1 ? 2 : (v % 1 ? 1 : 0));
+function ongletProgramme() {
+  const ids = F.CANDIDATS.map(c => c.id).concat(F.REPERES.map(c => c.id));
+  const rubs = []; S.mesures.forEach(m => { const r = m._ajout ? 'Vos mesures' : (m._rub || 'Mesures'); if (rubs.indexOf(r) < 0) rubs.push(r); });
+  const ligne = (m, j) => {
+    const lev = m.lever && E.LEV[m.lever], orig = !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i];
+    const modif = orig && lev && orig.value !== m.value;
+    const nom = m.nom || (lev ? lev.nom : 'Mesure');
+    const src = m._ajout ? '' : `<span class="src ${m.src || 'e'}" title="${SRC[m.src || 'e'][0]}">${m.src === 'c' ? (F.QUI[S.base] && F.QUI[S.base].repere ? 'chiffré par le rapport' : 'chiffré par le candidat') : m.src === 'm' ? 'effet calculé' : 'ordre de grandeur'}</span>`;
+    const val = lev ? `<span class="val"><input type="number" data-j="${j}" value="${m.value}" step="${lev.step}" min="${lev.min}" max="${lev.max}" aria-label="Montant : ${nom}"> ${lev.unit} · ${m.start}</span>` : `<span class="val">${m.start || ''}</span>`;
+    return `<div class="mes${m.off ? ' off' : ''}"><input type="checkbox" data-j="${j}" ${m.off ? '' : 'checked'} aria-label="${m.off ? 'Remettre' : 'Retirer'} : ${nom}"><span class="nom">${nom}${src}${modif ? '<span class="modif">modifiée</span>' : ''}${m._ajout ? ' <button class="suppr" data-sup="' + j + '">supprimer</button>' : ''}</span>${val}</div>`;
+  };
+  const groupes = [...new Set(E.LEVERS.map(l => l.g))];
+  $('#travail').innerHTML = `<section class="panneau"><h2>Partir de</h2><p class="aide">Un programme existant, que vous modifiez mesure par mesure, ou une page blanche pour composer le vôtre.</p>
+    <div class="chips" id="bases">${ids.map(i => `<button data-b="${i}" aria-pressed="${i === S.base}">${F.QUI[i].repere ? 'Repère Avant-garde' : F.nomComplet(i)}</button>`).join('')}<button class="vide" data-b="vide" aria-pressed="${S.base === 'vide'}">Page blanche</button></div></section>
+    <section class="panneau"><h2>${S.base === 'vide' ? 'Votre programme' : 'Les mesures'}</h2>
+    <p class="aide">${S.base === 'vide' ? 'Ajoutez des mesures avec le formulaire ci-dessous. Le résultat se met à jour à chaque ajout.' : 'Décochez une mesure pour la retirer, changez un montant pour la modifier. Les mesures sans montant modifiable (barèmes, assiettes) se cochent ou se décochent.'}</p>
+    ${S.mesures.length ? '<div class="barre-outils"><button id="tout-on">Tout cocher</button><button id="tout-off">Tout décocher</button>' + (S.base !== 'vide' ? '<button id="retour">Revenir au programme d\'origine</button>' : '') + '</div>' : ''}
+    ${rubs.map(r => `<div class="rub"><h3>${r}</h3>${S.mesures.map((m, j) => ((m._ajout ? 'Vos mesures' : (m._rub || 'Mesures')) === r ? ligne(m, j) : '')).join('')}</div>`).join('')}
+    <div class="rub"><h3>Ajouter une mesure</h3>
+      <div class="ajout"><div><label for="a-lev">Levier</label><select id="a-lev">${groupes.map(g => `<optgroup label="${g}">${E.LEVERS.filter(l => l.g === g).map(l => `<option value="${l.id}">${l.nom}</option>`).join('')}</optgroup>`).join('')}</select></div>
+      <div><label for="a-val">Montant</label><input id="a-val" type="number"></div>
+      <div><label for="a-deb">Départ</label><select id="a-deb">${[2027, 2028, 2029, 2030, 2031, 2032].map(a => `<option${a === 2028 ? ' selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div><label for="a-ramp">Montée en charge</label><select id="a-ramp">${[1, 2, 3, 4, 5].map(n => `<option value="${n}">${n} an${n > 1 ? 's' : ''}</option>`).join('')}</select></div>
+      <button id="a-ok">Ajouter</button><p class="aide-l" id="a-aide"></p></div></div></section>`;
+  const majAide = () => { const l = E.LEV[$('#a-lev').value]; $('#a-val').min = l.min; $('#a-val').max = l.max; $('#a-val').step = l.step; if (!$('#a-val').value) $('#a-val').value = l.step >= 1 ? 10 * l.step : l.step * 4; $('#a-aide').textContent = 'Unité : ' + l.unit + '. Plage : de ' + fmtV(l.min) + ' à ' + fmtV(l.max) + '. Un montant positif augmente le levier (plus d\'impôt, plus de dépense…).'; };
+  $('#a-lev').onchange = () => { $('#a-val').value = ''; majAide(); }; majAide();
+  $('#a-ok').onclick = () => { const l = E.LEV[$('#a-lev').value], v = +$('#a-val').value; if (!v) { $('#a-aide').textContent = 'Indiquez un montant différent de zéro.'; return; }
+    S.mesures.push({ lever: l.id, value: Math.max(l.min, Math.min(l.max, v)), start: +$('#a-deb').value, ramp: +$('#a-ramp').value, nom: l.nom + ' : ' + (v > 0 ? '+' : '') + fmtV(v) + ' ' + l.unit, _ajout: 1 }); ongletProgramme(); calc(); };
+  $('#bases').onclick = e => { const b = e.target.closest('button'); if (!b) return; charger(b.dataset.b); history.replaceState(null, '', '?p=' + S.base + '#programme'); ongletProgramme(); calc(); };
+  const tv = $('#travail');
+  tv.onchange = e => { const j = e.target.dataset.j; if (j === undefined) return; const m = S.mesures[+j];
+    if (e.target.type === 'checkbox') { m.off = !e.target.checked; e.target.closest('.mes').classList.toggle('off', m.off); }
+    else { const l = E.LEV[m.lever]; m.value = Math.max(l.min, Math.min(l.max, +e.target.value)); ongletProgramme(); }
+    calc(); };
+  tv.onclick = e => { const s = e.target.dataset.sup; if (s !== undefined) { S.mesures.splice(+s, 1); ongletProgramme(); calc(); }
+    if (e.target.id === 'tout-on' || e.target.id === 'tout-off') { S.mesures.forEach(m => m.off = e.target.id === 'tout-off'); ongletProgramme(); calc(); }
+    if (e.target.id === 'retour') { charger(S.base); ongletProgramme(); calc(); } };
+}
+
+/* ----- Onglet : economic fiction ----- */
+const PRM = {}; E.PARAMS.forEach(p => PRM[p.id] = p); const D0 = E.defaultParams();
+function ongletFiction() {
+  const groupes = E.SHOCK_GROUPS.filter(g => g !== 'Secteurs');
+  const choc = s => { const d = E.SHOCKS.find(x => x.id === s.id);
+    return `<div class="choc"><input type="checkbox" data-c="${s.id}" ${s.on ? 'checked' : ''} aria-label="${d.nom}"><span class="nom">${d.nom}</span><p class="desc">${d.desc.length > 180 ? d.desc.slice(0, d.desc.lastIndexOf(' ', 176)) + '…' : d.desc}</p>
+      <div class="reg" ${s.on ? '' : 'hidden'}><span class="seg" data-c="${s.id}">${(d.lv || []).map((l, i) => `<button data-l="${i}" aria-pressed="${i === s.level}">${l}</button>`).join('')}</span>
+      <select data-cy="${s.id}" aria-label="Année du choc">${[2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034].map(a => `<option${a === s.year ? ' selected' : ''}>${a}</option>`).join('')}</select>
+      ${d.opts ? `<select data-co="${s.id}" aria-label="Variante">${d.opts.map((o, i) => `<option value="${i}"${i === s.opt ? ' selected' : ''}>${o}</option>`).join('')}</select>` : ''}</div></div>`; };
+  const pg = [...new Set(E.PARAMS.filter(p => p.simple).map(p => p.group))];
+  const curseur = (id, lab, min, max, step, val, def, aide, pil) => `<div class="var"><label for="v-${id}">${lab}<output class="${Math.abs(val - def) > 1e-9 ? 'chg' : ''}">${F.fmt(val, step < 0.01 ? 3 : step < 0.1 ? 2 : step < 1 ? 1 : 0)}</output></label><input type="range" id="v-${id}" ${pil ? 'data-pil' : 'data-p'}="${id}" min="${min}" max="${max}" step="${step}" value="${val}">${aide ? '<small>' + aide + '</small>' : ''}</div>`;
+  $('#travail').innerHTML = `<div class="cols2"><section class="panneau"><h2>Les chocs</h2><p class="aide">Imaginez la crise. Chaque choc a trois intensités et une année ; ils se combinent. Ils s'appliquent au programme choisi dans « Changer le programme » (${S.base === 'vide' ? 'votre page blanche' : F.nomComplet(S.base)}) et à la France sans programme.</p>
+    ${groupes.map(g => { const l = S.shocks.filter(s => { const d = E.SHOCKS.find(x => x.id === s.id); return (d.g || SH_G[d.id]) === g; }); return l.length ? `<details class="grp" open><summary>${g}</summary>${l.map(choc).join('')}</details>` : ''; }).join('')}
+    <div class="barre-outils"><button id="chocs-raz">Retirer tous les chocs</button></div></section>
+    <section class="panneau"><h2>Les variables</h2><p class="aide">Les réglages du mode simple du modèle. Valeur par défaut en bleu, valeur changée en rouge.</p>
+    ${pg.map(g => `<details class="grp"${g === 'Demande' || g === 'Multiplicateurs' ? ' open' : ''}><summary>${g}</summary>${E.PARAMS.filter(p => p.simple && p.group === g).map(p => curseur(p.id, p.label, p.min, p.max, p.step, S.P[p.id], D0[p.id], p.help)).join('')}</details>`).join('')}
+    <details class="grp"><summary>Pilotage direct</summary>${E.PILOT.filter(k => !k.part).map(k => curseur(k.id, k.nom + ' (' + k.unit + ')', k.min, k.max, k.step, S.pilot[k.id], k.abs ? S.P[k.abs] : k.def, 'À partir de 2028', true)).join('')}</details>
+    <div class="barre-outils"><button id="var-raz">Remettre les réglages d'origine</button></div></section></div>`;
+  const tv = $('#travail');
+  tv.onchange = e => { const c = e.target.dataset.c, cy = e.target.dataset.cy, co = e.target.dataset.co;
+    if (c && e.target.type === 'checkbox') { const s = S.shocks.find(x => x.id === c); s.on = e.target.checked; e.target.closest('.choc').querySelector('.reg').hidden = !s.on; calc(); }
+    if (cy) { S.shocks.find(x => x.id === cy).year = +e.target.value; calc(); }
+    if (co) { S.shocks.find(x => x.id === co).opt = +e.target.value; calc(); } };
+  tv.oninput = e => { const p = e.target.dataset.p, pl = e.target.dataset.pil; if (p === undefined && pl === undefined) return; const v = +e.target.value;
+    if (p !== undefined) S.P[p] = v; else S.pilot[pl] = v;
+    const o = e.target.closest('.var').querySelector('output'), st = +e.target.step; o.textContent = F.fmt(v, st < 0.01 ? 3 : st < 0.1 ? 2 : st < 1 ? 1 : 0);
+    const def = p !== undefined ? D0[p] : (E.PILOT.find(k => k.id === pl).abs ? S.P[E.PILOT.find(k => k.id === pl).abs] : E.PILOT.find(k => k.id === pl).def); o.classList.toggle('chg', Math.abs(v - def) > 1e-9);
+    clearTimeout(tv._t); tv._t = setTimeout(calc, 60); };
+  tv.onclick = e => { const sg = e.target.closest('.seg'); if (sg && e.target.dataset.l !== undefined) { S.shocks.find(x => x.id === sg.dataset.c).level = +e.target.dataset.l; sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.target)); calc(); }
+    if (e.target.id === 'chocs-raz') { S.shocks.forEach(s => s.on = false); ongletFiction(); calc(); }
+    if (e.target.id === 'var-raz') { S.P = E.defaultParams(); S.pilot = pilotDef(S.P); ongletFiction(); calc(); } };
+}
+
+/* ----- Onglet : comment on l'a construit ----- */
+function ongletCoulisses() {
+  $('#travail').innerHTML = `<article class="panneau coulisses">
+  <h2>Un modèle, pas une boule de cristal</h2>
+  <p>Ce simulateur est un modèle néo-keynésien annuel de l'économie française, construit pas à pas entre le 10 novembre et le 2 décembre 2026 par un journaliste économique, avec l'aide de Claude, une intelligence artificielle d'Anthropic. Il ne prédit pas l'avenir : il compare, toutes choses égales par ailleurs, une France qui applique un programme à une France qui prolonge le budget 2027 sans rien changer.</p>
+  <h2>Les étapes</h2>
+  <ol class="frise">
+    <li><time>10 novembre 2026</time><b>Première version</b>Un modèle annuel de 2026 à 2037 : ménages en dix dixièmes (actifs et retraités), quatre tailles d'entreprises et seize secteurs, l'État, les collectivités et la Sécurité sociale séparés, la BCE, les marchés et le commerce extérieur.</li>
+    <li><time>14 novembre</time><b>Le site, et une lecture « à la Steve Keen »</b>Mise en ligne, mesures cochables, pouvoir d'achat par groupes de ménages. Ajout des soldes financiers par secteur, de la part des salaires, de la dette détenue à l'étranger et de la dette privée.</li>
+    <li><time>16 novembre</time><b>Une objection de fond sur le long terme</b>Toutes les trajectoires revenaient au même point après 2030, comme si l'économie se stabilisait toute seule. Le modèle calcule désormais deux lectures, l'une tirée par l'offre, l'autre par la demande ; le résultat central est leur moyenne, la fourchette va de l'une à l'autre.</li>
+    <li><time>16 novembre, le soir</time><b>Premier banc d'essai</b>Le modèle a été testé « comme le ferait un économiste de chaque bord », avec des mesures extrêmes dans tous les sens. Huit défauts, huit corrections : multiplicateur réglable selon la lecture, taux qui réagissent en partie à l'inflation, temps de travail payé, limites de forme exponentielle (surchauffe, chômage plancher à 3 %, marchés plus nerveux au-delà de 120 % de dette).</li>
+    <li><time>17 novembre</time><b>Second banc d'essai, face aux chiffrages de l'OFCE</b>Ce qui était trop beau a été recalé : effet des heures en plus étalé dans le temps, retraite, immigration, SMIC, pôle public bancaire, blocage des prix, droits de douane.</li>
+    <li><time>16 au 26 novembre</time><b>Les programmes</b>Extrapolations des programmes d'Édouard Philippe et de David Lisnard, puis de Dominique de Villepin, et un repère tiré du rapport de l'Institut Avant-garde, à côté de La France insoumise et du Rassemblement national.</li>
+    <li><time>1<sup>er</sup> décembre</time><b>De nouvelles crises</b>Rachats de dette par la BCE, bouclier contre les attaques des marchés, droits de douane américains et chinois, krach immobilier, crise bancaire, grand mouvement social, bulle de l'IA, guerre et paix en Europe.</li>
+    <li><time>2 décembre</time><b>Données de départ mises à jour</b></li>
+  </ol>
+  <h2>Les choix assumés</h2>
+  <table><tbody>
+    <tr><th>Famille de modèle</th><td>Néo-keynésien : la demande compte, à court terme et, dans une des deux lectures, à long terme. Les modèles néoclassiques, où l'économie revient toujours à son équilibre, ont été écartés.</td></tr>
+    <tr><th>Multiplicateur</th><td>Plutôt élevé, vu une croissance presque à l'arrêt : 1 € de dépense publique fait environ 1 € de PIB la première année au résultat central (0,77 en lecture offre, 1,29 en lecture demande). L'OFCE donne 1 à 1,3 en bas de cycle.</td></tr>
+    <tr><th>Courbe de Phillips</th><td>Faible (pente 0,3) : son fondement empirique est jugé fragile.</td></tr>
+    <tr><th>Chiffrages</th><td>Toujours ceux du candidat quand ils existent, encadrés par un rendement plus faible (−25 %) et plus fort (+10 %). Ce que le candidat ne chiffre pas reçoit un ordre de grandeur, signalé comme tel.</td></tr>
+    <tr><th>Point de comparaison</th><td>Le budget 2027 prolongé à politique inchangée. Les mesures s'appliquent à partir de juillet 2027.</td></tr>
+  </tbody></table>
+  <h2>Ce que le modèle ne sait pas faire</h2>
+  <ul><li>Lire l'économie trimestre par trimestre, ou région par région.</li><li>Isoler le 1 % le plus riche (le dernier dixième n'est pas encore coupé en deux).</li><li>Prévoir un effet de confiance : une baisse du déficit ne fait pas baisser les taux d'elle-même.</li><li>Remplacer un chiffrage officiel : les programmes sont des extrapolations.</li></ul>
+  <h2>Les vérifications</h2>
+  <ul><li>Identités comptables exactes : dépenses moins recettes égalent le déficit, les soldes des secteurs s'annulent.</li><li>Aucune valeur aberrante sur 678 jeux de réglages poussés aux bornes.</li><li>Une même crise a le même effet quelle que soit l'année où elle tombe ; une relance de deux ans ne laisse pas d'effet permanent.</li></ul>
+  <h2>Aller au fond</h2>
+  <p class="liens"><a href="https://ctronchon-prog.github.io/Simulateur-economie-France-/methode.html">La méthode complète et les sources</a><a href="https://ctronchon-prog.github.io/Simulateur-economie-France-/reglages.html">Les 148 réglages du mode expert</a><a href="https://github.com/ctronchon-prog/Simulateur-economie-France-">Le code du modèle</a></p>
+  </article>`;
+}
+
+/* ----- Navigation ----- */
+function onglet() {
+  const t = (location.hash || '#programme').slice(1); S.onglet = ['programme', 'fiction', 'coulisses'].indexOf(t) >= 0 ? t : 'programme';
+  document.querySelectorAll('.onglets a').forEach(a => { if (a.dataset.t === S.onglet) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#ecran').classList.toggle('plein', S.onglet === 'coulisses'); $('#res').hidden = S.onglet === 'coulisses';
+  if (S.onglet === 'programme') ongletProgramme(); else if (S.onglet === 'fiction') ongletFiction(); else ongletCoulisses();
+  calc();
+}
+window.addEventListener('hashchange', onglet);
+onglet();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La machine · piste 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plan:#10205C; --plan2:#0B1747; --trait:#E8EEFF; --trait2:rgba(232,238,255,.5); --grille:rgba(232,238,255,.06); --rouge:#FF5A4E; --bleuclair:#8FB2FF; --jaune:#FFD35C;
+  --ui:'Barlow',system-ui,sans-serif; --cond:'Barlow Condensed','Arial Narrow',sans-serif;
+  --fr-focus:#8FB2FF; --fr-up:#8FB2FF; --fr-down:#FF5A4E; --fr-ref:rgba(232,238,255,.55); --fr-band:rgba(143,178,255,.18); --fr-ink:#fff; --fr-ink2:rgba(232,238,255,.7); --fr-grid:rgba(232,238,255,.1); --fr-axe:rgba(232,238,255,.35); --fr-surface:var(--plan2); --fr-pt:#E8EEFF; --fr-tip-bg:#fff; --fr-tip-ink:#0B1747; --fr-tip-font:Barlow,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--trait);font:16px/1.5 var(--ui);-webkit-font-smoothing:antialiased;
+  background-color:var(--plan);background-image:linear-gradient(var(--grille) 1px,transparent 1px),linear-gradient(90deg,var(--grille) 1px,transparent 1px);background-size:24px 24px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--jaune);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,36px)}
+header.cartouche{display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:end;padding:clamp(24px,4vw,48px) 0 18px;border-bottom:1px solid var(--trait2)}
+h1{font:800 clamp(48px,8vw,104px)/.85 var(--cond);letter-spacing:.01em;margin:0;text-transform:none}
+.cartouche p{margin:12px 0 0;max-width:56ch;color:rgba(232,238,255,.82);font-size:17px}
+.plaque{border:1px solid var(--trait2);font:600 13px/1.35 var(--cond);letter-spacing:.04em;min-width:240px}
+.plaque div{display:grid;grid-template-columns:90px 1fr;border-top:1px solid var(--trait2)}.plaque div:first-child{border-top:0}
+.plaque span{padding:6px 10px}.plaque span:first-child{border-right:1px solid var(--trait2);color:rgba(232,238,255,.6)}
+@media (max-width:760px){header.cartouche{grid-template-columns:1fr}.plaque{display:none}}
+
+.commandes{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px 0}
+.commandes label{font:600 13px var(--cond);letter-spacing:.05em;color:rgba(232,238,255,.65);margin-right:4px}
+.segm{display:inline-flex;flex-wrap:wrap;border:1px solid var(--trait2)}
+.segm button{background:none;border:0;border-left:1px solid var(--trait2);padding:6px 11px;cursor:pointer;font:600 15px var(--cond);letter-spacing:.02em}
+.segm button:first-child{border-left:0}
+.segm button[aria-pressed=true]{background:var(--trait);color:var(--plan2)}
+.rouages-b{margin-left:auto;display:inline-flex;gap:8px;align-items:center;border:1px solid var(--jaune);color:var(--jaune);background:none;padding:7px 14px;cursor:pointer;font:700 15px var(--cond);letter-spacing:.04em}
+.rouages-b[aria-pressed=true]{background:var(--jaune);color:var(--plan2)}
+
+.plan{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;padding-bottom:30px}
+@media (max-width:1020px){.plan{grid-template-columns:1fr}}
+.schema{border:1px solid var(--trait2);background:rgba(11,23,71,.35);position:relative;overflow-x:auto}
+@media (max-width:760px){.schema svg{min-width:760px}}
+.schema svg{display:block;width:100%;height:auto}
+.noeud rect.cadre{fill:var(--plan2);stroke:var(--trait);stroke-width:1.5}
+.noeud{cursor:pointer}.noeud:hover rect.cadre,.noeud.sel rect.cadre{stroke:var(--jaune);stroke-width:2.5}
+.noeud .t{font:700 21px var(--cond);fill:#fff;letter-spacing:.02em}
+.noeud .s{font:500 12.5px var(--ui);fill:rgba(232,238,255,.7)}
+.flux path.l{fill:none;stroke-linecap:round}
+.flux path.anim{fill:none;stroke-dasharray:2 14;stroke-linecap:round;animation:couler 1.6s linear infinite;opacity:.9}
+@keyframes couler{to{stroke-dashoffset:-32}}
+@media (prefers-reduced-motion:reduce){.flux path.anim{animation:none;display:none}}
+.flux{cursor:pointer}.flux:hover .l,.flux.sel .l{filter:drop-shadow(0 0 4px rgba(255,211,92,.8))}
+.flux text{font:600 13px var(--cond);letter-spacing:.02em;fill:#fff;paint-order:stroke;stroke:var(--plan2);stroke-width:4px}
+.flux text.d{font-weight:700}
+.flux text.tag{display:none;fill:var(--jaune);font-weight:600;font-size:12px}.rouages .flux text.tag{display:block}
+.legende{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-top:1px solid var(--trait2);font-size:13px;color:rgba(232,238,255,.75)}
+.legende i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px}
+
+.fiche{border:1px solid var(--trait2);background:var(--plan2);padding:18px 18px 20px;position:sticky;top:44px}
+.fiche h2{font:800 30px/1 var(--cond);margin:0 0 4px;letter-spacing:.01em}
+.fiche .quoi{color:rgba(232,238,255,.75);font-size:14.5px;margin:0 0 14px}
+.mesure{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--trait2);margin-bottom:14px}
+.mesure div{padding:8px 10px}.mesure div+div{border-left:1px solid var(--trait2)}
+.mesure b{display:block;font:700 26px/1.05 var(--cond);font-variant-numeric:tabular-nums}
+.mesure span{font-size:12px;color:rgba(232,238,255,.6)}
+.delta{font:700 15px var(--cond);letter-spacing:.02em;margin:0 0 12px}
+.delta.up{color:var(--bleuclair)}.delta.down{color:var(--rouge)}
+.fiche .explique{font-size:14.5px;margin:0 0 12px}
+.fiche .regle{border-left:3px solid var(--jaune);padding:6px 10px;font-size:13.5px;color:#fff;background:rgba(255,211,92,.08);margin-top:12px}
+.fiche .regle b{color:var(--jaune);font:700 12.5px var(--cond);letter-spacing:.05em;display:block}
+
+.etabli{display:none;border:1px solid var(--jaune);margin:0 0 22px;padding:16px 18px 18px;background:rgba(11,23,71,.6)}
+.rouages-on .etabli{display:block}
+.etabli h2{font:800 26px/1 var(--cond);color:var(--jaune);margin:0 0 4px}
+.etabli>p{margin:0 0 14px;font-size:14.5px;color:rgba(232,238,255,.8);max-width:80ch}
+.curseurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px}
+.curseur label{display:flex;justify-content:space-between;font:600 15px var(--cond);letter-spacing:.02em}
+.curseur output{color:var(--jaune);font-variant-numeric:tabular-nums}
+.curseur input{width:100%;accent-color:var(--jaune)}
+.curseur small{display:block;font-size:12px;color:rgba(232,238,255,.6)}
+.lecture{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:14px;padding-top:12px;border-top:1px solid var(--trait2);font:600 15px var(--cond)}
+.lecture b{font-size:22px;color:#fff;margin-left:6px}
+.etabli .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.etabli .actions button,.etabli .actions a{background:none;border:1px solid var(--trait2);padding:6px 12px;cursor:pointer;color:#fff;text-decoration:none;font:600 14px var(--cond)}
+.pied{border-top:1px solid var(--trait2);padding:20px 0 40px;font-size:13px;color:rgba(232,238,255,.65);display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+.pied a{color:#fff}
+</style>
+</head>
+<body data-piste="4">
+<div class="wrap">
+  <header class="cartouche">
+    <div>
+      <h1>La machine France</h1>
+      <p>L'économie est un circuit : l'argent passe des ménages aux entreprises, des entreprises à l'État, de l'État aux ménages. Un programme élargit certains tuyaux et en rétrécit d'autres. Cliquez sur un tuyau ou une case.</p>
+    </div>
+    <div class="plaque" aria-hidden="true">
+      <div><span>Ouvrage</span><span>Économie française</span></div>
+      <div><span>Échelle</span><span>milliards d'euros par an</span></div>
+      <div><span>Révision</span><span id="pl-rev"></span></div>
+    </div>
+  </header>
+
+  <div class="commandes">
+    <div><label>Programme</label><span class="segm" id="qui" role="group" aria-label="Programme"></span></div>
+    <div><label>Année</label><span class="segm" id="annee" role="group" aria-label="Année"></span></div>
+    <button class="rouages-b" id="rouages" aria-pressed="false">Voir les rouages</button>
+  </div>
+
+  <section class="etabli" aria-label="Rouages du modèle">
+    <h2>Les rouages</h2>
+    <p>Les lignes jaunes sur le schéma donnent les réglages qui font tourner chaque tuyau. Bougez-les : le modèle recalcule tout, ici même, pour le programme choisi et pour la France sans changement.</p>
+    <div class="curseurs" id="curseurs"></div>
+    <div class="lecture" id="lecture"></div>
+    <div class="actions"><button id="raz">Remettre les réglages d'origine</button><a href="../atelier.html#fiction">Tous les réglages et les chocs dans l'atelier</a></div>
+  </section>
+
+  <div class="plan">
+    <div class="schema"><svg id="svg" viewBox="0 0 1000 630" role="img" aria-label="Schéma des flux entre ménages, entreprises, administrations, reste du monde et marchés financiers"></svg>
+      <div class="legende"><span><i style="background:var(--trait)"></i>flux, épaisseur selon le montant</span><span><i style="background:var(--bleuclair)"></i>plus gros qu'une France sans changement</span><span><i style="background:var(--rouge)"></i>plus petit</span></div>
+    </div>
+    <aside class="fiche" id="fiche" aria-live="polite"></aside>
+  </div>
+
+  <footer class="pied"><span>Montants en milliards d'euros courants, ordres de grandeur : le circuit simplifie les comptes du modèle (une partie des cotisations est payée par les salariés, l'autre par les employeurs ; certaines dépenses sont laissées de côté). Programmes saisis par extrapolation.</span><span><a id="l-prog" href="../atelier.html#programme">Changer le programme</a> · <a href="../atelier.html#coulisses">Comment on l'a construit</a></span></footer>
+</div>
+
+<script src="../commun/resultats.js"></script>
+<script src="../commun/france.js"></script>
+<script src="../commun/moteur.js"></script>
+<script src="../commun/programmes.js"></script>
+<script src="../commun/proto.js"></script>
+<script>
+(function () {
+const F = FR, E = ENGINE, PG = PROGRAMMES, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+let id = 'lisnard', an = 2032, sel = 'conso', rouages = false, vivant = null;
+const ids = F.CANDIDATS.map(c => c.id).concat(F.REPERES.map(c => c.id));
+$('#qui').innerHTML = ids.map(i => `<button data-id="${i}" aria-pressed="${i === id}">${F.QUI[i].repere ? 'Repère' : F.QUI[i].nom}</button>`).join('');
+$('#annee').innerHTML = [2028, 2030, 2032, 2037].map(a => `<button data-a="${a}" aria-pressed="${a === an}">${a}</button>`).join('');
+$('#qui').onclick = e => { const b = e.target.closest('button'); if (!b) return; id = b.dataset.id; document.querySelectorAll('#qui button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (rouages) recalc(); else tout(); };
+$('#annee').onclick = e => { const b = e.target.closest('button'); if (!b) return; an = +b.dataset.a; document.querySelectorAll('#annee button').forEach(x => x.setAttribute('aria-pressed', x === b)); tout(); };
+$('#pl-rev').textContent = 'modèle du ' + F.R.genere.split('-').reverse().join('/');
+
+/* ----- Lire une série : résultats précalculés, ou calcul en direct quand on bouge les rouages ----- */
+const src = who => { if (vivant) return who === 'ref' ? vivant.ref : vivant.prog; const o = who === 'ref' ? F.R.reference : F.prog(id).central; return o; };
+const t = () => F.A.indexOf(an);
+function idx(arr, k) { let v = 1; for (let s = 1; s <= k; s++) v *= 1 + arr[s] / 100; return v; }
+function flux(who) {
+  const S = src(who), k = t(), G = S.gdpN[k], G0 = S.gdpN[0], P = G / (G0 * idx(S.gdpG, k));
+  const r = S.recI, d = S.depN;
+  return {
+    conso: 0.526 * G0 * idx(S.cG, k) * P,
+    revenus: G * (0.305 * S.wsh[k] / 66.3 + 0.175),
+    impM: r.ir[k] + r.csg[k] + r.tva[k] + r.acc[k] + r.cap[k] + 0.35 * r.cot[k],
+    presta: d.presta[k] + d.salaires[k],
+    impE: r.is[k] + r.prod[k] + 0.65 * r.cot[k] + r.autres[k],
+    commandes: d.fonct[k] + d.invest[k] + d.subv[k],
+    importations: 0.353 * G0 * idx(S.mG, k) * P,
+    exportations: 0.339 * G0 * idx(S.xG, k) * P,
+    emprunt: Math.max(0, S.depMd[k] - S.recMd[k]),
+    interets: d.interets[k],
+    epargne: Math.max(0, S.sfHh[k] / 100 * G)
+  };
+}
+
+/* ----- Le dessin ----- */
+const NOEUDS = {
+  mar: { x: 30, y: 30, w: 210, h: 92, t: 'Marchés et BCE', s: 'prêteurs, banques, taux' },
+  apu: { x: 400, y: 30, w: 270, h: 92, t: 'Administrations', s: 'État, collectivités, Sécurité sociale' },
+  men: { x: 30, y: 300, w: 270, h: 112, t: 'Ménages', s: '31 millions de foyers, en dix dixièmes' },
+  ent: { x: 690, y: 300, w: 270, h: 112, t: 'Entreprises', s: 'grandes, ETI, PME, TPE' },
+  rdm: { x: 690, y: 530, w: 270, h: 80, t: 'Reste du monde', s: 'clients et fournisseurs' }
+};
+// lx, ly : position de l'étiquette ; ta : alignement
+const FLUX = [
+  { k: 'emprunt', nom: 'Emprunts (déficit)', d: 'M240 56 L400 56', lx: 320, ly: 18, ta: 'middle', tag: 'dette → taux : 0,02' },
+  { k: 'interets', nom: 'Intérêts de la dette', d: 'M400 98 L240 98', lx: 320, ly: 128, ta: 'middle', tag: 'inflation → taux : 30 %' },
+  { k: 'epargne', nom: 'Épargne', d: 'M60 300 L60 122', lx: 72, ly: 158, ta: 'start', tag: 'précaution 0,35' },
+  { k: 'impM', nom: 'Impôts des ménages', d: 'M150 300 L410 122', lx: 236, ly: 238, ta: 'end', tag: 'revenu déclaré : élasticité 1,5' },
+  { k: 'presta', nom: 'Prestations et salaires publics', d: 'M460 122 L200 300', lx: 392, ly: 178, ta: 'start', tag: 'indexées : pensions 100 %, aides 90 %' },
+  { k: 'impE', nom: 'Impôts des entreprises', d: 'M850 300 L620 122', lx: 776, ly: 238, ta: 'start', tag: 'sociétés : élasticité 1,6' },
+  { k: 'commandes', nom: 'Commandes et aides publiques', d: 'M570 122 L800 300', lx: 720, ly: 250, ta: 'end', tag: 'éviction 0,35 (lecture offre)' },
+  { k: 'conso', nom: 'Consommation', d: 'M300 336 L690 336', lx: 495, ly: 296, ta: 'middle', tag: 'chaque dixième dépense de 98 % à 28 % · multiplicateur 1,3' },
+  { k: 'revenus', nom: 'Salaires et revenus', d: 'M690 384 L300 384', lx: 495, ly: 414, ta: 'middle', tag: 'part des salaires 66 % · Phillips 0,3' },
+  { k: 'importations', nom: 'Importations', d: 'M770 412 L770 530', lx: 758, ly: 458, ta: 'end', tag: '20 % de la consommation' },
+  { k: 'exportations', nom: 'Exportations', d: 'M880 530 L880 412', lx: 892, ly: 458, ta: 'start', tag: 'élasticité-prix 0,7' }
+];
+const ep = v => Math.max(1.5, Math.min(10, Math.sqrt(v) * 0.26));
+function el(tag, at, par) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
+
+function dessiner() {
+  const svg = $('#svg'); svg.innerHTML = '';
+  const defs = el('defs', {}, svg);
+  [['w', '#E8EEFF'], ['b', '#8FB2FF'], ['r', '#FF5A4E']].forEach(c => { const m = el('marker', { id: 'fl-' + c[0], viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 3.2, markerHeight: 3.2, orient: 'auto-start-reverse', markerUnits: 'strokeWidth' }, defs); el('path', { d: 'M0 0 L10 5 L0 10 z', fill: c[1] }, m); });
+  const fp = flux('prog'), fr = flux('ref');
+  const g = el('g', {}, svg);
+  FLUX.forEach(f => {
+    const v = fp[f.k], v0 = fr[f.k], dv = v - v0, rel = v0 ? dv / v0 : 0;
+    const col = Math.abs(rel) < 0.02 || Math.abs(dv) < 2 ? '#E8EEFF' : dv > 0 ? '#8FB2FF' : '#FF5A4E', mk = col === '#E8EEFF' ? 'w' : dv > 0 ? 'b' : 'r';
+    const gg = el('g', { class: 'flux' + (sel === f.k ? ' sel' : ''), tabindex: 0, role: 'button', 'aria-label': f.nom + ' : ' + F.fmt(v, 0) + ' milliards' }, g);
+    el('path', { d: f.d, class: 'l', stroke: col, 'stroke-width': ep(v), 'marker-end': 'url(#fl-' + mk + ')' }, gg);
+    el('path', { d: f.d, class: 'anim', stroke: '#0B1747', 'stroke-width': Math.max(1, ep(v) * 0.35) }, gg);
+    const tt = el('text', { x: f.lx, y: f.ly, 'text-anchor': f.ta }, gg);
+    tt.textContent = f.nom;
+    const t2 = el('text', { x: f.lx, y: f.ly + 15, class: 'd', 'text-anchor': f.ta }, gg);
+    const ts = el('tspan', { fill: '#fff' }, t2); ts.textContent = F.fmt(v, 0) + ' Md€';
+    if (Math.abs(dv) >= 2) { const ts2 = el('tspan', { fill: col }, t2); ts2.textContent = '  ' + (dv > 0 ? '+' : '−') + F.fmt(Math.abs(dv), 0); }
+    const t3 = el('text', { x: f.lx, y: f.ly + 30, class: 'tag', 'text-anchor': f.ta }, gg); t3.textContent = f.tag;
+    gg.addEventListener('click', () => choisir(f.k)); gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(f.k); } });
+  });
+  Object.keys(NOEUDS).forEach(k => {
+    const n = NOEUDS[k], gg = el('g', { class: 'noeud' + (sel === k ? ' sel' : ''), tabindex: 0, role: 'button', 'aria-label': n.t }, svg);
+    el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, class: 'cadre' }, gg);
+    el('text', { x: n.x + 14, y: n.y + 28, class: 't' }, gg).textContent = n.t;
+    el('text', { x: n.x + 14, y: n.y + 47, class: 's' }, gg).textContent = n.s;
+    miniature(k, gg, n);
+    gg.addEventListener('click', () => choisir(k)); gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(k); } });
+  });
+}
+// petit indicateur dans chaque case
+function miniature(k, g, n) {
+  const S = src('prog'), R0 = src('ref'), i = t();
+  if (k === 'men') { const v = S.dec.map(s => s[i]), m = Math.max(2, Math.max.apply(null, v.map(Math.abs))); v.forEach((x, d) => { const h = Math.abs(x) / m * 22, y0 = n.y + 82; el('rect', { x: n.x + 14 + d * 22, y: x >= 0 ? y0 - h : y0, width: 16, height: Math.max(1, h), fill: x >= 0 ? '#8FB2FF' : '#FF5A4E' }, g); }); el('line', { x1: n.x + 12, x2: n.x + 232, y1: n.y + 82, y2: n.y + 82, stroke: 'rgba(232,238,255,.4)' }, g); return; }
+  const txt = { ent: 'marge ' + F.pct(S.margin[i]) + ' (' + F.pct(R0.margin[i]) + ')', apu: 'solde ' + F.pct(-S.def[i]) + ' du PIB (' + F.pct(-R0.def[i]) + ')', mar: 'taux à 10 ans ' + F.pct(S.oat[i]) + ' (' + F.pct(R0.oat[i]) + ')', rdm: 'balance ' + F.pct(S.bal[i]) + ' du PIB (' + F.pct(R0.bal[i]) + ')' }[k];
+  el('text', { x: n.x + 14, y: n.y + 72, class: 's', style: 'fill:#fff;font-weight:600' }, g).textContent = txt;
+}
+
+const TEXTES = {
+  conso: ['Ce que les ménages achètent aux entreprises.', "C'est le plus gros tuyau. Un ménage modeste dépense presque tout euro supplémentaire, un ménage aisé en épargne une grande part : donner 1 € aux premiers fait plus tourner la machine que donner 1 € aux seconds."],
+  revenus: ['Ce que les entreprises versent aux ménages : salaires, revenus des indépendants, dividendes, intérêts.', "Ce tuyau dépend de l'activité et du partage entre salaires et profits."],
+  impM: ['Impôt sur le revenu, CSG, TVA, taxes sur l\'énergie et le patrimoine, cotisations salariales.', 'La TVA est payée par les ménages quand ils consomment : elle grossit quand la consommation grossit.'],
+  presta: ['Pensions, allocations, remboursements de soins, et salaires des agents publics.', "C'est le principal canal par lequel l'État soutient le revenu des ménages modestes."],
+  impE: ['Impôt sur les sociétés, impôts de production, cotisations patronales.', "Baisser ces impôts laisse plus de marge aux entreprises, qui investissent ou embauchent, mais seulement en partie et avec retard."],
+  commandes: ["Achats de l'État aux entreprises, investissement public, aides et subventions.", 'Quand l\'État commande, les entreprises produisent tout de suite : c\'est le canal le plus direct de la dépense publique vers l\'activité.'],
+  importations: ['Ce que la France achète à l\'étranger.', "Une fuite du circuit : chaque euro dépensé en produits importés fait travailler une entreprise étrangère."],
+  exportations: ["Ce que l'étranger achète aux entreprises françaises.", 'Dépend de la demande mondiale et des prix français par rapport à ceux des concurrents.'],
+  emprunt: ["Ce que les administrations empruntent chaque année : le déficit.", "Il s'ajoute à la dette. Plus la dette monte, plus les prêteurs demandent un taux élevé."],
+  interets: ['Ce que les administrations paient aux prêteurs.', 'Plus de la moitié de la dette de l\'État est détenue à l\'étranger : une partie de ces intérêts sort du pays.'],
+  epargne: ['Ce que les ménages mettent de côté, une fois consommé et payé leur logement.', 'Quand les ménages ont peur, ils épargnent plus et le tuyau de la consommation rétrécit.'],
+  men: ['Les ménages, du plus modeste au plus aisé.', 'Barres : écart de pouvoir d\'achat de chaque dixième avec une France sans changement.'],
+  ent: ['Les entreprises de toutes tailles.', 'Le taux de marge dit ce qu\'il leur reste pour investir après salaires et impôts sur la production.'],
+  apu: ['L\'État, les collectivités et la Sécurité sociale.', 'Le solde dit s\'ils dépensent plus qu\'ils n\'encaissent (négatif) ou moins.'],
+  mar: ['Les prêteurs de l\'État, les banques et la Banque centrale européenne.', 'Le taux à dix ans de la France dépend du taux de la BCE, de l\'inflation et de la confiance dans la dette.'],
+  rdm: ['Les pays avec lesquels la France échange.', 'Balance commerciale : exportations moins importations, en % du PIB.']
+};
+const REGLES = { conso: 'Propension à consommer de chaque dixième, coefficient multiplicateur', revenus: 'Part des salaires, courbe de Phillips, SMIC', impM: 'Rendement des impôts, élasticité du revenu déclaré', presta: 'Indexation des pensions et prestations sur les prix', impE: "Élasticité de l'impôt sur les sociétés, effet emploi des baisses de cotisations", commandes: 'Multiplicateur de la dépense publique, éviction en lecture offre', importations: 'Contenu en importations de la consommation et de l\'investissement', exportations: 'Demande mondiale, élasticité-prix', emprunt: "Sensibilité de l'écart de taux à la dette", interets: 'Refinancement de 13 % de la dette par an, transmission de l\'inflation aux taux', epargne: 'Épargne de précaution', men: 'Clés de répartition par dixième (Insee)', ent: 'Quatre tailles, seize secteurs', apu: 'Règles européennes : alerte au-delà de 3 % de déficit', mar: 'Taux BCE piloté, écart de taux avec l\'Allemagne', rdm: 'Partenaires : Allemagne, Italie, Espagne, États-Unis, Chine' };
+
+function choisir(k) { sel = k; tout(); }
+function fiche() {
+  const nomP = F.QUI[id].repere ? 'Avant-garde' : F.QUI[id].nom, T = TEXTES[sel];
+  let h;
+  if (NOEUDS[sel]) {
+    h = `<h2>${NOEUDS[sel].t}</h2><p class="quoi">${T[0]}</p><p class="explique">${T[1]}</p><div id="fg"></div>`;
+  } else {
+    const f = FLUX.find(x => x.k === sel), v = flux('prog')[sel], v0 = flux('ref')[sel], dv = v - v0;
+    h = `<h2>${f.nom}</h2><p class="quoi">${T[0]}</p>
+      <div class="mesure"><div><b>${F.fmt(v, 0)}</b><span>Md€ en ${an}, ${nomP}</span></div><div><b>${F.fmt(v0, 0)}</b><span>Md€, sans changement</span></div></div>
+      <p class="delta ${Math.abs(dv) < 2 ? '' : dv > 0 ? 'up' : 'down'}">${Math.abs(dv) < 2 ? 'Presque pas de différence' : (dv > 0 ? 'Plus gros de ' : 'Plus petit de ') + F.fmt(Math.abs(dv), 0) + ' Md€, soit ' + F.spct(dv / v0 * 100) + ''}</p>
+      <p class="explique">${T[1]}</p>`;
+  }
+  h += `<div class="regle"><b>Dans le modèle</b>${REGLES[sel]}</div>`;
+  $('#fiche').innerHTML = h;
+  const fg = $('#fg');
+  if (fg) {
+    const S = src('prog'), R0 = src('ref'), nom = nomP;
+    if (sel === 'men') F.dixiemes(fg, S.dec.map(s => s[t()]), { hauteur: 190, euros: F.R.menages });
+    else { const k = { ent: 'margin', apu: 'def', mar: 'oat', rdm: 'bal' }[sel]; F.courbes(fg, { series: [{ nom, data: S[k], role: 'focus' }, { nom: 'Sans changement', data: R0[k], role: 'ref' }], unite: '%', hauteur: 190, etiquettes: false }); }
+  }
+}
+function tout() { dessiner(); fiche(); $('#l-prog').href = '../atelier.html?p=' + id + '#programme'; }
+
+/* ----- Rouages : calcul en direct ----- */
+const CURS = [
+  ['kappa', 'Coefficient multiplicateur', 'Amplifie les tours suivants de la dépense'],
+  ['mpcScale', 'Propension à consommer', 'Part de chaque euro gagné que les ménages dépensent'],
+  ['mc', 'Contenu en importations', 'Part de la consommation achetée à l\'étranger'],
+  ['nairu', 'Chômage structurel (%)', 'Le chômage vers lequel revient l\'économie'],
+  ['sDebt', 'Sensibilité des taux à la dette', 'Points de taux en plus par point de dette'],
+  ['demLed', 'Lecture du long terme', '0 : l\'offre décide · 1 : la demande décide']
+];
+const D0 = E.defaultParams(); let P = Object.assign({}, D0);
+const PRM = {}; E.PARAMS.forEach(p => PRM[p.id] = p);
+$('#curseurs').innerHTML = CURS.map(c => { const p = PRM[c[0]]; return `<div class="curseur"><label for="c-${c[0]}">${c[1]}<output id="o-${c[0]}"></output></label><input type="range" id="c-${c[0]}" data-k="${c[0]}" min="${p.min}" max="${p.max}" step="${p.step}" value="${P[c[0]]}"><small>${c[2]}</small></div>`; }).join('');
+const majO = () => CURS.forEach(c => $('#o-' + c[0]).textContent = F.fmt(P[c[0]], PRM[c[0]].step < 0.05 ? 2 : PRM[c[0]].step < 1 ? 2 : 0));
+$('#curseurs').oninput = e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; majO(); recalc(); };
+$('#raz').onclick = () => { P = Object.assign({}, D0); CURS.forEach(c => $('#c-' + c[0]).value = P[c[0]]); majO(); recalc(); };
+const progObj = () => PG.exampleProgs().find(p => p.id === id);
+function recalc() {
+  const B = E.baseline(P);
+  vivant = { ref: E.simulate(P, B, E.newImp(), {}), prog: E.simulate(P, B, E.buildImpulses(P, B, progObj(), [], null, 'central'), {}) };
+  const i = F.A.indexOf(2032), V = vivant.prog, R0 = vivant.ref;
+  $('#lecture').innerHTML = `<span>En 2032 avec ces réglages :</span><span>PIB<b>${F.spct(V.y[i])}</b></span><span>chômage<b>${F.pct(V.u[i])}</b></span><span>dette<b>${F.pct(V.debt[i], 0)}</b></span><span>sans changement : chômage ${F.pct(R0.u[i])}, dette ${F.pct(R0.debt[i], 0)}</span>`;
+  tout();
+}
+$('#rouages').onclick = () => { rouages = !rouages; $('#rouages').setAttribute('aria-pressed', rouages); document.body.classList.toggle('rouages-on', rouages); $('#svg').classList.toggle('rouages', rouages); if (rouages) { majO(); recalc(); } else { vivant = null; tout(); } };
+tout();
+})();
+</script>
+</body>
+</html>

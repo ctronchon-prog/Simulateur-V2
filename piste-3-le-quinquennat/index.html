@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le quinquennat · piste 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papier:#F7F8FB; --encre:#121528; --encre2:#555a72; --bleu:#1E3AA8; --rouge:#CC2B22; --trait:#dcdfea; --note:#E9EEFF;
+  --display:'Instrument Serif',Georgia,serif; --texte:'Public Sans',system-ui,sans-serif;
+  --fr-focus:var(--bleu); --fr-up:var(--bleu); --fr-down:var(--rouge); --fr-ref:#8d92a8; --fr-band:rgba(30,58,168,.12); --fr-ink:var(--encre); --fr-ink2:var(--encre2); --fr-grid:#e3e6ef; --fr-axe:#b9bdcc; --fr-surface:var(--papier); --fr-tip-bg:var(--encre); --fr-tip-font:'Public Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--papier);color:var(--encre);font:17px/1.62 var(--texte);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,44px)}
+
+.ouverture{padding:clamp(32px,6vw,80px) 0 clamp(24px,4vw,40px);border-bottom:1px solid var(--trait)}
+.ouverture h1{font:400 clamp(64px,13vw,176px)/.82 var(--display);letter-spacing:-.02em;margin:0}
+.ouverture h1 em{color:var(--rouge);font-style:italic}
+.ouverture p{max-width:46ch;font-size:clamp(18px,1.7vw,21px);color:var(--encre2);margin:20px 0 0}
+.reglages{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:28px}
+.qui{display:flex;flex-wrap:wrap;gap:6px}
+.qui button{border:1px solid var(--trait);background:#fff;padding:8px 12px;cursor:pointer;font-size:15px}
+.qui button[aria-pressed=true]{background:var(--encre);color:#fff;border-color:var(--encre)}
+.qui button.rep{border-style:dashed}
+.expert-bascule{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:15px;margin-left:auto}
+.expert-bascule input{appearance:none;width:44px;height:24px;border-radius:12px;background:#c9cddd;position:relative;cursor:pointer;margin:0}
+.expert-bascule input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.expert-bascule input:checked{background:var(--bleu)}.expert-bascule input:checked::after{left:23px}
+
+/* ----- Récit + panneau fixe ----- */
+.recit{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px)}
+.panneau{position:sticky;top:44px;height:calc(100vh - 60px);display:flex;flex-direction:column;justify-content:center;padding:20px 0}
+.panneau .an{font:400 clamp(110px,15vw,220px)/.8 var(--display);letter-spacing:-.03em;color:var(--bleu);margin:0 0 8px;transition:color .3s}
+.panneau .an.fin{color:var(--rouge)}
+.panneau h3{font:600 15px/1.35 var(--texte);margin:0 0 10px;color:var(--encre2)}
+.panneau .leg{font-size:13px;color:var(--encre2);margin-top:10px}
+.chapitres{grid-column:1;grid-row:1}
+.panneau{grid-column:2;grid-row:1}
+.chap{min-height:88vh;padding:14vh 0 8vh;opacity:.35;transition:opacity .35s}
+.chap.actif{opacity:1}
+.chap .date{font:italic 400 26px/1 var(--display);color:var(--rouge);margin:0 0 10px}
+.chap h2{font:400 clamp(34px,3.6vw,50px)/1.04 var(--display);margin:0 0 18px;letter-spacing:-.01em}
+.chap p{margin:0 0 14px;max-width:56ch}
+.chap .chiffres{display:flex;flex-wrap:wrap;gap:6px 26px;margin:20px 0;padding:14px 0;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
+.chap .chiffres div{min-width:120px}
+.chap .chiffres b{display:block;font:400 38px/1 var(--display);font-variant-numeric:tabular-nums}
+.chap .chiffres span{font-size:13px;color:var(--encre2)}
+.mesures{list-style:none;padding:0;margin:8px 0 0;font-size:15px}
+.mesures li{padding:6px 0 6px 18px;position:relative;border-top:1px solid var(--trait)}
+.mesures li::before{content:'';position:absolute;left:0;top:15px;width:8px;height:2px;background:var(--rouge)}
+.expert{display:none;background:var(--note);border-left:3px solid var(--bleu);padding:14px 16px;margin-top:18px;font-size:14.5px;line-height:1.55}
+body.mode-expert .expert{display:block}
+.expert b{display:block;font-size:12.5px;color:var(--bleu);margin-bottom:4px}
+.expert a{color:var(--bleu);font-weight:600}
+.expert code{font:600 13px/1 var(--texte);background:#fff;padding:1px 5px}
+
+.final{background:var(--encre);color:#fff;padding:clamp(40px,7vw,90px) 0}
+.final h2{font:400 clamp(40px,6vw,76px)/1 var(--display);margin:0 0 14px}
+.final p{color:#c4c8dc;max-width:60ch}
+.final .portes{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.final a{color:#fff;text-decoration:none;border:1px solid #fff;padding:12px 18px;font-weight:600}
+.final a:first-child{background:#fff;color:var(--encre)}
+.final small{display:block;margin-top:28px;color:#9095b0;font-size:13px}
+
+@media (max-width:860px){
+  .recit{grid-template-columns:1fr}
+  .panneau{grid-column:1;position:sticky;top:30px;height:auto;z-index:5;background:var(--papier);padding:10px 0 8px;border-bottom:1px solid var(--trait)}
+  .panneau .an{font-size:64px;margin:0}
+  .panneau h3{font-size:13px;margin:0 0 4px}
+  .panneau .leg{display:none}
+  .chapitres{grid-row:2}
+  .chap{min-height:auto;padding:36px 0;opacity:1}
+}
+</style>
+</head>
+<body data-piste="3">
+<header class="ouverture">
+  <div class="wrap">
+    <h1>Cinq ans,<br><em>année</em> par année</h1>
+    <p>Choisissez un programme et suivez le mandat, de l'élection de 2027 à la fin du quinquennat. Chaque année, un chapitre, un chiffre qui bouge, et pourquoi.</p>
+    <div class="reglages">
+      <div class="qui" id="qui" role="group" aria-label="Programme suivi"></div>
+      <label class="expert-bascule"><input type="checkbox" id="expert"> Mode expert : voir les mécanismes</label>
+    </div>
+  </div>
+</header>
+
+<main class="wrap recit">
+  <div class="chapitres" id="chapitres"></div>
+  <div class="panneau" aria-live="polite">
+    <p class="an" id="p-an">2027</p>
+    <h3 id="p-titre"></h3>
+    <div id="p-graphe"></div>
+    <p class="leg" id="p-leg"></p>
+  </div>
+</main>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Et si c'était différent ?</h2>
+    <p>Ce récit suit le programme tel que le candidat le présente, dans une économie sans accident. Vous pouvez retirer des mesures, en ajouter, ou provoquer une crise en 2029 pour voir comment le mandat tient le choc.</p>
+    <div class="portes">
+      <a id="l-prog" href="../atelier.html#programme">Changer le programme</a>
+      <a href="../atelier.html#fiction">Economic fiction</a>
+      <a href="../atelier.html#coulisses">Comment on l'a construit</a>
+    </div>
+    <small>Programmes saisis par extrapolation, pas des chiffrages officiels. Les mesures « qui entrent en vigueur » suivent le calendrier retenu par le modèle, qui décale ce qui ne peut pas s'appliquer dès juillet 2027.</small>
+  </div>
+</section>
+
+<script src="../commun/resultats.js"></script>
+<script src="../commun/france.js"></script>
+<script src="../commun/proto.js"></script>
+<script>
+(function () {
+const F = FR, $ = s => document.querySelector(s);
+let id = 'philippe', actif = 0;
+const ids = F.CANDIDATS.map(c => c.id).concat(F.REPERES.map(c => c.id));
+$('#qui').innerHTML = ids.map(i => `<button data-id="${i}" class="${F.QUI[i].repere ? 'rep' : ''}" aria-pressed="${i === id}">${F.QUI[i].repere ? 'Repère Avant-garde' : F.nomComplet(i)}</button>`).join('');
+$('#qui').onclick = e => { const b = e.target.closest('button'); if (!b) return; id = b.dataset.id; document.querySelectorAll('#qui button').forEach(x => x.setAttribute('aria-pressed', x === b)); rendre(); };
+$('#expert').onchange = e => document.body.classList.toggle('mode-expert', e.target.checked);
+
+const v = (k, a) => F.val(id, k, a), r = (k, a) => F.val('ref', k, a);
+const nomC = () => F.QUI[id].repere ? 'Avant-garde' : F.QUI[id].nom;
+const entrent = a => F.prog(id).mesures.map(m => ({ m, w: Math.abs(m.apport[2032][F.R.cles.indexOf('def')]) + Math.abs(m.apport[2032][F.R.cles.indexOf('y')]) })).filter(x => x.m.debut === a).sort((x, y) => y.w - x.w);
+const top1 = (k, a) => { const t = F.raisons(id, k, a, 1).toutes[0]; return t ? '<b>' + F.court(t.nom, 70) + '</b> (' + F.fmtApport(k, t.v) + ')' : ''; };
+const atelier = (txt, ancre) => ` <a href="../atelier.html#${ancre || 'fiction'}">${txt}</a>`;
+
+/* Les chapitres : textes produits à partir des résultats, mêmes règles pour chaque programme */
+const CHAPS = [
+  { an: 2027, date: 'Juillet 2027', vue: 'gdpG', vueT: 'Croissance de l\'année, en %',
+    titre: () => { const n = entrent(2027).length; return n ? n + ' mesures entrent en vigueur' : 'Un été d\'attente'; },
+    texte: () => { const e = entrent(2027);
+      return `<p>Le nouveau gouvernement hérite d'une économie qui sort de récession technique, avec un budget 2027 voté avant l'élection. Les premières mesures s'appliquent à partir de juillet.</p>
+      <div class="chiffres"><div><b>${F.pct(v('gdpG', 2027))}</b><span>de croissance en 2027</span></div><div><b>${F.pct(r('gdpG', 2027))}</b><span>sans changement</span></div></div>
+      ${e.length ? '<p>Les plus lourdes, par leur effet sur l\'activité et les comptes :</p><ul class="mesures">' + e.slice(0, 4).map(x => '<li>' + F.court(x.m.nom, 90) + '</li>').join('') + '</ul>' : ''}`; },
+    expert: () => `<b>Comment une mesure devient de la croissance</b>Au premier tour, chaque dixième de ménages dépense une part de chaque euro gagné : 98 % pour le plus modeste, 28 % pour le plus aisé. Les tours suivants sont amplifiés par le <code>coefficient multiplicateur</code>, 1,3 par défaut (0,8 dans la lecture « offre »). Un cinquième de la consommation part en importations.${atelier('Régler le multiplicateur')}` },
+  { an: 2028, date: '2028', vue: 'u', vueT: 'Taux de chômage, en %', bande: 'u',
+    titre: () => { const d = v('u', 2028) - r('u', 2028); return Math.abs(d) < 0.15 ? 'Le chômage ne bouge presque pas' : d < 0 ? 'Le chômage recule' : 'Le chômage monte'; },
+    texte: () => { const e = entrent(2028);
+      return `<p>Première année pleine du programme${e.length ? ', et ' + e.length + ' mesures de plus' : ''}. L'emploi réagit avec retard : les entreprises embauchent ou licencient une fois la demande installée.</p>
+      <div class="chiffres"><div><b>${F.pct(v('u', 2028))}</b><span>de chômage en 2028</span></div><div><b>${F.pct(r('u', 2028))}</b><span>sans changement</span></div></div>
+      <p>La mesure qui pèse le plus sur l'emploi cette année : ${top1('dE', 2028)}.</p>`; },
+    expert: () => `<b>Comment l'emploi suit l'activité</b>L'emploi comble la moitié de son retard chaque année (<code>vitesse d'ajustement</code> 0,5). Le chômage « structurel » est fixé à 7,8 %. La courbe de Phillips, qui relie chômage et salaires, est gardée faible (pente 0,3), faute de preuve empirique solide.${atelier('Régler le chômage structurel')}` },
+  { an: 2029, date: '2029', vue: 'dec', vueT: 'Pouvoir d\'achat par dixième en 2029, écart en %',
+    titre: () => { const b = F.groupe(id, 'bas10', 2029), h = F.groupe(id, 'haut10', 2029); return Math.abs(b - h) < 1 ? 'Tout le monde dans le même bateau' : b > h ? 'Les plus modestes y gagnent le plus' : 'Les plus aisés s\'en sortent le mieux'; },
+    texte: () => `<p>À mi-mandat, les effets se lisent sur les fiches de paie, les pensions et les allocations. Chaque barre montre l'écart de pouvoir d'achat d'un dixième de ménages avec une France sans changement.</p>
+      <div class="chiffres"><div><b>${F.spct(F.groupe(id, 'bas10', 2029))}</b><span>10 % les plus modestes</span></div><div><b>${F.spct(F.groupe(id, 'bas50', 2029))}</b><span>la moitié la moins aisée</span></div><div><b>${F.spct(F.groupe(id, 'haut10', 2029))}</b><span>10 % les plus aisés</span></div></div>
+      <p>Pour les plus modestes, la mesure qui compte le plus : ${top1('bas10', 2029)}.</p>`,
+    expert: () => `<b>Comment le revenu de chaque dixième est calculé</b>Salaires, pensions, prestations et revenus du capital sont répartis entre dixièmes par des clés tirées des données de l'Insee : 59 % des revenus du capital vont au dixième le plus aisé, 22 % des prestations au plus modeste. Chaque mesure passe par la clé de sa catégorie, puis l'inflation est retirée.${atelier('Voir les clés de répartition', 'coulisses')}` },
+  { an: 2030, date: '2030', vue: 'def', vueT: 'Déficit public, en % du PIB', bande: 'def',
+    titre: () => { const d = v('def', 2030) - r('def', 2030); return Math.abs(d) < 0.2 ? 'Les comptes publics restent dans le rouge' : d < 0 ? 'Le déficit se réduit' : 'Le déficit se creuse'; },
+    texte: () => { const al = F.serie(id, 'alertes')[F.A.indexOf(2030)];
+      return `<p>Bruxelles regarde le déficit chaque printemps. La règle européenne veut qu'il reste sous 3 % du PIB.</p>
+      <div class="chiffres"><div><b>${F.pct(v('def', 2030))}</b><span>de déficit en 2030</span></div><div><b>${F.pct(r('def', 2030))}</b><span>sans changement</span></div><div><b>${F.pct(v('debt', 2030), 0)}</b><span>de dette</span></div></div>
+      <p>Ce qui pèse le plus sur le déficit : ${top1('def', 2030)}.</p>
+      ${al.length ? '<p>Alertes du modèle cette année : ' + al.map(x => x.txt.split(' (')[0].replace(/^./, c => c.toLowerCase()).replace(/(\d)\.(\d)/g, '$1,$2')).join(' ; ') + '.</p>' : '<p>Aucune alerte européenne cette année.</p>'}`; },
+    expert: () => `<b>Comment la dette entraîne les taux</b>Chaque point de dette en plus ajoute 0,02 point à l'écart de taux avec l'Allemagne. L'inflation n'est répercutée qu'à 30 % dans le taux à dix ans : un emprunt long ne compense que l'inflation attendue sur dix ans. La dette ancienne ne se refinance que par tranches, 13 % par an.${atelier('Déclencher une attaque des marchés')}` },
+  { an: 2031, date: '2031', vue: 'margin', vueT: 'Taux de marge des entreprises, en %',
+    titre: () => { const d = v('margin', 2031) - r('margin', 2031); return Math.abs(d) < 0.3 ? 'Les entreprises gardent leurs marges' : d > 0 ? 'Les marges des entreprises montent' : 'Les marges des entreprises baissent'; },
+    texte: () => `<p>Ce qui reste aux entreprises une fois payés les salaires et les impôts sur la production décide de leurs investissements de demain.</p>
+      <div class="chiffres"><div><b>${F.pct(v('margin', 2031))}</b><span>taux de marge</span></div><div><b>${F.pct(v('wsh', 2031))}</b><span>part des salaires</span></div></div>
+      <p>La part des salaires serait de ${F.pct(v('wsh', 2031))} de la valeur ajoutée, contre ${F.pct(r('wsh', 2031))} sans changement : c'est l'autre face du même partage.</p>`,
+    expert: () => `<b>Une lecture à la Steve Keen</b>Le modèle suit aussi les soldes financiers des ménages, des entreprises, de l'État et du reste du monde, qui s'annulent : quand l'État réduit son déficit, un autre secteur doit s'endetter davantage ou épargner moins. En 2031, celui des entreprises serait de ${F.pct(v('sfFirm', 2031))} du PIB.${atelier('Voir les soldes par secteur', 'coulisses')}` },
+  { an: 2032, date: 'Mai 2032', vue: 'debt', vueT: 'Dette publique, en % du PIB', bande: 'debt', fin: true,
+    titre: () => F.titre(id, 2032).replace(/^./, c => c.toUpperCase()),
+    texte: () => `<p>Fin du mandat. ${F.resume(id, 2032).map(p => p.t).join(' ')}</p>`,
+    expert: () => `<b>D'où vient la fourchette</b>Cinq calculs : le résultat central ; des mesures qui rapportent 25 % de moins ou 10 % de plus que prévu ; une économie dont le potentiel suit l'offre ou suit la demande. La zone colorée va du plus bas au plus haut.${atelier('Changer le rendement des mesures')}` },
+  { an: 2037, date: 'Épilogue, 2037', vue: 'y', vueT: 'Richesse produite, écart en % avec une France sans changement', bande: 'y', fin: true,
+    titre: () => 'Dix ans après',
+    texte: () => { const b = F.bande(id, 'y', 2037);
+      return `<p>Après 2032, plus personne ne sait vraiment. Le modèle continue à calculer, mais l'écart entre ses deux lectures s'ouvre : en 2037, la France ${nomC() === 'Avant-garde' ? 'du repère' : 'de ' + F.nomComplet(id)} produirait entre ${F.spct(b[0])} et ${F.spct(b[1])} de richesses par rapport à une France sans changement.</p>
+      <p>Lisez ce chiffre comme un ordre de grandeur, pas comme une prévision.</p>`; },
+    expert: () => `<b>Deux lectures du long terme</b>Lecture « offre » : la croissance de long terme dépend de la population active et de la productivité, et revient vers son rythme. Lecture « demande » : une demande durablement plus forte entraîne l'investissement et le potentiel, avec des freins (contrainte extérieure, inflation). Le résultat central les pondère à parts égales.${atelier('Choisir sa lecture')}` }
+];
+
+function rendre() {
+  $('#chapitres').innerHTML = CHAPS.map((c, i) => `<article class="chap${i === actif ? ' actif' : ''}" data-i="${i}"><p class="date">${c.date}</p><h2>${c.titre()}</h2>${c.texte()}<aside class="expert">${c.expert()}</aside></article>`).join('');
+  $('#l-prog').href = '../atelier.html?p=' + id + '#programme';
+  observer(); panneau();
+}
+function panneau() {
+  const c = CHAPS[actif], an = $('#p-an');
+  an.textContent = c.an; an.classList.toggle('fin', !!c.fin);
+  $('#p-titre').textContent = c.vueT; const g = $('#p-graphe');
+  if (c.vue === 'dec') { F.dixiemes(g, F.serie(id, 'dec').map(s => s[F.A.indexOf(c.an)]), { hauteur: 300, euros: F.R.menages }); $('#p-leg').textContent = 'Survolez une barre pour l\'écart en euros par ménage et par an.'; return; }
+  const zero = c.vue === 'y';
+  F.courbes(g, { series: [{ nom: nomC(), data: F.serie(id, c.vue), role: 'focus' }, { nom: 'Sans changement', data: F.serie('ref', c.vue), role: 'ref' }],
+    bande: c.bande ? F.prog(id).bande[c.bande] : null, unite: '%', dec: c.vue === 'debt' ? 0 : 1, hauteur: matchMedia('(max-width:860px)').matches ? 150 : 320, jusqua: c.an, zero, signe: zero });
+  $('#p-leg').textContent = c.bande ? 'Trait plein : le programme jusqu\'à ' + c.an + '. Zone colorée : la fourchette. Pointillés : la suite.' : 'Trait plein : le programme jusqu\'à ' + c.an + '. Pointillés : la suite.';
+}
+let io;
+function observer() {
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { const i = +e.target.dataset.i; if (i !== actif) { actif = i; document.querySelectorAll('.chap').forEach(x => x.classList.toggle('actif', +x.dataset.i === i)); panneau(); } } }); }, { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('.chap').forEach(x => io.observe(x));
+}
+rendre();
+})();
+</script>
+</body>
+</html>
