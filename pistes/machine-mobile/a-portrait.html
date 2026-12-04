@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mm.css">
+<title>Piste A : le plan en hauteur</title>
+<style>
+.intro{margin:12px 14px 4px;font-size:14px;color:rgba(232,238,255,.85)}
+.leg{display:flex;gap:14px;margin:0 14px 6px;font:600 13px 'Barlow Condensed',sans-serif}
+.leg i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:5px}
+svg{display:block;width:100%;max-width:440px;margin:0 auto;height:auto}
+</style></head><body>
+<p class="intro">En bleu, les tuyaux plus gros qu'avec une France sans programme ; en rouge, plus petits. Touchez un tuyau ou un acteur pour le détail.</p>
+<svg id="plan" role="group" aria-label="La machine France"></svg>
+<script src="../../commun/resultats.js"></script><script src="../../commun/france.js"></script><script src="../../commun/moteur.js"></script><script src="../../commun/programmes.js"></script><script src="mm.js"></script><script src="mm-ui.js"></script><script src="mm-plan.js"></script>
+<script>
+let sel = null;
+const rendre = () => MM.plan(document.getElementById('plan'), { surligne: sel && !MM.ACTEURS[sel] ? sel : null, sel, clic: k => { sel = k; rendre(); MM.detail(k); } });
+MM.entete('La machine France', rendre); rendre();
+document.addEventListener('click', e => { if (e.target.isConnected && !e.target.closest('.feuille, .pl .fl, .pl .act, .barre') && sel) { sel = null; MM.fermer(); rendre(); } });
+</script></body></html>

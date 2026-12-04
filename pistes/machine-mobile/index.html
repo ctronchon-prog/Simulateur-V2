@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La machine sur téléphone : quatre pistes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;color:#0D1026;background:#F4F5F9}
+.wrap{max-width:1500px;margin:0 auto;padding:28px 24px 60px}
+h1{font:800 clamp(30px,4vw,46px)/1.05 'Bricolage Grotesque',sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+.chapo{max-width:70ch;margin:0 0 28px;color:#33384F}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:30px 26px}
+.piste h2{font:800 24px/1.1 'Bricolage Grotesque',sans-serif;margin:0 0 4px}
+.piste .lettre{display:inline-block;background:#1B2A8F;color:#fff;font:800 15px 'Barlow Condensed',sans-serif;padding:1px 8px;margin-right:6px;vertical-align:3px}
+.piste p{margin:0 0 6px;font-size:14.5px;color:#33384F}
+.piste .pc{font-size:14px;margin:0 0 12px}.piste .pc b{color:#0D1026}
+.tel{width:330px;height:690px;border:10px solid #0D1026;border-radius:34px;overflow:hidden;background:#10205C;box-shadow:0 14px 40px rgba(13,16,38,.22)}
+.tel iframe{width:390px;height:812px;border:0;transform:scale(.8205);transform-origin:0 0;display:block}
+.ouvrir{display:inline-block;margin-top:10px;font-weight:600;color:#1B2A8F}
+@media (max-width:720px){.tel{display:none}.piste{border-top:1px solid #D7DAE6;padding-top:14px}}
+</style></head><body><div class="wrap">
+<h1>La machine France sur téléphone : quatre pistes</h1>
+<p class="chapo">Aujourd'hui, sur téléphone, le schéma déborde de l'écran et on ne voit pas qu'il manque la moitié de la machine. Les quatre pistes ci-dessous utilisent les vrais calculs du modèle. Chacune se manipule dans son téléphone : changez de candidat, d'année, touchez un tuyau. Sur un vrai téléphone, ouvrez-les avec le lien sous chaque piste.</p>
+<div class="grille">
+<section class="piste"><h2><span class="lettre">A</span>Le plan en hauteur</h2>
+<p>Le même schéma, redessiné pour un écran vertical : les marchés en haut, l'État au milieu, ménages et entreprises en bas, le reste du monde en dessous. Toucher un tuyau ouvre sa fiche par le bas.</p>
+<p class="pc"><b>Pour :</b> on voit toute la machine d'un coup, comme sur ordinateur. <b>Contre :</b> onze tuyaux sur 360 pixels, c'est dense ; les explications sont cachées derrière un toucher.</p>
+<div class="tel"><iframe src="a-portrait.html" title="Piste A" loading="lazy"></iframe></div><a class="ouvrir" href="a-portrait.html">Ouvrir la piste A</a></section>
+<section class="piste"><h2><span class="lettre">B</span>Un acteur à la fois</h2>
+<p>Une petite carte des cinq acteurs en haut. On en choisit un et on voit, en liste, l'argent qu'il reçoit et celui qu'il verse, avec des barres de taille. Chaque ligne mène à l'acteur d'en face.</p>
+<p class="pc"><b>Pour :</b> tout se lit sans zoomer, les explications sont dans la page. <b>Contre :</b> on perd la vue d'ensemble du circuit, on la reconstruit en naviguant.</p>
+<div class="tel"><iframe src="b-acteur.html" title="Piste B" loading="lazy"></iframe></div><a class="ouvrir" href="b-acteur.html">Ouvrir la piste B</a></section>
+<section class="piste"><h2><span class="lettre">C</span>Couche par couche</h2>
+<p>La machine se construit en quatre étapes : ménages et entreprises, puis l'État, le reste du monde, la finance. Chaque étape ajoute des tuyaux et un paragraphe qui les explique, avec le tuyau qui change le plus pour le candidat.</p>
+<p class="pc"><b>Pour :</b> le plus pédagogique, c'est le circuit économique des manuels ; on finit avec le plan complet de la piste A. <b>Contre :</b> quatre étapes avant d'avoir tout ; un lecteur pressé peut décrocher.</p>
+<div class="tel"><iframe src="c-couches.html" title="Piste C" loading="lazy"></iframe></div><a class="ouvrir" href="c-couches.html">Ouvrir la piste C</a></section>
+<section class="piste"><h2><span class="lettre">D</span>Tuyau par tuyau</h2>
+<p>Une mini-carte fixe en haut, et onze cartes à faire glisser en dessous, une par tuyau. Le tuyau de la carte s'allume sur la mini-carte.</p>
+<p class="pc"><b>Pour :</b> le geste naturel du téléphone, une information à la fois, on sait toujours où on est. <b>Contre :</b> onze cartes, c'est long ; la mini-carte ne montre pas les montants.</p>
+<div class="tel"><iframe src="d-visite.html" title="Piste D" loading="lazy"></iframe></div><a class="ouvrir" href="d-visite.html">Ouvrir la piste D</a></section>
+</div></div></body></html>

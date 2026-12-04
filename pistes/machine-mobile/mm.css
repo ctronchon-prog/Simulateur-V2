@@ -1,0 +1,25 @@
+:root{--nuit:#0B1747;--plan:#10205C;--trait:#E8EEFF;--trait2:rgba(232,238,255,.5);--jaune:#FFD35C;--rouge:#FF5A4E;--bleu:#8FB2FF}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 Inter,system-ui,sans-serif;color:var(--trait);background-color:var(--plan);background-image:linear-gradient(rgba(232,238,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(232,238,255,.06) 1px,transparent 1px);background-size:24px 24px;min-height:100vh}
+.cond{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
+.barre{position:sticky;top:0;z-index:5;background:rgba(11,23,71,.96);border-bottom:1px solid var(--trait2);padding:10px 14px 8px}
+.barre h1{font:800 22px/1 'Barlow Condensed',sans-serif;margin:0 0 8px;color:#fff;letter-spacing:.01em}
+.choix{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.choix::-webkit-scrollbar{display:none}
+.choix button{flex:none;border:1px solid var(--trait2);background:none;color:var(--trait);font:600 15px 'Barlow Condensed',sans-serif;padding:6px 10px;cursor:pointer}
+.choix button[aria-pressed=true]{background:var(--trait);color:var(--nuit)}
+.ans{display:flex;gap:6px;margin-top:6px}
+.ans button{border:0;background:none;color:rgba(232,238,255,.65);font:600 14px 'Barlow Condensed',sans-serif;padding:4px 6px;cursor:pointer}
+.ans button[aria-pressed=true]{color:var(--jaune);box-shadow:inset 0 -2px var(--jaune)}
+.up{color:var(--bleu)}.down{color:var(--rouge)}.flat{color:rgba(232,238,255,.6)}
+.feuille{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;color:#0D1026;padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.35);transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .25s ease,visibility 0s .25s;max-height:72vh;overflow:auto}
+.feuille.ouverte{transform:none;visibility:visible;transition:transform .25s ease}
+.feuille h2{font:800 24px/1.05 'Barlow Condensed',sans-serif;margin:0 0 6px;padding-right:34px}
+.feuille .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;background:none;font-size:24px;cursor:pointer;color:#0D1026}
+.feuille p{margin:6px 0}
+.feuille .chiffres{display:flex;gap:18px;margin:10px 0}
+.feuille .chiffres b{display:block;font:800 28px/1 'Barlow Condensed',sans-serif}
+.feuille .chiffres span{font-size:12.5px;color:#4A4F6A}
+.feuille .up{color:#2E49C8}.feuille .down{color:#D12F23}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mm.css">
+<title>Piste C : la machine, couche par couche</title>
+<style>
+svg{display:block;width:100%;max-width:440px;margin:6px auto 0;height:auto}
+.etapes{display:flex;gap:6px;justify-content:center;margin:12px 0 0}
+.etapes button{width:34px;height:34px;border:1px solid var(--trait2);background:none;color:var(--trait);font:700 16px 'Barlow Condensed',sans-serif;cursor:pointer}
+.etapes button[aria-current=step]{background:var(--jaune);border-color:var(--jaune);color:var(--nuit)}
+.texte{margin:12px 14px 0;border-left:3px solid var(--jaune);padding:2px 0 2px 12px}
+.texte h2{font:800 26px/1.05 'Barlow Condensed',sans-serif;margin:0 0 6px;color:#fff}
+.texte p{margin:0 0 8px;font-size:15px;color:rgba(232,238,255,.88)}
+.texte .chiffre{font-size:14px;color:rgba(232,238,255,.75)}
+.nav{display:flex;gap:10px;margin:14px 14px 40px}
+.nav button{flex:1;padding:13px;border:1px solid var(--jaune);background:none;color:var(--jaune);font:700 17px 'Barlow Condensed',sans-serif;cursor:pointer}
+.nav button.go{background:var(--jaune);color:var(--nuit)}
+.nav button:disabled{opacity:.3;cursor:default}
+</style></head><body>
+<div class="etapes" id="etapes" role="group" aria-label="Étapes"></div>
+<svg id="plan" role="group" aria-label="La machine France"></svg>
+<section class="texte" id="texte" aria-live="polite"></section>
+<div class="nav"><button id="prec">Précédent</button><button id="suiv" class="go">Ajouter les administrations</button></div>
+<script src="../../commun/resultats.js"></script><script src="../../commun/france.js"></script><script src="../../commun/moteur.js"></script><script src="../../commun/programmes.js"></script><script src="mm.js"></script><script src="mm-ui.js"></script><script src="mm-plan.js"></script>
+<script>
+const { F, fmtD } = MM;
+const COUCHES = [
+  { a: ['men', 'ent'], y: [344, 130], t: 'Le cœur de la machine', p: "Les ménages travaillent pour les entreprises, qui leur versent des salaires. Avec ces revenus, les ménages achètent ce que les entreprises produisent. C'est le circuit de base : plus il tourne vite, plus il y a d'activité.", f: ['conso', 'revenus'], b: 'Ajouter les administrations' },
+  { a: ['men', 'ent', 'apu'], y: [140, 336], t: "L'État prélève et redistribue", p: "Les administrations prélèvent des impôts sur les ménages et les entreprises. Elles en reversent une partie en prestations et en salaires, et achètent aux entreprises. Changer un impôt ou une dépense modifie la taille de ces quatre tuyaux.", f: ['impM', 'impE', 'presta', 'commandes'], b: 'Ajouter le reste du monde' },
+  { a: ['men', 'ent', 'apu', 'rdm'], y: [140, 492], t: 'Le reste du monde', p: "Une partie de ce que nous achetons vient de l'étranger : c'est une fuite, cet argent fait travailler d'autres pays. À l'inverse, les exportations font entrer de l'argent dans le circuit.", f: ['importations', 'exportations'], b: 'Ajouter les marchés' },
+  { a: ['men', 'ent', 'apu', 'rdm', 'mar'], y: [0, 632], t: 'La finance : épargne et dette', p: "Les ménages mettent une partie de leur revenu de côté. Quand l'État dépense plus qu'il ne prélève, il emprunte sur les marchés et leur paie des intérêts. Vous avez maintenant toute la machine : touchez un tuyau pour le détail.", f: ['emprunt', 'interets', 'epargne'], b: '' } ];
+let n = 0, vb = [344, 130];
+const svg = document.getElementById('plan');
+function cadrer(cible) { const d = [vb[0], vb[1]], t0 = performance.now(), red = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pas = t => { const k = red ? 1 : Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); vb = [d[0] + (cible[0] - d[0]) * e, d[1] + (cible[1] - d[1]) * e]; svg.setAttribute('viewBox', '0 ' + vb[0] + ' 360 ' + vb[1]); if (k < 1) requestAnimationFrame(pas); };
+  requestAnimationFrame(pas); }
+function rendre() {
+  const C = COUCHES[n], D = MM.donnees(MM.etat.id, MM.etat.an), nom = MM.QUI[MM.etat.id].nom;
+  MM.plan(svg, { acteurs: C.a, clic: n === 3 ? k => MM.detail(k) : null }); svg.setAttribute('viewBox', '0 ' + vb[0] + ' 360 ' + vb[1]); cadrer(C.y);
+  const fl = C.f.map(k => D.fl.find(x => x.k === k)), top = fl.slice().sort((a, b) => Math.abs(b.dv) - Math.abs(a.dv))[0];
+  document.getElementById('texte').innerHTML = '<h2>' + C.t + '</h2><p>' + C.p + '</p><p class="chiffre">Avec le programme de ' + nom + ', en ' + MM.etat.an + ', ' + (top.sens === 0 ? 'ces tuyaux bougent peu.' : 'le tuyau qui change le plus : <b class="' + (top.sens > 0 ? 'up' : 'down') + '">' + top.nom.toLowerCase() + ', ' + fmtD(top) + ' Md€</b> par rapport à une France sans programme.') + '</p>';
+  document.getElementById('etapes').innerHTML = COUCHES.map((c, i) => '<button data-n="' + i + '" aria-label="Étape ' + (i + 1) + ' : ' + c.t + '"' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '</button>').join('');
+  document.getElementById('prec').disabled = n === 0; const s = document.getElementById('suiv'); s.textContent = n < 3 ? C.b : 'Recommencer';
+}
+document.getElementById('etapes').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { n = +b.dataset.n; rendre(); } };
+document.getElementById('prec').onclick = () => { if (n > 0) { n--; rendre(); } };
+document.getElementById('suiv').onclick = () => { n = n < 3 ? n + 1 : 0; rendre(); };
+MM.entete('La machine, couche par couche', rendre); rendre();
+</script></body></html>

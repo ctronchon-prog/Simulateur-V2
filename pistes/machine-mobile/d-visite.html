@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mm.css">
+<title>Piste D : la visite guidée</title>
+<style>
+.mini{position:sticky;top:96px;z-index:3;background:rgba(16,32,92,.97);border-bottom:1px solid var(--trait2);padding:6px 0 4px}
+.mini svg{display:block;height:300px;width:auto;margin:0 auto}
+.mini .pl .act .s,.mini .pl .act rect[fill]{display:none}
+.mini p{margin:2px 0 0;text-align:center;font-size:12.5px;color:rgba(232,238,255,.65)}
+.cartes{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:14px 14px 10px;scrollbar-width:none}
+.cartes::-webkit-scrollbar{display:none}
+.carte{flex:0 0 calc(100% - 28px);scroll-snap-align:center;background:#fff;color:#0D1026;padding:16px 16px 14px;min-height:250px}
+.carte .num{font:700 13px Inter,sans-serif;color:#4A4F6A}
+.carte h2{font:800 28px/1 'Barlow Condensed',sans-serif;margin:4px 0 2px}
+.carte .qui{font-size:14px;color:#4A4F6A;margin:0 0 10px}
+.carte .gros{display:flex;gap:18px;align-items:flex-end}.carte .gros b{display:block;font:800 34px/1 'Barlow Condensed',sans-serif}
+.carte .gros span{font-size:12.5px;color:#4A4F6A}.carte .gros .ref b{font-size:24px;color:#4A4F6A}
+.carte .d{font-weight:700;margin:10px 0 6px}.carte .d.up{color:#2E49C8}.carte .d.down{color:#D12F23}
+.carte p{margin:6px 0 0;font-size:14.5px}
+.pts{display:flex;gap:5px;justify-content:center;margin:0 0 40px}
+.pts i{width:7px;height:7px;border-radius:50%;background:rgba(232,238,255,.3)}.pts i.on{background:var(--jaune)}
+</style></head><body>
+<div class="mini"><svg id="plan" role="img" aria-label="La machine, avec le tuyau de la carte en surbrillance"></svg><p>Faites glisser les cartes : le tuyau correspondant s'allume.</p></div>
+<div class="cartes" id="cartes"></div>
+<div class="pts" id="pts" aria-hidden="true"></div>
+<script src="../../commun/resultats.js"></script><script src="../../commun/france.js"></script><script src="../../commun/moteur.js"></script><script src="../../commun/programmes.js"></script><script src="mm.js"></script><script src="mm-ui.js"></script><script src="mm-plan.js"></script>
+<script>
+const { F, ACTEURS, TEXTES, fmtD } = MM;
+const ORDRE = ['conso', 'revenus', 'importations', 'exportations', 'impM', 'impE', 'presta', 'commandes', 'emprunt', 'interets', 'epargne'];
+let cur = 0;
+const svg = document.getElementById('plan'), boite = document.getElementById('cartes');
+const mini = () => { MM.plan(svg, { surligne: ORDRE[cur], etiquettes: false }); document.querySelectorAll('#pts i').forEach((x, i) => x.classList.toggle('on', i === cur)); };
+function rendre() {
+  const D = MM.donnees(MM.etat.id, MM.etat.an), nom = MM.QUI[MM.etat.id].nom;
+  boite.innerHTML = ORDRE.map((k, i) => { const f = D.fl.find(x => x.k === k);
+    return '<article class="carte" aria-label="' + f.nom + '"><div class="num">' + (i + 1) + ' sur ' + ORDRE.length + '</div><h2>' + f.nom + '</h2><p class="qui">' + ACTEURS[f.de].t + ' → ' + ACTEURS[f.a].t + '</p>'
+      + '<div class="gros"><div><b>' + F.fmt(f.v, 0) + ' Md€</b><span>en ' + MM.etat.an + ', ' + nom + '</span></div><div class="ref"><b>' + F.fmt(f.v0, 0) + '</b><span>sans programme</span></div></div>'
+      + '<p class="d ' + (f.sens > 0 ? 'up' : f.sens < 0 ? 'down' : '') + '">' + (f.sens === 0 ? 'Presque pas de différence' : (f.dv > 0 ? 'Plus gros de ' : 'Plus petit de ') + F.fmt(Math.abs(f.dv), 0) + ' Md€') + '</p><p>' + TEXTES[k][0] + ' ' + TEXTES[k][1] + '</p></article>'; }).join('');
+  document.getElementById('pts').innerHTML = ORDRE.map(() => '<i></i>').join('');
+  boite.scrollLeft = cur * boite.clientWidth; mini();
+}
+boite.addEventListener('scroll', () => { const c = Math.round(boite.scrollLeft / (boite.firstChild.offsetWidth + 12)); if (c !== cur) { cur = Math.max(0, Math.min(ORDRE.length - 1, c)); mini(); } }, { passive: true });
+MM.entete('La machine, tuyau par tuyau', rendre); rendre();
+</script></body></html>
