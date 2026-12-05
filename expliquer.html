@@ -56,8 +56,52 @@
 .schema{border:1px solid var(--trait-p2);background:rgba(11,23,71,.35);overflow-x:auto}
 .schema svg{display:block;width:100%;height:auto}
 @media (max-width:760px){.schema svg{min-width:760px}}
-.glisser{display:none;font-size:13px;color:rgba(232,238,255,.75);margin:0 0 6px}
-@media (max-width:760px){.glisser{display:block}}
+.mob{display:none}
+.plan[hidden],.visite-boite[hidden]{display:none}
+.mm-visite,#mob{scroll-margin-top:calc(var(--entete,70px) + 12px)}
+@media (max-width:760px){.plan .schema,.plan>.fiche{display:none}.mob{display:block}.plan-pied .pc-txt{display:none}}
+.pasapas{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;margin:0 0 16px;padding:12px 16px;border:1px solid var(--jaune);background:rgba(255,211,92,.08);color:#fff;font:700 19px/1.15 'Barlow Condensed',sans-serif;text-align:left;cursor:pointer}
+.pasapas span{color:var(--jaune)}
+.pasapas:hover{background:rgba(255,211,92,.16)}
+.pasapas[hidden]{display:none}
+.mob-aide{margin:0 0 8px;font-size:13.5px;color:rgba(232,238,255,.8)}
+.mob-retour{border:1px solid var(--trait-p2);background:none;color:#fff;font:700 16px 'Barlow Condensed',sans-serif;padding:8px 12px;margin:0 0 6px;cursor:pointer}
+.mob .mm-carte{display:block;width:100%;max-width:440px;margin:0 auto;height:auto}
+.mob .fiche{margin:12px 0 0}
+.mm-sens{margin:18px 0 6px;font:700 18px 'Barlow Condensed',sans-serif;color:var(--jaune)}
+.mm-flux{list-style:none;margin:0;padding:0}
+.mm-flux li{border-top:1px solid rgba(232,238,255,.18)}
+.mm-l{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;padding:11px 0 10px;cursor:pointer}
+.mm-l:focus-visible{outline:2px solid var(--jaune);outline-offset:2px}
+.mm-flux .nom{font:700 18px/1.1 'Barlow Condensed',sans-serif;color:#fff}
+.mm-flux .avec{font-size:12.5px;color:rgba(232,238,255,.7)}
+.mm-flux .val{grid-row:1/3;grid-column:2;text-align:right;font:700 18px/1.1 'Barlow Condensed',sans-serif;color:#fff;align-self:center}
+.mm-flux .val small{display:block;font-size:14px}.mm-flux .up{color:#8FB2FF}.mm-flux .down{color:#FF5A4E}.mm-flux .flat{color:rgba(232,238,255,.6)}
+.mm-flux .barre-v{grid-column:1/3;height:6px;background:rgba(232,238,255,.12);margin-top:6px}.mm-flux .barre-v i{display:block;height:100%}
+.mm-flux .plus{display:none;padding:0 0 12px;font-size:14px;color:rgba(232,238,255,.85)}.mm-flux li.ouvert .plus{display:block}
+.mm-flux .aller{margin-top:6px;border:1px solid var(--jaune);background:none;color:var(--jaune);font:700 15px 'Barlow Condensed',sans-serif;padding:8px 12px;cursor:pointer}
+.feuille{display:none}
+@media (max-width:760px){.feuille{display:block;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0B1747;border-top:2px solid var(--jaune);padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.45);max-height:75vh;overflow:auto;transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.feuille.ouverte{transform:none;visibility:visible;transition:transform .25s ease}
+.feuille .fiche{border:0;padding:0;background:none}}
+.feuille .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;color:#fff;font-size:26px;cursor:pointer}
+.visite-boite{margin:0 0 10px}
+.mm-visite{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:8px 36px;align-items:start}
+.mm-prog,.mm-num{grid-column:1/-1}
+.mm-prog{height:4px;background:rgba(232,238,255,.15)}.mm-prog i{display:block;height:100%;background:var(--jaune);transition:width .3s}
+.mm-num{margin:0;font:700 14px 'Barlow Condensed',sans-serif;color:rgba(232,238,255,.7);letter-spacing:.03em}
+.mm-v-schema{grid-row:3/6}
+.mm-v-texte h2{font:800 clamp(26px,4vw,36px)/1.05 'Barlow Condensed',sans-serif;margin:4px 0 10px;color:#fff}
+.mm-v-texte p{font-size:17px;line-height:1.55;margin:0 0 12px;color:rgba(232,238,255,.92);max-width:56ch}
+.mm-v-texte b{color:#fff}.mm-v-texte b.up{color:#8FB2FF}.mm-v-texte b.down{color:#FF5A4E}
+.mm-mot{border-left:3px solid var(--jaune);background:rgba(255,211,92,.08);padding:10px 14px;font-size:15px;color:rgba(232,238,255,.9);max-width:56ch}
+.mm-mot b{display:block;color:var(--jaune);font:700 17px 'Barlow Condensed',sans-serif;margin:0 0 2px}
+.mm-v-nav{display:flex;gap:10px;align-self:end}
+.mm-v-nav button{flex:1;padding:13px 16px;border:1px solid var(--jaune);background:none;color:var(--jaune);font:700 18px 'Barlow Condensed',sans-serif;cursor:pointer}
+.mm-v-nav .mm-suiv{background:var(--jaune);color:#0B1747}.mm-v-nav button:disabled{opacity:.3;cursor:default}
+.mm-quitter{grid-column:2;justify-self:start;border:0;background:none;color:rgba(232,238,255,.7);text-decoration:underline;font:500 14px Inter,sans-serif;padding:6px 0;cursor:pointer}
+@media (max-width:760px){.mm-visite{grid-template-columns:minmax(0,1fr)}.mm-v-schema{grid-row:auto}.mm-quitter{grid-column:1}.mm-v-texte p{font-size:16px}
+.mm-v-nav{position:sticky;bottom:0;background:rgba(16,32,92,.97);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -4px}}
 .noeud rect.cadre{fill:#0B1747;stroke:var(--trait-p);stroke-width:1.5}
 .noeud{cursor:pointer}.noeud:hover rect.cadre,.noeud.sel rect.cadre{stroke:var(--jaune);stroke-width:2.5}
 .noeud .t{font:700 21px 'Barlow Condensed',sans-serif;fill:#fff}
@@ -199,14 +243,17 @@ details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2
       <div class="lecture" id="lecture"></div>
       <div class="actions"><button id="raz-m">Remettre les réglages d'origine</button><a href="#fiction">Tous les réglages et les crises</a></div>
     </section>
-    <div class="plan">
-      <p class="glisser">Le schéma est plus large que l'écran : faites-le glisser vers la gauche pour voir les administrations, les entreprises et le reste du monde.</p>
+    <button class="pasapas" id="pasapas"><span>Je n'y comprends rien</span> Expliquez-moi la machine pas à pas</button>
+    <div class="visite-boite" id="visite" hidden></div>
+    <div class="plan" id="plan-m">
+      <div class="mob" id="mob"></div>
       <div class="schema"><svg id="svg" viewBox="0 0 1000 630" role="img" aria-label="Schéma des flux d'argent entre ménages, entreprises, administrations, marchés financiers et reste du monde"></svg>
         <div class="legende"><span><i style="background:var(--trait-p)"></i>flux, épaisseur selon le montant</span><span><i style="background:var(--bleu-p)"></i>plus gros qu'une France sans programme</span><span><i style="background:var(--rouge-p)"></i>plus petit</span></div>
       </div>
       <aside class="fiche" id="fiche" aria-live="polite"></aside>
     </div>
-    <p class="plan-pied">Cliquez sur un tuyau ou une case. Montants en milliards d'euros courants, ordres de grandeur : le circuit simplifie les comptes du modèle (une partie des cotisations est payée par les salariés, l'autre par les employeurs ; certaines dépenses sont laissées de côté).</p>
+    <div class="feuille" id="feuille" role="dialog" aria-label="Détail"><button class="x" id="feuille-x" aria-label="Fermer">×</button><div id="feuille-c" class="fiche"></div></div>
+    <p class="plan-pied"><span class="pc-txt">Cliquez sur un tuyau ou une case.</span> Montants en milliards d'euros courants, ordres de grandeur : le circuit simplifie les comptes du modèle (une partie des cotisations est payée par les salariés, l'autre par les employeurs ; certaines dépenses sont laissées de côté).</p>
   </div>
 </section>
 
@@ -225,6 +272,7 @@ details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2
 <script src="commun/moteur.js"></script>
 <script src="commun/programmes.js"></script>
 <script src="commun/multiplicateur.js"></script>
+<script src="commun/machine-mobile.js"></script>
 <script src="commun/site.js"></script>
 <script>
 {
@@ -342,8 +390,41 @@ function machine() {
     const i = F.A.indexOf(2032), V = RES.vous, R0 = RES.sans;
     $('#lecture').innerHTML = `<span>Avec ces réglages, 1 € de dépense publique rapporte<b>${F.fmt(S.mesure.depense, 2)} €</b> de PIB la 1<sup>re</sup> année ; 1 € de transfert aux ménages<b>${F.fmt(S.mesure.transfert, 2)} €</b></span><span class="l-an">En 2032 :</span><span>PIB<b>${F.spct(V.y[i])}</b></span><span>chômage<b>${F.pct(V.u[i])}</b></span><span>dette<b>${F.pct(V.debt[i], 0)}</b></span><span>sans programme : chômage ${F.pct(R0.u[i])}, dette ${F.pct(R0.debt[i], 0)}</span>`;
   }
-  dessiner(); ficheM();
+  dessiner(); ficheM(); mobile();
 }
+// ——— Sur téléphone : le plan en hauteur, puis un acteur à la fois ; partout : la visite pas à pas ———
+const MMB = MACHINE_MOBILE, etroit = matchMedia('(max-width:760px)');
+S.mob = 'plan'; S.mobOuvert = null; S.visite = false;
+function donneesM() {
+  const fp = flux(RES.vous), fr = flux(RES.sans), i = F.A.indexOf(S.vueM), V = RES.vous, R0 = RES.sans;
+  const fl = Object.keys(MMB.META).map(k => { const v = fp[k], v0 = fr[k], dv = v - v0, net = Math.abs(dv / v0) < 0.02 || Math.abs(dv) < 2;
+    return { k, nom: FLUX.find(f => f.k === k).nom, de: MMB.META[k][1], a: MMB.META[k][2], v, v0, dv, sens: net ? 0 : dv > 0 ? 1 : -1 }; });
+  return { fl, ind: { men: { dec: V.dec.map(s => s[i]) }, ent: { v: V.margin[i], v0: R0.margin[i] }, apu: { v: -V.def[i], v0: -R0.def[i] }, mar: { v: V.oat[i], v0: R0.oat[i] }, rdm: { v: V.bal[i], v0: R0.bal[i] } } };
+}
+function ouvrirFeuille(k) { S.sel = k; ficheM($('#feuille-c')); $('#feuille').classList.add('ouverte'); $('#feuille-x').focus(); }
+function fermerFeuille() { $('#feuille').classList.remove('ouverte'); }
+$('#feuille-x').onclick = fermerFeuille;
+function mobile() {
+  $('#visite').hidden = !S.visite; $('#plan-m').hidden = S.visite; $('#pasapas').hidden = S.visite;
+  if (S.visite) { if (!S.visiteObj) S.visiteObj = MMB.visite($('#visite'), donneesM(), { nom: nomBase, an: () => S.vueM, explorer: k => { S.visite = false; S.visiteObj = null; S.mob = k && MMB.ACTEURS[k] ? k : 'plan'; machine(); if (k && !MMB.ACTEURS[k]) ouvrirFeuille(k); $('#v-machine').scrollIntoView({ block: 'start' }); } });
+    else S.visiteObj.maj(donneesM()); return; }
+  if (!etroit.matches) return;
+  const D = donneesM(), m = $('#mob');
+  if (S.mob === 'plan') {
+    m.innerHTML = '<p class="mob-aide">Toute la machine en un écran. En bleu, les tuyaux plus gros qu\'avec une France sans programme ; en rouge, plus petits. Touchez un acteur pour voir ce qu\'il reçoit et ce qu\'il verse, ou un tuyau pour son explication.</p><svg id="mob-svg" role="group" aria-label="La machine France"></svg>';
+    MMB.plan($('#mob-svg'), D, { sel: S.sel, clic: k => { if (MMB.ACTEURS[k]) { S.mob = k; S.sel = k; S.mobOuvert = null; mobile(); $('#mob').scrollIntoView({ block: 'start' }); } else { mobile(); ouvrirFeuille(k); } } });
+  } else {
+    const act = S.mob; S.sel = act;
+    m.innerHTML = '<button class="mob-retour" id="mob-retour">← Toute la machine</button><svg class="mm-carte" id="mob-carte" role="group" aria-label="Choisir un acteur"></svg><div class="fiche" id="mob-fiche"></div>' + MMB.listes(D, act, S.mobOuvert, TEXTES);
+    MMB.carte($('#mob-carte'), act, k => { S.mob = k; S.mobOuvert = null; mobile(); });
+    ficheM($('#mob-fiche'));
+    $('#mob-retour').onclick = () => { S.mob = 'plan'; mobile(); };
+    m.querySelectorAll('.mm-flux').forEach(u => u.onclick = e => { const a = e.target.closest('[data-aller]'); if (a) { S.mob = a.dataset.aller; S.mobOuvert = null; mobile(); $('#mob').scrollIntoView({ block: 'start' }); return; }
+      const b = e.target.closest('[data-k]'); if (!b) return; S.mobOuvert = S.mobOuvert === b.dataset.k ? null : b.dataset.k; mobile(); });
+  }
+}
+etroit.addEventListener('change', () => { if (vue === 'machine') machine(); });
+$('#pasapas').onclick = () => { S.visite = true; S.visiteObj = null; fermerFeuille(); mobile(); $('#visite').scrollIntoView({ block: 'start' }); };
 function dessiner() {
   const svg = $('#svg'); svg.innerHTML = '';
   const defs = el('defs', {}, svg);
@@ -375,15 +456,16 @@ function dessiner() {
     gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.sel = k; dessiner(); ficheM(); } });
   });
 }
-function ficheM() {
+function ficheM(cible) {
+  cible = cible || $('#fiche');
   const T = TEXTES[S.sel], nomP = nomBase();
   let h;
   if (NOEUDS[S.sel]) h = `<h2>${NOEUDS[S.sel].t}</h2><p class="quoi">${T[0]}</p><p class="explique">${T[1]}</p><div id="fg"></div>`;
   else { const f = FLUX.find(x => x.k === S.sel), v = flux(RES.vous)[S.sel], v0 = flux(RES.sans)[S.sel], dv = v - v0;
     h = `<h2>${f.nom}</h2><p class="quoi">${T[0]}</p><div class="mesure"><div><b>${F.fmt(v, 0)}</b><span>Md€ en ${S.vueM}, ${nomP}</span></div><div><b>${F.fmt(v0, 0)}</b><span>Md€, sans programme</span></div></div>
       <p class="delta ${Math.abs(dv) < 2 ? '' : dv > 0 ? 'up' : 'down'}">${Math.abs(dv) < 2 ? 'Presque pas de différence' : (dv > 0 ? 'Plus gros de ' : 'Plus petit de ') + F.fmt(Math.abs(dv), 0) + ' Md€, soit ' + F.spct(dv / v0 * 100)}</p><p class="explique">${T[1]}</p>`; }
-  $('#fiche').innerHTML = h + `<div class="regle"><b>Dans le modèle</b>${REGLES[S.sel]}</div>`;
-  const fg = $('#fg');
+  cible.innerHTML = h + `<div class="regle"><b>Dans le modèle</b>${REGLES[S.sel]}</div>`;
+  const fg = cible.querySelector('#fg, .fg');
   if (fg) { if (S.sel === 'men') F.dixiemes(fg, RES.vous.dec.map(s => s[F.A.indexOf(S.vueM)]), { hauteur: 190, euros: F.R.menages });
     else { const k = { ent: 'margin', apu: 'def', mar: 'oat', rdm: 'bal' }[S.sel]; F.courbes(fg, { series: [{ nom: nomP, data: RES.vous[k], role: 'focus' }, { nom: 'Sans programme', data: RES.sans[k], role: 'ref' }], unite: '%', hauteur: 190, etiquettes: false }); } }
 }
