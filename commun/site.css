@@ -52,3 +52,12 @@ button,input,select{font:inherit;color:inherit}
 .pied-site a{display:inline-block;padding:6px 0}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--bleu)}
 @media (pointer:coarse){input[type=range]{height:32px}}
+
+/* Bouton de comparaison des designs (temporaire) */
+.bascule-design{position:fixed;right:14px;bottom:14px;z-index:90;display:flex;align-items:center;gap:2px;background:#0D1026;color:#fff;padding:4px;font:600 12.5px Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(13,16,38,.3)}
+.bascule-design span{padding:0 8px 0 6px;opacity:.7}
+.bascule-design button{border:0;background:none;color:#fff;padding:6px 10px;cursor:pointer;font:inherit}
+.bascule-design button[aria-pressed=true]{background:#fff;color:#0D1026}
+@media (max-width:760px){.bascule-design{bottom:auto;top:auto;right:8px;bottom:84px}}
+.evitement{position:absolute;left:12px;top:-60px;z-index:100;background:var(--encre);color:#fff;padding:10px 14px;text-decoration:none}
+.evitement:focus{top:10px}

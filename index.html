@@ -28,6 +28,7 @@
 .portrait .cadre svg{display:block;width:100%;height:100%}
 .portrait .nom{display:block;margin-top:12px;font:700 clamp(17px,1.6vw,21px)/1.15 var(--titre)}
 .portrait .parti{display:block;font-size:13.5px;color:var(--encre2);margin-top:2px}
+.portrait .chiffres{display:none}
 .raccourcis{margin-top:clamp(18px,3vh,32px);font-size:15px;color:var(--encre2)}
 .raccourcis a{margin-left:6px}
 
@@ -171,7 +172,8 @@ const SLUG = { rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'ph
 const DE_SLUG = {}; Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
 let choisi = null, kPourquoi = 'y', capsule = 'niveau', vueEnt = 'taille';
 
-$('#galerie').innerHTML = F.CANDIDATS.map(c => `<button class="portrait" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}"><span class="cadre">${F.portrait(c.id)}</span><span class="nom">${c.prenom} ${c.nom}</span><span class="parti">${c.parti}</span></button>`).join('');
+$('#galerie').innerHTML = F.CANDIDATS.map(c => `<button class="portrait" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}"><span class="cadre">${F.portrait(c.id)}</span><span class="nom">${c.prenom} ${c.nom}</span><span class="parti">${c.parti}</span><span class="chiffres">${(() => { const i = F.A.indexOf(2032), y = F.serie(c.id, 'y')[i], u = F.serie(c.id, 'u')[i], d = F.serie(c.id, 'debt')[i];
+  return `<span><em>Richesse</em><b class="${y >= 0 ? 'up' : 'down'}">${F.spct(y)}</b></span><span><em>Chômage</em><b>${F.pct(u)}</b></span><span><em>Dette</em><b>${F.pct(d, 0)}</b></span>`; })()}</span></button>`).join('');
 $('#minis').innerHTML = F.CANDIDATS.map(c => `<button class="mini" data-id="${c.id}" title="${c.prenom} ${c.nom}" aria-label="${c.prenom} ${c.nom}">${F.portrait(c.id)}</button>`).join('');
 $('#galerie').addEventListener('click', e => { const b = e.target.closest('.portrait'); if (b) location.hash = SLUG[b.dataset.id]; });
 $('#minis').addEventListener('click', e => { const b = e.target.closest('.mini'); if (b) location.hash = SLUG[b.dataset.id]; });

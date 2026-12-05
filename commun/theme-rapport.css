@@ -1,0 +1,112 @@
+/* Proposition de design « Rapport » : une seule direction pour tout le site.
+   Titres en Newsreader (serif de presse), texte et chiffres en Inter à chasse fixe, papier froid,
+   un bleu pour « plus », un rouge pour « moins », plus de bandes de couleur saturée.
+   La seule audace : les portraits et les tickets. Le reste se tait. */
+
+html.t2{
+  --fond:#F5F6F8; --blanc:#fff; --encre:#16192E; --encre2:#565B72; --trait:#DADDE6; --pale:#ECEEF4;
+  --bleu:#23379E; --bleu2:#2F49C2; --rouge:#C23A2E;
+  --titre:'Newsreader',Georgia,'Times New Roman',serif; --texte:Inter,system-ui,sans-serif;
+  --ombre:0 1px 0 rgba(22,25,46,.04),0 12px 32px -20px rgba(22,25,46,.28);
+  --ombre-h:0 1px 0 rgba(22,25,46,.05),0 18px 40px -18px rgba(22,25,46,.38);
+  --r:4px;
+  --fr-grid:#E7E9F0; --fr-axe:#BFC3D2; --fr-ref:#8C90A4; --fr-autre:#BCC0CE; --fr-band:rgba(47,73,194,.12);
+}
+html.t2 body{font-variant-numeric:tabular-nums;letter-spacing:-.003em}
+html.t2 h1,html.t2 h2,html.t2 h3{text-wrap:balance}
+html.t2 p{text-wrap:pretty}
+html.t2 a{text-underline-offset:.18em;text-decoration-thickness:1px}
+html.t2 a:hover{text-decoration-thickness:2px}
+html.t2 :focus-visible{outline:2px solid var(--bleu2);outline-offset:3px}
+
+
+/* En-tête */
+html.t2 .site{background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);border-bottom-color:var(--trait)}
+html.t2 .marque{font:700 21px/1 var(--titre);letter-spacing:-.01em}
+html.t2 .marque i b{width:5px;height:20px}
+html.t2 .onglets-site a{font-weight:500;color:var(--encre2);border-bottom-width:2px;transition:color .2s}
+html.t2 .onglets-site a[aria-current=page]{color:var(--encre);font-weight:600;border-bottom-color:var(--encre)}
+
+/* Titres de page : un surtitre, un titre de presse, un chapeau */
+html.t2 .titre-page{padding-top:clamp(32px,5vw,64px)}
+html.t2 .titre-page h1{font:600 clamp(38px,4.8vw,62px)/1.02 var(--titre);letter-spacing:-.015em;max-width:20ch}
+html.t2 .titre-page p{font-size:18.5px;line-height:1.55;color:var(--encre2);max-width:60ch}
+
+/* Boutons et pastilles : une seule forme, des états */
+html.t2 .bouton,html.t2 .chips button,html.t2 .segm button,html.t2 .annees button,html.t2 .tri>button,html.t2 .personas button,html.t2 .sous-nav a{border-radius:var(--r);transition:background-color .18s,border-color .18s,color .18s,transform .12s}
+html.t2 .bouton:hover{background:#2A2E48}
+html.t2 .bouton:active,html.t2 .chips button:active,html.t2 .personas button:active,html.t2 .porte:active{transform:translateY(1px)}
+html.t2 .chips button:hover,html.t2 .personas button:hover{border-color:var(--encre2)}
+html.t2 .chips button[aria-pressed=true]{background:var(--encre);border-color:var(--encre)}
+
+/* Cartes : plus de traits de contour, une ombre teintée */
+html.t2 .corps .pourquoi,html.t2 .capsule,html.t2 .carte,html.t2 .reponse,html.t2 .panneau{border:0;border-radius:var(--r);box-shadow:var(--ombre)}
+html.t2 .capsule{border-radius:0 0 var(--r) var(--r)}
+
+/* Pied de page */
+html.t2 .pied-site{background:#E4E7EF;border-top:0;padding:40px 0 56px}
+html.t2 .pied-site a{color:var(--encre);font-weight:500}
+
+/* ——— Accueil ——— */
+html.t2 .hero{background:var(--fond);min-height:calc(100dvh - var(--entete,58px))}
+html.t2 .hero h1{font:600 clamp(52px,8vw,112px)/.95 var(--titre);letter-spacing:-.025em;color:var(--encre)}
+html.t2 .hero h1 span{color:var(--rouge)}
+html.t2 .hero .consigne{font-size:clamp(17px,1.5vw,20px);max-width:52ch}
+html.t2 .galerie{gap:clamp(10px,1.4vw,18px);margin-top:clamp(26px,5vh,48px);overflow:visible;align-items:stretch}
+html.t2 .portrait{flex:1 1 0;min-width:150px;background:var(--blanc);border-radius:var(--r);box-shadow:var(--ombre);padding:0 0 14px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+html.t2 .galerie:hover .portrait:not(:hover){opacity:1}
+html.t2 .portrait:hover,html.t2 .portrait:focus-visible{transform:translateY(-4px);box-shadow:var(--ombre-h)}
+html.t2 .portrait .cadre{border-radius:var(--r) var(--r) 0 0}
+html.t2 .portrait .nom{font:600 clamp(18px,1.5vw,21px)/1.12 var(--titre);margin:12px 14px 0}
+html.t2 .portrait .parti{margin:2px 14px 12px;font-size:13px}
+html.t2 .portrait .chiffres{display:block;margin:auto 14px 0;padding-top:0;border-top:1px solid var(--trait)}
+html.t2 .portrait .chiffres span{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0 0;font-size:13px;color:var(--encre2)}
+html.t2 .portrait .chiffres em{font-style:normal}
+html.t2 .portrait .chiffres b{font-weight:600;color:var(--encre);font-size:14.5px}
+html.t2 .portrait .chiffres b.up{color:var(--bleu2)}html.t2 .portrait .chiffres b.down{color:var(--rouge)}
+@media (max-width:900px){html.t2 .galerie{overflow-x:auto;padding-bottom:20px}html.t2 .portrait{flex:0 0 200px}}
+html.t2 .raccourcis{font-size:15.5px}
+
+html.t2 .bandeau{background:rgba(255,255,255,.96);color:var(--encre);border-bottom:1px solid var(--trait);backdrop-filter:blur(8px)}
+html.t2 .bandeau .tous{border-radius:var(--r);border-color:var(--trait);color:var(--encre)}
+html.t2 .mini[aria-current=true]{box-shadow:0 0 0 2px var(--fond),0 0 0 4px var(--encre)}
+html.t2 .entete h2{font:600 clamp(36px,5vw,64px)/1 var(--titre);letter-spacing:-.02em}
+html.t2 .entete h2 small{font:500 14px var(--texte);letter-spacing:.01em;color:var(--encre2)}
+html.t2 .annee{font:500 clamp(40px,5.6vw,76px)/.85 var(--titre);color:var(--rouge);letter-spacing:-.03em}
+html.t2 .titre-ligne{font-size:19px}
+html.t2 .fait .chiffre{font:600 36px/1 var(--titre);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
+html.t2 .pourquoi h3,html.t2 .capsules>h3,html.t2 .capsule h4,html.t2 .loin h3,html.t2 .pays h2,html.t2 .tickets-zone h2,html.t2 .compromis h2,html.t2 .creer h2,html.t2 .reponse h2,html.t2 .carte h2,html.t2 .place h2{font-family:var(--titre);font-weight:600;letter-spacing:-.012em}
+html.t2 .capsules>h3{font-size:clamp(30px,3.4vw,44px)}
+html.t2 .raison .barre{border-radius:2px;overflow:hidden}
+html.t2 .loin{background:var(--pale);color:var(--encre)}
+html.t2 .loin>.wrap>p{color:var(--encre2)}
+html.t2 .portes{background:none;gap:16px}
+html.t2 .porte{background:var(--blanc);color:var(--encre);border-radius:var(--r);box-shadow:var(--ombre);transition:transform .2s,box-shadow .2s}
+html.t2 .porte:hover,html.t2 .porte:focus-visible{transform:translateY(-3px);box-shadow:var(--ombre-h);background:var(--blanc)}
+html.t2 .porte b{font-family:var(--titre);font-weight:600;font-size:23px;color:var(--encre)}
+html.t2 .porte span{color:var(--encre2)}
+
+/* ——— Ce que ça change pour vous ——— */
+html.t2 .place{background:var(--encre);border-radius:var(--r);box-shadow:var(--ombre)}
+html.t2 .personas button[aria-pressed=true]{background:var(--pale);border-color:var(--encre)}
+html.t2 .tickets-zone{background:#1A1F3D;background-image:radial-gradient(ellipse at 20% 0%,rgba(47,73,194,.35),transparent 60%),radial-gradient(ellipse at 90% 100%,rgba(194,58,46,.18),transparent 55%)}
+html.t2 .ticket{box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
+html.t2 .pays-grille b{font-family:var(--titre);font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+
+/* ——— Comparer ——— */
+html.t2 .questions button{border-radius:0 var(--r) var(--r) 0;transition:background-color .18s}
+html.t2 .questions button:hover{background:rgba(255,255,255,.7)}
+html.t2 .questions button[aria-current=true]{box-shadow:var(--ombre);border-left-color:var(--encre)}
+html.t2 .compromis{background:var(--fond);border-top:0}
+html.t2 .tab{background:var(--blanc);border-radius:var(--r);box-shadow:var(--ombre)}
+html.t2 thead th{font-weight:600}
+html.t2 .creer{background:var(--pale);color:var(--encre)}
+html.t2 .creer p{color:var(--encre2)}
+html.t2 .creer a{border-radius:var(--r)}
+
+/* ——— Expliquer ——— */
+html.t2 .sous-nav a{border-color:var(--trait)}
+html.t2 .sous-nav a[aria-current=page]{background:var(--encre);border-color:var(--encre)}
+html.t2 .plan-bleu{background-color:#121B4E}
+html.t2 .fiche h2,html.t2 .etabli h2,html.t2 .mm-v-texte h2{font-family:var(--titre);font-weight:600;letter-spacing:-.01em}
+html.t2 .mm-v-texte p{font-size:17.5px}
