@@ -1,0 +1,130 @@
+/* Proposition « Affiche » : le bleu-blanc-rouge poussé à fond, comme une affiche de campagne citoyenne.
+   Grands aplats bleu électrique et rouge coquelicot, formes géométriques, coins très arrondis, ombres colorées.
+   Les couleurs sont celles du drapeau, jamais celles d'un parti. */
+
+html.t-affiche{
+  --bleu:#2440FF; --bleu2:#2440FF; --rouge:#FF4433; --ciel:#E9EDFF; --encre:#0E1240; --encre2:#4D5280; --fond:#F4F6FF; --blanc:#fff; --trait:#DADFF5; --pale:#E9EDFF; --or:#FFC83D;
+  --titre:'Bricolage Grotesque',system-ui,sans-serif;
+  --r:22px; --r2:14px;
+  --ombre:0 18px 40px -22px rgba(36,64,255,.55); --ombre-h:0 26px 50px -22px rgba(36,64,255,.7);
+  --fr-up:#2440FF; --fr-focus:#2440FF; --fr-down:#FF4433; --fr-band:rgba(36,64,255,.15);
+}
+html.t-affiche body{background:var(--fond);font-variant-numeric:tabular-nums}
+html.t-affiche h1,html.t-affiche h2,html.t-affiche h3{text-wrap:balance}
+html.t-affiche :focus-visible{outline:3px solid var(--or);outline-offset:3px}
+
+/* En-tête */
+html.t-affiche .site{background:#fff;border-bottom:0;box-shadow:0 6px 24px -16px rgba(14,18,64,.35)}
+html.t-affiche .marque{font-weight:800}
+html.t-affiche .marque i b{border-radius:4px}
+html.t-affiche .onglets-site a{border:0;border-radius:999px;margin:9px 0;padding:7px 11px;font-size:14px;font-weight:700;color:var(--encre2);transition:background-color .18s,color .18s}
+html.t-affiche .onglets-site a:hover{background:var(--ciel);color:var(--bleu)}
+html.t-affiche .onglets-site a[aria-current=page]{background:var(--bleu);color:#fff}
+@media (max-width:1100px){html.t-affiche .onglets-site a{margin:4px 0 8px}}
+@media (max-width:600px){html.t-affiche .onglets-site a{padding:8px 10px}}
+
+/* Titres de page : aplat bleu, disque rouge */
+html.t-affiche .titre-page{background:var(--bleu);color:#fff;box-shadow:0 0 0 100vmax var(--bleu);clip-path:inset(0 -100vmax);padding-bottom:clamp(34px,5vw,60px);margin-bottom:clamp(26px,3vw,42px);position:relative}
+html.t-affiche .titre-page::before{content:"";position:absolute;right:-60px;top:-30px;width:clamp(160px,22vw,300px);aspect-ratio:1;border-radius:50%;background:var(--rouge)}
+html.t-affiche .titre-page::after{content:"";position:absolute;right:clamp(90px,16vw,240px);bottom:-36px;width:clamp(70px,8vw,110px);aspect-ratio:1;border-radius:50%;background:#fff;opacity:.95}
+html.t-affiche .titre-page h1,html.t-affiche .titre-page p{position:relative;z-index:1}
+html.t-affiche .titre-page h1{font-weight:800;letter-spacing:-.035em}
+html.t-affiche .titre-page p{color:rgba(255,255,255,.9)}
+html.t-affiche[data-page=expliquer] .titre-page .sous-nav{position:relative;z-index:1}
+
+/* Tout ce qui se clique : des pastilles */
+html.t-affiche .bouton,html.t-affiche .chips button,html.t-affiche .personas button,html.t-affiche .segm button,html.t-affiche .annees button,html.t-affiche .tri>button,html.t-affiche .sous-nav a,html.t-affiche .ong button,html.t-affiche .vue-ent button,html.t-affiche .qui button,html.t-affiche td button,html.t-affiche .compteur button,html.t-affiche .bandeau .tous,html.t-affiche .ticket .plus{border:2px solid var(--trait);border-radius:999px;background:#fff;color:var(--encre);font-weight:700;transition:transform .15s,box-shadow .15s,background-color .15s,border-color .15s}
+html.t-affiche .chips button:hover,html.t-affiche .personas button:hover,html.t-affiche .segm button:hover,html.t-affiche .annees button:hover,html.t-affiche .ong button:hover,html.t-affiche .tri>button:hover,html.t-affiche .qui button:hover,html.t-affiche .bandeau .tous:hover{border-color:var(--bleu);color:var(--bleu);transform:translateY(-1px)}
+html.t-affiche .chips button:active,html.t-affiche .personas button:active,html.t-affiche .segm button:active,html.t-affiche .ong button:active,html.t-affiche .bouton:active{transform:scale(.97)}
+html.t-affiche .chips button[aria-pressed=true],html.t-affiche .personas button[aria-pressed=true],html.t-affiche .segm button[aria-pressed=true],html.t-affiche .annees button[aria-pressed=true],html.t-affiche .ong button[aria-selected=true],html.t-affiche .vue-ent button[aria-pressed=true],html.t-affiche .qui button[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:#fff}
+html.t-affiche .sous-nav a{border-color:rgba(255,255,255,.5);background:transparent;color:#fff}
+html.t-affiche .sous-nav a:hover{background:rgba(255,255,255,.15)}
+html.t-affiche .sous-nav a[aria-current=page]{background:#fff;color:var(--bleu);border-color:#fff}
+html.t-affiche .personas button{border-radius:var(--r2);text-align:left}
+html.t-affiche .segm,html.t-affiche .annees,html.t-affiche .chips,html.t-affiche .ong{gap:8px;display:flex;flex-wrap:wrap;border:0;background:none}
+html.t-affiche .ong{border-bottom:0;margin-bottom:14px}
+html.t-affiche .ong button{padding:9px 18px}
+html.t-affiche .bouton{background:var(--rouge);border-color:var(--rouge);color:#fff;border-radius:999px;padding:13px 24px}
+html.t-affiche .bouton:hover{box-shadow:0 12px 24px -12px rgba(255,68,51,.8);transform:translateY(-2px)}
+
+/* Cartes */
+html.t-affiche .corps .pourquoi,html.t-affiche .capsule,html.t-affiche .carte,html.t-affiche .reponse,html.t-affiche .panneau,html.t-affiche .tab{background:#fff;border:0;border-radius:var(--r);box-shadow:var(--ombre)}
+
+/* Accueil */
+html.t-affiche .hero{background:var(--bleu);color:#fff;position:relative;overflow:hidden}
+html.t-affiche .hero::before{content:"";position:absolute;right:-8vw;top:-18vw;width:46vw;max-width:640px;aspect-ratio:1;border-radius:50%;background:var(--rouge)}
+html.t-affiche .hero::after{content:"";position:absolute;left:-90px;bottom:-120px;width:300px;aspect-ratio:1;border-radius:50%;border:44px solid rgba(255,255,255,.12)}
+html.t-affiche .hero>.wrap{position:relative;z-index:1}
+html.t-affiche .hero h1{color:#fff;font-weight:800}
+html.t-affiche .hero h1 span{color:var(--or)}
+html.t-affiche .hero .consigne{color:rgba(255,255,255,.92)}
+html.t-affiche .galerie{align-items:stretch;overflow:visible;gap:clamp(12px,1.6vw,22px)}
+html.t-affiche .portrait{flex:1 1 0;min-width:150px;background:#fff;border-radius:var(--r);overflow:hidden;padding-bottom:14px;box-shadow:0 22px 44px -22px rgba(0,0,0,.55);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+html.t-affiche .galerie:hover .portrait:not(:hover){opacity:1}
+html.t-affiche .portrait:hover,html.t-affiche .portrait:focus-visible{transform:translateY(-8px) rotate(-1deg);box-shadow:0 32px 54px -22px rgba(0,0,0,.65)}
+html.t-affiche .portrait .cadre{background:var(--ciel)}
+html.t-affiche .portrait .nom{margin:12px 14px 0;font-weight:800;color:var(--encre)}
+html.t-affiche .portrait .parti{margin:2px 14px 10px}
+html.t-affiche .portrait .chiffres{display:flex;gap:6px;flex-wrap:wrap;margin:auto 12px 0}
+html.t-affiche .portrait .chiffres span{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1 1 0;min-width:0;background:var(--ciel);border-radius:12px;padding:6px 8px;font-size:11px;font-weight:600;color:var(--encre2)}
+html.t-affiche .portrait .chiffres em{font-style:normal}
+html.t-affiche .portrait .chiffres b{font:800 15px/1.1 var(--titre);color:var(--encre)}
+html.t-affiche .portrait .chiffres b.up{color:var(--bleu)}html.t-affiche .portrait .chiffres b.down{color:var(--rouge)}
+@media (max-width:900px){html.t-affiche .galerie{overflow-x:auto;padding:14px 14px 28px}html.t-affiche .portrait{flex:0 0 210px}}
+html.t-affiche .raccourcis{color:rgba(255,255,255,.85)}
+html.t-affiche .raccourcis a{color:#fff;font-weight:700}
+
+html.t-affiche .bandeau{background:#fff;color:var(--encre);box-shadow:0 8px 20px -16px rgba(14,18,64,.4)}
+html.t-affiche .mini{border-radius:50%;transition:transform .15s}
+html.t-affiche .mini:hover{transform:translateY(-2px) scale(1.06)}
+html.t-affiche .mini[aria-current=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--bleu)}
+html.t-affiche .entete h2{font-weight:800;letter-spacing:-.035em;color:var(--encre)}
+html.t-affiche .annee{background:var(--rouge);color:#fff;border-radius:999px;padding:14px 26px 8px;box-shadow:0 16px 30px -16px rgba(255,68,51,.9)}
+html.t-affiche .titre-ligne{border-bottom:0}
+html.t-affiche .faits{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:6px 22px}
+html.t-affiche .fait .chiffre{font-weight:800;color:var(--bleu)}
+html.t-affiche .raison .barre{border-radius:999px;height:10px;overflow:hidden;background:var(--ciel)}
+html.t-affiche .capsules>h3{font-weight:800}
+html.t-affiche .loin{background:var(--rouge);color:#fff;position:relative;overflow:hidden}
+html.t-affiche .loin::before{content:"";position:absolute;right:-120px;top:-120px;width:340px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.14)}
+html.t-affiche .loin>.wrap{position:relative}
+html.t-affiche .loin>.wrap>p{color:rgba(255,255,255,.9)}
+html.t-affiche .portes{background:none;gap:18px}
+html.t-affiche .porte{background:#fff;color:var(--encre);border-radius:var(--r);box-shadow:0 20px 40px -22px rgba(60,0,0,.6);transition:transform .2s,box-shadow .2s}
+html.t-affiche .porte:hover,html.t-affiche .porte:focus-visible{transform:translateY(-5px);box-shadow:0 28px 50px -22px rgba(60,0,0,.7);background:#fff}
+html.t-affiche .porte b{color:var(--encre);font-weight:800}html.t-affiche .porte span{color:var(--encre2)}
+html.t-affiche .porte::after{background:var(--bleu);height:6px;border-radius:3px;width:44px}
+
+/* Pour vous */
+html.t-affiche .place{background:var(--rouge);border-radius:var(--r);box-shadow:0 20px 40px -22px rgba(255,68,51,.8)}
+html.t-affiche .echelle span{border-radius:8px}
+html.t-affiche .tickets-zone{background:var(--bleu);position:relative;overflow:hidden}
+html.t-affiche .tickets-zone::before{content:"";position:absolute;left:-140px;bottom:-160px;width:420px;aspect-ratio:1;border-radius:50%;background:var(--rouge);opacity:.9}
+html.t-affiche .tickets-zone>*{position:relative}
+html.t-affiche .ticket{transition:transform .2s}
+html.t-affiche .ticket:hover{transform:translateY(-8px) rotate(-1deg)}
+html.t-affiche .pays{background:none}
+html.t-affiche .pays-grille b{font-weight:800;color:var(--bleu)}
+
+/* Comparer */
+html.t-affiche .questions button{border-radius:var(--r2);border-left:0;margin-bottom:4px;transition:background-color .15s}
+html.t-affiche .questions button:hover{background:#fff}
+html.t-affiche .questions button[aria-current=true]{background:var(--bleu);color:#fff;box-shadow:var(--ombre)}
+html.t-affiche .questions button[aria-current=true] small{color:rgba(255,255,255,.8)}
+html.t-affiche .compromis{background:none;border-top:0}
+html.t-affiche .tab{overflow:auto}
+html.t-affiche .creer{background:var(--rouge)}
+html.t-affiche .creer a{border-radius:999px}
+
+/* Expliquer */
+html.t-affiche .pasapas{border-radius:var(--r);border-width:2px}
+
+/* Pied de page */
+html.t-affiche .pied-site{background:var(--encre);color:rgba(255,255,255,.78);border-top:0}
+html.t-affiche .pied-site a{color:#fff}
+html.t-affiche .titre-page .annees button{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+html.t-affiche .titre-page .annees button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--bleu)}
+html.t-affiche .titre-page .annees-l,html.t-affiche .titre-page .apres-c,html.t-affiche .titre-page .apres-n{color:rgba(255,255,255,.88);position:relative;z-index:1}
+html.t-affiche .titre-page .annees{position:relative;z-index:1}
+html.t-affiche .personas button[aria-pressed=true] small{color:rgba(255,255,255,.8)}
+@media (max-width:600px){html.t-affiche .onglets-site{gap:0}html.t-affiche .onglets-site a{padding:7px 8px;font-size:13.5px}}

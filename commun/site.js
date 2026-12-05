@@ -39,16 +39,17 @@ typo(document.body);
 new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') typo(m.target); else m.addedNodes.forEach(typo); })).observe(document.body, { childList: true, subtree: true, characterData: true });
 // Lien d'évitement pour le clavier
 { const m = document.querySelector('main') || document.querySelector('.hero') || document.querySelector('section'); if (m) { if (!m.id) m.id = 'contenu'; const ev = document.createElement('a'); ev.className = 'evitement'; ev.href = '#' + m.id; ev.textContent = 'Aller au contenu'; document.body.prepend(ev); } }
-// Proposition de nouveau design (« Rapport »), à comparer avec l'actuel : ?design=rapport ou le bouton en bas d'écran
-const DESIGN = (() => { const q = new URLSearchParams(location.search).get('design'); try { if (q) localStorage.setItem('design', q); return q || localStorage.getItem('design') || 'actuel'; } catch (e) { return q || 'actuel'; } })();
+// Propositions de design, à comparer avec l'actuel : bouton en bas d'écran, ou ?design=kiosque / ?design=affiche
+document.documentElement.dataset.page = ici;
+const DESIGNS = [['actuel', 'Actuel'], ['kiosque', 'Kiosque'], ['affiche', 'Affiche']];
+const DESIGN = (() => { let q = new URLSearchParams(location.search).get('design'); try { if (q) localStorage.setItem('design', q); q = q || localStorage.getItem('design'); } catch (e) {} return DESIGNS.some(d => d[0] === q) ? q : 'actuel'; })();
+const BASE = document.querySelector('script[src*="commun/site.js"]').getAttribute('src').replace('site.js', '');
 const appliquerDesign = d => {
-  document.documentElement.classList.toggle('t2', d === 'rapport');
-  if (d === 'rapport' && !document.getElementById('theme-rapport')) {
-    const f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap'; document.head.appendChild(f);
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'theme-rapport'; l.href = (document.querySelector('script[src*="commun/site.js"]').getAttribute('src').replace('site.js', 'theme-rapport.css')); document.head.appendChild(l); } };
+  DESIGNS.forEach(x => document.documentElement.classList.toggle('t-' + x[0], x[0] === d));
+  if (d !== 'actuel' && !document.getElementById('theme-' + d)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'theme-' + d; l.href = BASE + 'theme-' + d + '.css'; document.head.appendChild(l); } };
 appliquerDesign(DESIGN);
 const bascule = document.createElement('div'); bascule.className = 'bascule-design'; bascule.setAttribute('role', 'group'); bascule.setAttribute('aria-label', 'Comparer les designs');
-bascule.innerHTML = '<span>Design</span><button data-d="actuel">Actuel</button><button data-d="rapport">Proposé</button>';
+bascule.innerHTML = '<span>Design</span>' + DESIGNS.map(d => '<button data-d="' + d[0] + '">' + d[1] + '</button>').join('');
 const majB = d => bascule.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
 bascule.onclick = e => { const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem('design', b.dataset.d); } catch (x) {} appliquerDesign(b.dataset.d); majB(b.dataset.d); };
 majB(DESIGN); document.body.appendChild(bascule);
