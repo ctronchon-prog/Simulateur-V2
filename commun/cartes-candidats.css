@@ -1,0 +1,75 @@
+/* Cartes photo des candidats (voir commun/cartes-candidats.js).
+   La carte (bouton .carte-cp) porte la taille ; le cadre .cp porte le drapeau et la photo.
+   État allumé : survol, focus clavier, ou candidat sélectionné (.actif / aria-current). */
+
+.carte-cp{--cp-duree:.5s;--cp-ressort:cubic-bezier(.2,.8,.2,1)}
+
+/* --- Taille : plus petite au repos, pleine taille allumée --- */
+.carte-cp,.portrait.carte-cp{transform:scale(.9);transition:transform .38s var(--cp-ressort),opacity .25s}
+.carte-cp:is(:hover,:focus-visible,.actif,[aria-current=true]),
+.portrait.carte-cp:is(:hover,:focus-visible){transform:scale(1.04)}
+.galerie:hover .portrait.carte-cp:not(:hover){opacity:.75}
+
+/* --- Cadre --- */
+.cp{position:relative;display:block;width:100%;height:100%;aspect-ratio:5/6;overflow:hidden;isolation:isolate;
+  filter:grayscale(1) contrast(.92) brightness(1.04);transition:filter .45s ease}
+.carte-cp:is(:hover,:focus-visible,.actif,[aria-current=true]) .cp{filter:none}
+
+/* --- Drapeau --- */
+.cp-drapeau{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cp-fond{fill:#E3E6EE}
+.cp-b{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);
+  transition:transform var(--cp-duree) var(--cp-ressort)}
+.cp-b1{fill:var(--bleu,#1B2A8F)}
+.cp-b2{fill:#F7F8FB;transition-delay:.07s}
+.cp-b3{fill:var(--rouge,#D12F23);transition-delay:.14s}
+.carte-cp:is(:hover,:focus-visible,.actif,[aria-current=true]) .cp-b{transform:scaleX(1)}
+
+/* Ondulation : des plis d'ombre qui défilent, et le tissu qui se balance un peu depuis la hampe */
+.cp-plis{opacity:0;transition:opacity .4s .25s;animation:cp-plis 2.4s linear infinite paused}
+.cp-tissu{transform-box:fill-box;transform-origin:left center;animation:cp-vent 3.2s ease-in-out infinite paused}
+.carte-cp:is(:hover,:focus-visible,.actif,[aria-current=true]) .cp-plis{opacity:1;animation-play-state:running}
+.carte-cp:is(:hover,:focus-visible,.actif,[aria-current=true]) .cp-tissu{animation-play-state:running}
+@keyframes cp-plis{to{transform:translateX(-100px)}}
+@keyframes cp-vent{0%,100%{transform:skewY(0) scaleY(1)}35%{transform:skewY(1.4deg) scaleY(1.02)}70%{transform:skewY(-.8deg) scaleY(1.01)}}
+
+/* --- Fenêtre en arche, devant le drapeau --- */
+.cp-fenetre{position:absolute;left:13%;right:13%;top:12%;bottom:0;overflow:hidden;
+  border-radius:50% 50% 0 0/34% 34% 0 0;background:#EEF1FB;
+  box-shadow:0 0 0 3px #fff;transform:translateY(3%);transition:transform .45s var(--cp-ressort),box-shadow .45s}
+.carte-cp:is(:hover,:focus-visible,.actif,[aria-current=true]) .cp-fenetre{transform:translateY(0);
+  box-shadow:0 0 0 3px #fff,0 10px 26px rgba(13,16,38,.28)}
+.cp-fenetre img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;
+  transform-origin:50% 100%;transition:transform .6s var(--cp-ressort);user-select:none}
+.carte-cp:is(:hover,:focus-visible,.actif,[aria-current=true]) .cp-fenetre img{transform:scale(1.05)}
+
+/* Monogramme quand la photo manque */
+.cp-mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:12%;
+  font:800 clamp(30px,4.2vw,58px)/1 var(--titre,system-ui);letter-spacing:-.03em;color:#8b90a6;
+  transition:color .4s,transform .45s var(--cp-ressort)}
+.carte-cp:is(:hover,:focus-visible,.actif,[aria-current=true]) .cp-mono{color:var(--bleu,#1B2A8F);transform:scale(1.06)}
+
+/* Photo détourée (PNG transparent) : posée directement sur le drapeau */
+.cp--detoure .cp-fenetre{left:0;right:0;top:6%;border-radius:0;background:none;box-shadow:none!important}
+.cp--detoure .cp-fenetre img{object-fit:contain;object-position:50% 100%}
+
+/* Miniatures (bandeau du haut) : même logique, en plus discret */
+.mini.carte-cp{overflow:hidden;transform:scale(.9)}
+.mini.carte-cp:is(:hover,:focus-visible,[aria-current=true]){transform:scale(1.08)}
+.mini.carte-cp .cp{aspect-ratio:auto}
+.mini.carte-cp .cp-fenetre{left:8%;right:8%;top:10%;box-shadow:0 0 0 2px #fff}
+.mini.carte-cp .cp-mono{font-size:15px}
+
+/* Écrans tactiles : pas de survol, donc cartes en couleur et drapeau déployé, sans boucle d'animation */
+@media (hover:none){
+  .carte-cp,.portrait.carte-cp{transform:none}
+  .cp{filter:none}
+  .cp-b{transform:scaleX(1)}
+  .cp-plis{opacity:1}
+  .cp-fenetre{transform:none}
+  .cp-mono{color:var(--bleu,#1B2A8F)}
+}
+/* Mouvement réduit : couleur et drapeau sans mouvement */
+@media (prefers-reduced-motion:reduce){
+  .cp-plis,.cp-tissu{animation:none}
+}

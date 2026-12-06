@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartes photo des candidats · démonstration</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../commun/site.css">
+<link rel="stylesheet" href="../../commun/cartes-candidats.css">
+<style>
+/* Mêmes règles que la galerie et le bandeau de index.html, pour juger le rendu en situation */
+h1{font:800 clamp(34px,5vw,64px)/1 var(--titre);letter-spacing:-.02em;margin:clamp(28px,6vh,60px) 0 8px}
+.consigne{color:var(--encre2);max-width:60ch}
+.galerie{display:flex;align-items:flex-start;gap:clamp(12px,1.8vw,24px);margin:clamp(24px,5vh,52px) -14px 0;padding:18px 14px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.portrait{flex:0 0 clamp(150px,16.4vw,206px);scroll-snap-align:center;background:none;border:0;padding:0;cursor:pointer;text-align:left;display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;min-width:0}
+.galerie:hover .portrait:not(:hover){opacity:.6}
+.portrait:hover,.portrait:focus-visible{transform:scale(1.08);opacity:1;position:relative;z-index:2}
+.portrait .cadre{display:block;aspect-ratio:5/6;overflow:hidden}
+.portrait .nom{display:block;margin-top:12px;font:700 clamp(17px,1.6vw,21px)/1.15 var(--titre)}
+.portrait .parti{display:block;font-size:13.5px;color:var(--encre2);margin-top:2px}
+.bandeau{background:var(--encre);color:#fff;margin-top:48px;padding:14px 0}
+.bandeau .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.minis{display:flex;gap:10px;flex-wrap:wrap}
+.mini{width:52px;height:52px;border-radius:50%;overflow:hidden;border:0;padding:0;cursor:pointer;flex:0 0 52px;box-shadow:0 0 0 2px rgba(255,255,255,.25);transition:transform .15s}
+.mini[aria-current=true]{box-shadow:0 0 0 3px var(--encre),0 0 0 6px var(--rouge)}
+.note{margin:40px 0 60px;color:var(--encre2);font-size:14.5px;max-width:70ch}
+.note h2{font:700 18px/1.2 var(--titre);color:var(--encre);margin:0 0 8px}
+.note li{margin:2px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>La France de<span>…</span></h1>
+  <p class="consigne">Démonstration des cartes photo, non branchée sur le site. Passez la souris sur un candidat, ou naviguez au clavier avec Tab.</p>
+  <div class="galerie" id="galerie" role="list"></div>
+</main>
+<div class="bandeau"><div class="wrap"><span>Miniatures du bandeau :</span><div class="minis" id="minis" role="group" aria-label="Changer de candidat"></div></div></div>
+<div class="wrap note">
+  <h2>Crédits photos</h2>
+  <ul id="credits"></ul>
+</div>
+<script src="../../commun/cartes-candidats.js"></script>
+<script>
+FR.cartes.dossier = '../../commun/photos/';
+const C = FR.cartes.CANDIDATS;
+document.getElementById('galerie').innerHTML = C.map(c =>
+  `<button class="portrait carte-cp" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}">` +
+  `<span class="cadre">${FR.cartePhoto(c.id)}</span><span class="nom">${c.prenom} ${c.nom}</span><span class="parti">${c.parti}</span></button>`).join('');
+const minis = document.getElementById('minis');
+minis.innerHTML = C.map((c, i) =>
+  `<button class="mini carte-cp" data-id="${c.id}" title="${c.prenom} ${c.nom}" aria-label="${c.prenom} ${c.nom}" aria-current="${i === 0}">${FR.cartePhoto(c.id)}</button>`).join('');
+minis.addEventListener('click', e => { const b = e.target.closest('.mini'); if (!b) return;
+  minis.querySelectorAll('.mini').forEach(m => m.setAttribute('aria-current', String(m === b))); });
+document.getElementById('credits').innerHTML = FR.creditsPhotos().map(p => `<li>${p.nom} : ${p.credit}</li>`).join('');
+</script>
+</body>
+</html>
