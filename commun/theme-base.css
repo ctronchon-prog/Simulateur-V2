@@ -16,6 +16,7 @@ html.t-neuf{
   --fr-focus:var(--bleu); --fr-up:var(--bleu); --fr-down:var(--rouge); --fr-band:color-mix(in srgb,var(--bleu) 14%,transparent);
   --fr-ink:var(--encre); --fr-ink2:var(--encre2); --fr-surface:var(--surface); --fr-tip-bg:var(--encre); --fr-tip-font:var(--texte);
 }
+html.t-neuf{overflow-x:clip}
 html.t-neuf body{background:var(--fond);color:var(--encre);font-family:var(--texte);font-variant-numeric:tabular-nums}
 html.t-neuf h1,html.t-neuf h2,html.t-neuf h3{text-wrap:balance}
 html.t-neuf p,html.t-neuf li{text-wrap:pretty}
@@ -139,3 +140,4 @@ html.t-neuf .plan-bleu .segm button:hover{border-color:#fff;color:#fff}
 html.t-neuf .plan-bleu .segm button[aria-pressed=true]{background:#fff;border-color:#fff;color:#0B1747}
 /* Sur téléphone, les formes de fond se font discrètes pour ne jamais gêner la lecture */
 @media (max-width:760px){html.t-neuf .titre-page::after{display:none}html.t-neuf .titre-page::before,html.t-neuf .hero::before{opacity:.55}}
+html.t-neuf input[type=range]{min-height:32px}

@@ -1,0 +1,77 @@
+/* Mix sombre : la nuit du labo, dessinée comme une BD.
+   Tout le site reste bleu nuit ; la BD apporte le lettrage (Lilita One), les cases cernées d'encre noire,
+   la bulle, l'explosion de « 2032 » et les trames de points, ici en cyan lumineux.
+   Repos : ombre d'encre noire. Survol : l'ombre devient cyan, comme un écran qui s'allume. */
+html.t-mixsombre{
+  color-scheme:dark;
+  --bleu:#5AD8E6; --rouge:#FF7A6B; --encre:#EEF0FF; --encre2:#A9AFD8; --fond:#0B0F2B; --pale:#1E2558; --trait:#04061A;
+  --noir:#04061A;
+  --titre:'Lilita One',system-ui,sans-serif; --texte:Inter,system-ui,sans-serif; --chiffres:'Unbounded',Inter,sans-serif;
+  --surface:#161C47; --surface2:#222A62; --ligne:#262E68;
+  --r-carte:12px; --r-int:8px; --r-bouton:8px;
+  --b-bord:2.5px solid var(--noir); --b-fond:#1E2558; --b-txt:var(--encre); --b-hover:var(--bleu);
+  --actif-fond:var(--rouge); --actif-txt:#1A0A10;
+  --cta-fond:var(--rouge); --cta-txt:#1A0A10; --cta-ombre:4px 4px 0 var(--noir);
+  --carte-bord:3px solid var(--noir); --carte-ombre:6px 6px 0 var(--noir); --survol-ombre:8px 8px 0 var(--bleu),0 0 34px -6px rgba(90,216,230,.45);
+  --bande:#0B0F2B; --sur:var(--encre); --sur2:var(--encre2); --sur-trait:#3A4386; --sur-actif-fond:var(--bleu); --sur-actif:#06122B; --point:var(--rouge);
+  --loin:#111745; --tickets:#10153D; --place:#1B2366; --creer:#111745; --pied:#05071C; --annee-fond:var(--rouge); --annee-txt:#fff;
+  --entete:rgba(11,15,43,.86); --entete-ombre:0 3px 0 var(--noir); --nav-actif-fond:var(--bleu); --nav-actif-txt:#06122B;
+  --focus:var(--bleu); --cadre:#1E2558;
+  --trame:radial-gradient(circle,rgba(90,216,230,.42) 30%,transparent 34%) 0 0/14px 14px;
+  --trame-r:radial-gradient(circle,rgba(255,122,107,.4) 30%,transparent 34%) 0 0/14px 14px;
+  --fr-ref:#7A81B8; --fr-autre:#4A5288; --fr-grid:#1F2659; --fr-axe:#3A4282; --fr-pt:#C8CCF0; --fr-tip-bg:#EEF0FF; --fr-tip-ink:#0B0F2B; --fr-band:rgba(90,216,230,.16);
+}
+html.t-mixsombre .site,html.t-mixsombre .bandeau{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+
+/* Lettrage : blanc, cerné d'encre, ombre portée cyan */
+html.t-mixsombre .titre-page h1,html.t-mixsombre .hero h1{font-weight:400;letter-spacing:.005em;color:#fff;-webkit-text-stroke:.07em var(--noir);paint-order:stroke fill;text-shadow:.06em .06em 0 var(--bleu)}
+html.t-mixsombre .hero h1{font-size:clamp(60px,12vw,176px);line-height:.92}
+html.t-mixsombre .hero h1 span{color:var(--rouge);text-shadow:.06em .06em 0 var(--noir)}
+html.t-mixsombre .titre-page h1{font-size:clamp(42px,6.8vw,88px);line-height:.98}
+html.t-mixsombre .entete h2,html.t-mixsombre .capsules>h3,html.t-mixsombre .loin h2,html.t-mixsombre .creer h2,html.t-mixsombre .reponse h2,html.t-mixsombre .carte h2,html.t-mixsombre .tickets-zone h2,html.t-mixsombre .pays h2,html.t-mixsombre .compromis h2,html.t-mixsombre .portrait .nom,html.t-mixsombre .marque{font-weight:400;letter-spacing:.01em}
+html.t-mixsombre .entete h2{font-size:clamp(38px,5.4vw,68px);color:#fff;text-shadow:.05em .05em 0 var(--noir)}
+html.t-mixsombre .marque{font-size:21px;color:#fff}
+html.t-mixsombre .portrait .nom{font-size:20px;line-height:1.05}
+html.t-mixsombre .fait .chiffre{font-family:var(--chiffres);font-weight:800;letter-spacing:-.03em;color:var(--bleu);text-shadow:0 0 22px rgba(90,216,230,.45)}
+html.t-mixsombre .onglets-site a{font-weight:700}
+
+/* La consigne dans une bulle blanche, seule tache claire de l'accueil */
+html.t-mixsombre .hero .consigne{position:relative;display:inline-block;max-width:52ch;background:#fff;color:#15171F;border:3px solid var(--noir);border-radius:22px;padding:14px 20px;box-shadow:5px 5px 0 var(--bleu)}
+html.t-mixsombre .hero .consigne::before,html.t-mixsombre .hero .consigne::after{content:"";position:absolute;clip-path:polygon(0 0,100% 0,8% 100%)}
+html.t-mixsombre .hero .consigne::before{bottom:-23px;left:44px;width:31px;height:23px;background:var(--noir)}
+html.t-mixsombre .hero .consigne::after{bottom:-15px;left:47px;width:24px;height:17px;background:#fff}
+html.t-mixsombre .raccourcis{color:var(--encre2)}
+
+/* Accueil : trame cyan en halo, piste du labo au sol */
+html.t-mixsombre .hero::before{right:-4vw;top:-6vw;width:min(58vw,820px);aspect-ratio:1;background:var(--trame);-webkit-mask:radial-gradient(circle,#000 0 22%,transparent 66%);mask:radial-gradient(circle,#000 0 22%,transparent 66%);z-index:-1}
+html.t-mixsombre .hero::after{left:-20%;right:-20%;bottom:-2px;height:46%;background:linear-gradient(rgba(90,216,230,.2) 1.5px,transparent 1.5px) 0 0/100% 56px,linear-gradient(90deg,rgba(90,216,230,.2) 1.5px,transparent 1.5px) 50% 0/56px 100%;transform:perspective(520px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(transparent,#000 75%);mask:linear-gradient(transparent,#000 75%);z-index:-2}
+html.t-mixsombre .hero{border-bottom:3px solid var(--noir)}
+html.t-mixsombre .titre-page::before{right:-60px;top:-30px;width:clamp(260px,32vw,460px);aspect-ratio:1;background:var(--trame);-webkit-mask:radial-gradient(circle,#000 0 22%,transparent 66%);mask:radial-gradient(circle,#000 0 22%,transparent 66%)}
+html.t-mixsombre .titre-page::after{left:calc(50% - 50vw);right:calc(50% - 50vw);bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(90,216,230,.55),transparent)}
+html.t-mixsombre .loin::before,html.t-mixsombre .creer::before{left:-120px;bottom:-180px;width:520px;aspect-ratio:1;background:var(--trame-r);-webkit-mask:radial-gradient(circle,#000 0 22%,transparent 66%);mask:radial-gradient(circle,#000 0 22%,transparent 66%)}
+html.t-mixsombre .tickets-zone::before{right:-120px;top:-180px;width:520px;aspect-ratio:1;background:var(--trame);-webkit-mask:radial-gradient(circle,#000 0 22%,transparent 66%);mask:radial-gradient(circle,#000 0 22%,transparent 66%)}
+
+/* Cases : légèrement de travers, se redressent et s'allument au survol */
+html.t-mixsombre .portrait:nth-child(odd){rotate:-1.2deg}
+html.t-mixsombre .portrait:nth-child(even){rotate:1deg}
+html.t-mixsombre .portrait:hover,html.t-mixsombre .portrait:focus-visible{rotate:0deg;translate:-3px -5px}
+html.t-mixsombre .portrait .cadre{border-bottom:3px solid var(--noir);box-shadow:inset 0 0 0 1px oklch(1 0 0 / .1)}
+html.t-mixsombre .porte:hover,html.t-mixsombre .porte:focus-visible{translate:-3px -3px}
+html.t-mixsombre .loin .porte{background:#1A2156}
+html.t-mixsombre .porte::after{background:var(--rouge)}
+html.t-mixsombre .bouton:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--noir)}
+html.t-mixsombre .chips button[aria-pressed=true],html.t-mixsombre .segm button[aria-pressed=true],html.t-mixsombre .annees button[aria-pressed=true],html.t-mixsombre .ong button[aria-selected=true],html.t-mixsombre .vue-ent button[aria-pressed=true],html.t-mixsombre .qui button[aria-pressed=true],html.t-mixsombre .personas button[aria-pressed=true]{border-color:var(--noir);box-shadow:3px 3px 0 var(--noir)}
+html.t-mixsombre .questions button[aria-current=true]{box-shadow:4px 4px 0 var(--noir)}
+
+/* « 2032 » dans une explosion corail */
+html.t-mixsombre .annee{border-radius:0;padding:34px 40px 30px;line-height:1;clip-path:polygon(50.0% 0.0%,59.1% 10.0%,71.7% 5.0%,75.6% 17.9%,89.1% 18.8%,86.9% 32.2%,98.7% 38.9%,91.0% 50.0%,98.7% 61.1%,86.9% 67.8%,89.1% 81.2%,75.6% 82.1%,71.7% 95.0%,59.1% 90.0%,50.0% 100.0%,40.9% 90.0%,28.3% 95.0%,24.4% 82.1%,10.9% 81.2%,13.1% 67.8%,1.3% 61.1%,9.0% 50.0%,1.3% 38.9%,13.1% 32.2%,10.9% 18.8%,24.4% 17.9%,28.3% 5.0%,40.9% 10.0%);rotate:-6deg;-webkit-text-stroke:.05em var(--noir);paint-order:stroke fill;filter:drop-shadow(0 0 22px rgba(255,122,107,.5))}
+
+/* Ce que la page d'origine peignait en blanc */
+html.t-mixsombre .bouton.sec,html.t-mixsombre .creer a:first-child{background:var(--encre);color:#0B0F2B;border-color:var(--noir)}
+html.t-mixsombre .creer a{border:2.5px solid var(--noir);box-shadow:4px 4px 0 var(--noir)}
+html.t-mixsombre .place{border:3px solid var(--noir);box-shadow:6px 6px 0 var(--noir)}
+html.t-mixsombre .ticket{border:3px solid var(--noir);box-shadow:6px 6px 0 var(--noir)}
+html.t-mixsombre .mes .src.e{background:#3A3216;color:#F2D98A}
+html.t-mixsombre select,html.t-mixsombre input[type=number],html.t-mixsombre input[type=text]{background:var(--surface);color:var(--encre);border-color:var(--ligne)}
+html.t-mixsombre .raison .barre{border:2px solid var(--noir);height:12px}
+html.t-mixsombre .entete h2 small{-webkit-text-stroke:0;text-shadow:none;color:var(--encre2)}

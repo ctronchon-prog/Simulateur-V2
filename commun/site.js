@@ -41,7 +41,7 @@ new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') typ
 { const m = document.querySelector('main') || document.querySelector('.hero') || document.querySelector('section'); if (m) { if (!m.id) m.id = 'contenu'; const ev = document.createElement('a'); ev.className = 'evitement'; ev.href = '#' + m.id; ev.textContent = 'Aller au contenu'; document.body.prepend(ev); } }
 // Propositions de design (temporaire) : le thème est chargé par design.js ; ce bouton change de thème et recharge la page
 document.documentElement.dataset.page = ici;
-const DESIGNS = [['actuel', 'Actuel'], ['riso', 'Riso'], ['nuit', 'Nuit'], ['pastel', 'Pastel'], ['aurore', 'Aurore'], ['bd', 'BD']];
+const DESIGNS = [['actuel', 'Actuel'], ['nuit', 'Nuit'], ['bd', 'BD'], ['mixsombre', 'Mix sombre'], ['mixcontraste', 'Mix contrasté']];
 const bascule = document.createElement('div'); bascule.className = 'bascule-design'; bascule.setAttribute('role', 'group'); bascule.setAttribute('aria-label', 'Comparer les designs');
 bascule.innerHTML = '<span>Design</span>' + DESIGNS.map(d => '<button data-d="' + d[0] + '" aria-pressed="' + (d[0] === (window.DESIGN || 'actuel')) + '">' + d[1] + '</button>').join('');
 bascule.onclick = e => { const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem('design', b.dataset.d); } catch (x) {} const u = new URL(location.href); u.searchParams.delete('design'); location.href = u.toString(); };
