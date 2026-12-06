@@ -1,0 +1,55 @@
+/* Riso : une affiche imprimée à l'atelier en deux encres, bleu et rouge, sur papier.
+   Trames de points, léger décalage entre les deux passages, grain du papier, coins presque droits. */
+html.t-riso{
+  --bleu:#0A63B0; --rouge:#EF4C5B; --encre:#15294F; --encre2:#4A5A7E; --fond:#F5F4EF; --pale:#E2EBF5; --trait:#B7C9DE;
+  --titre:'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; --texte:Inter,system-ui,sans-serif;
+  --surface:#FDFCF8; --surface2:#E2EBF5; --ligne:#DCE4EE;
+  --r-carte:6px; --r-int:4px; --r-bouton:4px;
+  --b-bord:2px solid var(--bleu); --b-fond:transparent; --b-txt:var(--bleu); --b-hover:var(--rouge);
+  --actif-fond:var(--bleu); --actif-txt:#fff;
+  --cta-fond:var(--rouge); --cta-ombre:4px 4px 0 var(--bleu);
+  --carte-bord:2px solid var(--bleu); --carte-ombre:none; --survol-ombre:6px 6px 0 color-mix(in srgb,var(--rouge) 85%,transparent);
+  --bande:var(--fond); --sur:var(--bleu); --sur2:var(--encre2); --sur-trait:color-mix(in srgb,var(--bleu) 45%,transparent); --sur-actif-fond:var(--bleu); --sur-actif:#fff; --point:var(--rouge);
+  --loin:var(--rouge); --tickets:var(--bleu); --place:var(--bleu); --creer:var(--rouge); --pied:#15294F; --annee-fond:var(--rouge);
+  --entete:var(--fond); --entete-ombre:0 2px 0 var(--bleu); --nav-actif-fond:var(--bleu); --nav-actif-txt:#fff;
+  --focus:var(--rouge); --cadre:#E2EBF5;
+  --trame-r:radial-gradient(circle,var(--rouge) 38%,transparent 42%) 0 0/12px 12px;
+  --trame-b:radial-gradient(circle,var(--bleu) 38%,transparent 42%) 0 0/12px 12px;
+  --trame-p:radial-gradient(circle,rgba(255,255,255,.55) 34%,transparent 38%) 0 0/12px 12px;
+}
+/* Grain du papier */
+html.t-riso body::after{content:"";position:fixed;inset:0;z-index:85;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .35 0 0 0 -.9 .55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* Titres : encre bleue, repérage rouge décalé */
+html.t-riso .titre-page h1,html.t-riso .hero h1,html.t-riso .entete h2{font-weight:900;text-transform:uppercase;letter-spacing:.005em;color:var(--bleu);text-shadow:.04em .03em 0 color-mix(in srgb,var(--rouge) 70%,transparent)}
+html.t-riso .hero h1{font-size:clamp(64px,13vw,190px);line-height:.82}
+html.t-riso .titre-page h1{font-size:clamp(46px,7.4vw,96px);line-height:.88}
+html.t-riso .entete h2{font-size:clamp(40px,6vw,76px);line-height:.9}
+html.t-riso .hero h1 span{text-shadow:none}
+html.t-riso .capsules>h3,html.t-riso .loin h2,html.t-riso .creer h2,html.t-riso .reponse h2,html.t-riso .carte h2,html.t-riso .tickets-zone h2,html.t-riso .pays h2,html.t-riso .compromis h2{font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+html.t-riso .marque{text-transform:uppercase;font-weight:900;letter-spacing:.02em;font-size:21px}
+html.t-riso .portrait .nom{font-weight:800;font-size:22px;text-transform:uppercase;line-height:1}
+html.t-riso .fait .chiffre{font-weight:900;color:var(--bleu)}
+
+/* Trames de points en surimpression */
+html.t-riso .hero::before{right:-8vw;top:-4%;width:min(56vw,760px);aspect-ratio:1;background:var(--trame-r);-webkit-mask:radial-gradient(circle,#000 0 30%,transparent 68%);mask:radial-gradient(circle,#000 0 30%,transparent 68%);mix-blend-mode:multiply;z-index:-1}
+html.t-riso .hero::after{right:16vw;bottom:-10%;width:min(38vw,520px);aspect-ratio:1;background:var(--trame-b);-webkit-mask:radial-gradient(circle,#000 0 24%,transparent 66%);mask:radial-gradient(circle,#000 0 24%,transparent 66%);mix-blend-mode:multiply;z-index:-1}
+html.t-riso .titre-page::before{right:-60px;top:-20px;width:clamp(240px,30vw,420px);aspect-ratio:1;background:var(--trame-r);-webkit-mask:radial-gradient(circle,#000 0 26%,transparent 68%);mask:radial-gradient(circle,#000 0 26%,transparent 68%);mix-blend-mode:multiply}
+html.t-riso .titre-page::after{right:clamp(120px,16vw,240px);bottom:18%;width:clamp(56px,6vw,84px);aspect-ratio:1;border-radius:50%;background:var(--bleu);mix-blend-mode:multiply;opacity:.9}
+html.t-riso .loin::before{left:-120px;bottom:-200px;width:560px;aspect-ratio:1;background:var(--trame-b);-webkit-mask:radial-gradient(circle,#000 0 25%,transparent 66%);mask:radial-gradient(circle,#000 0 25%,transparent 66%);mix-blend-mode:multiply}
+html.t-riso .tickets-zone::before{right:-120px;top:-160px;width:560px;aspect-ratio:1;background:var(--trame-r);-webkit-mask:radial-gradient(circle,#000 0 25%,transparent 66%);mask:radial-gradient(circle,#000 0 25%,transparent 66%);mix-blend-mode:multiply}
+html.t-riso .creer::before{right:-80px;top:-120px;width:420px;aspect-ratio:1;background:var(--trame-p);-webkit-mask:radial-gradient(circle,#000 0 25%,transparent 66%);mask:radial-gradient(circle,#000 0 25%,transparent 66%)}
+
+/* Cartes et vignettes : papier, filet bleu, décalage rouge au survol */
+html.t-riso .portrait:hover,html.t-riso .portrait:focus-visible,html.t-riso .porte:hover,html.t-riso .porte:focus-visible{translate:-3px -3px}
+html.t-riso .portrait .cadre{border-bottom:2px solid var(--bleu)}
+html.t-riso .annee{border-radius:4px;box-shadow:5px 5px 0 var(--bleu);rotate:-2deg;font-weight:900;padding:12px 22px 6px}
+html.t-riso .bouton{text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+html.t-riso .bouton:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--bleu)}
+html.t-riso .chips button:hover,html.t-riso .segm button:hover,html.t-riso .annees button:hover,html.t-riso .ong button:hover{background:color-mix(in srgb,var(--rouge) 10%,transparent)}
+html.t-riso .loin .porte{border-color:var(--surface)}
+html.t-riso .porte::after{background:var(--rouge)}
+html.t-riso .place{box-shadow:6px 6px 0 color-mix(in srgb,var(--rouge) 85%,transparent)}
+html.t-riso .questions button[aria-current=true]{box-shadow:4px 4px 0 var(--rouge)}
+html.t-riso .creer a{border-radius:4px}
+html.t-riso .raison .barre{border-radius:0;height:8px}
