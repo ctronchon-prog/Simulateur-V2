@@ -1,17 +1,24 @@
-/* Proposition « Affiche » : le bleu-blanc-rouge poussé à fond, comme une affiche de campagne citoyenne.
-   Grands aplats bleu électrique et rouge coquelicot, formes géométriques, coins très arrondis, ombres colorées.
-   Les couleurs sont celles du drapeau, jamais celles d'un parti. */
+/* Design « Affiche » : grands aplats, coins très arrondis, ombres colorées, pastilles.
+   Quatre variantes (classe v-… sur html) ne changent que la palette et la forme de fond.
+   Les couleurs sont celles du drapeau, jamais celles d'un parti. Aucun résultat n'est annoncé avant le clic. */
 
 html.t-affiche{
-  --bleu:#2440FF; --bleu2:#2440FF; --rouge:#FF4433; --ciel:#E9EDFF; --encre:#0E1240; --encre2:#4D5280; --fond:#F4F6FF; --blanc:#fff; --trait:#DADFF5; --pale:#E9EDFF; --or:#FFC83D;
   --titre:'Bricolage Grotesque',system-ui,sans-serif;
-  --r:22px; --r2:14px;
-  --ombre:0 18px 40px -22px rgba(36,64,255,.55); --ombre-h:0 26px 50px -22px rgba(36,64,255,.7);
-  --fr-up:#2440FF; --fr-focus:#2440FF; --fr-down:#FF4433; --fr-band:rgba(36,64,255,.15);
+  --r:22px; --r2:14px; --blanc:#fff; --encre2:#4D5280; --trait:#DADFF5; --pale:var(--ciel);
+  --bande:var(--bleu); --sur:#fff; --sur2:rgba(255,255,255,.88); --sur-trait:rgba(255,255,255,.5); --sur-actif-fond:#fff; --sur-actif:var(--bleu); --point:rgba(255,255,255,.5);
+  --loin:var(--rouge); --tickets:var(--bande);
+  --ombre:0 18px 40px -22px color-mix(in srgb,var(--bleu) 60%,transparent); --ombre-h:0 26px 50px -22px color-mix(in srgb,var(--bleu) 75%,transparent);
+  --fr-up:var(--bleu); --fr-focus:var(--bleu); --fr-down:var(--rouge); --fr-band:color-mix(in srgb,var(--bleu) 15%,transparent);
 }
+/* Palettes */
+html.v-ondes{--bleu:#2B47D9; --rouge:#EE4A3B; --ciel:#E8ECFC; --encre:#10163F; --fond:#F5F7FE}
+html.v-ruban{--bleu:#2F4FE0; --bande:#16205A; --rouge:#E3412F; --ciel:#E7EAF6; --encre:#0F1640; --fond:#F4F5FA; --point:var(--rouge); --sur-actif:#16205A}
+html.v-lunes{--bleu:#3358F0; --rouge:#FF5C4D; --ciel:#EAF0FF; --encre:#121A4A; --fond:#F6F8FF; --point:#9DB2FF}
+html.v-ciel{--bleu:#2742D6; --rouge:#E8433A; --ciel:#E4EAFF; --encre:#10163F; --fond:#F8F9FF; --bande:#DCE5FF; --sur:#10163F; --sur2:#3F4678; --sur-trait:rgba(16,22,63,.22); --sur-actif-fond:var(--bleu); --sur-actif:#fff; --point:var(--rouge); --loin:var(--bleu); --tickets:#DCE5FF}
+
 html.t-affiche body{background:var(--fond);font-variant-numeric:tabular-nums}
 html.t-affiche h1,html.t-affiche h2,html.t-affiche h3{text-wrap:balance}
-html.t-affiche :focus-visible{outline:3px solid var(--or);outline-offset:3px}
+html.t-affiche :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 
 /* En-tête */
 html.t-affiche .site{background:#fff;border-bottom:0;box-shadow:0 6px 24px -16px rgba(14,18,64,.35)}
@@ -21,88 +28,79 @@ html.t-affiche .onglets-site a{border:0;border-radius:999px;margin:9px 0;padding
 html.t-affiche .onglets-site a:hover{background:var(--ciel);color:var(--bleu)}
 html.t-affiche .onglets-site a[aria-current=page]{background:var(--bleu);color:#fff}
 @media (max-width:1100px){html.t-affiche .onglets-site a{margin:4px 0 8px}}
-@media (max-width:600px){html.t-affiche .onglets-site a{padding:8px 10px}}
+@media (max-width:600px){html.t-affiche .onglets-site{gap:0}html.t-affiche .onglets-site a{padding:7px 8px;font-size:13.5px}}
 
-/* Titres de page : aplat bleu, disque rouge */
-html.t-affiche .titre-page{background:var(--bleu);color:#fff;box-shadow:0 0 0 100vmax var(--bleu);clip-path:inset(0 -100vmax);padding-bottom:clamp(34px,5vw,60px);margin-bottom:clamp(26px,3vw,42px);position:relative}
-html.t-affiche .titre-page::before{content:"";position:absolute;right:-60px;top:-30px;width:clamp(160px,22vw,300px);aspect-ratio:1;border-radius:50%;background:var(--rouge)}
-html.t-affiche .titre-page::after{content:"";position:absolute;right:clamp(90px,16vw,240px);bottom:-36px;width:clamp(70px,8vw,110px);aspect-ratio:1;border-radius:50%;background:#fff;opacity:.95}
-html.t-affiche .titre-page h1,html.t-affiche .titre-page p{position:relative;z-index:1}
-html.t-affiche .titre-page h1{font-weight:800;letter-spacing:-.035em}
-html.t-affiche .titre-page p{color:rgba(255,255,255,.9)}
-html.t-affiche[data-page=expliquer] .titre-page .sous-nav{position:relative;z-index:1}
+/* Bandes de couleur : titre de page, accueil, « aller plus loin », tickets */
+html.t-affiche .titre-page{background:var(--bande);color:var(--sur);box-shadow:0 0 0 100vmax var(--bande);clip-path:inset(0 -100vmax);padding-bottom:clamp(34px,5vw,60px);margin-bottom:clamp(26px,3vw,42px);position:relative}
+html.t-affiche .titre-page h1{font-weight:800;letter-spacing:-.035em;color:var(--sur)}
+html.t-affiche .titre-page p{color:var(--sur2)}
+html.t-affiche .titre-page>*{position:relative;z-index:1}
+html.t-affiche .hero{background:var(--bande);color:var(--sur);position:relative;overflow:hidden}
+html.t-affiche .hero>.wrap{position:relative;z-index:1}
+html.t-affiche .hero h1{color:var(--sur);font-weight:800}
+html.t-affiche .hero h1 span{color:var(--point)}
+html.t-affiche .hero .consigne{color:var(--sur2)}
+html.t-affiche .raccourcis{color:var(--sur2)}
+html.t-affiche .raccourcis a{color:var(--sur);font-weight:700}
+html.t-affiche .loin{background:var(--loin);color:#fff;position:relative;overflow:hidden}
+html.t-affiche .loin>.wrap{position:relative;z-index:1}
+html.t-affiche .loin>.wrap>p{color:rgba(255,255,255,.9)}
+html.t-affiche .tickets-zone{background:var(--tickets);position:relative;overflow:hidden}
+html.t-affiche .tickets-zone>*{position:relative;z-index:1}
+html.t-affiche .titre-page::before,html.t-affiche .titre-page::after,html.t-affiche .hero::before,html.t-affiche .hero::after,html.t-affiche .loin::before,html.t-affiche .tickets-zone::before{content:"";position:absolute;pointer-events:none}
 
 /* Tout ce qui se clique : des pastilles */
 html.t-affiche .bouton,html.t-affiche .chips button,html.t-affiche .personas button,html.t-affiche .segm button,html.t-affiche .annees button,html.t-affiche .tri>button,html.t-affiche .sous-nav a,html.t-affiche .ong button,html.t-affiche .vue-ent button,html.t-affiche .qui button,html.t-affiche td button,html.t-affiche .compteur button,html.t-affiche .bandeau .tous,html.t-affiche .ticket .plus{border:2px solid var(--trait);border-radius:999px;background:#fff;color:var(--encre);font-weight:700;transition:transform .15s,box-shadow .15s,background-color .15s,border-color .15s}
 html.t-affiche .chips button:hover,html.t-affiche .personas button:hover,html.t-affiche .segm button:hover,html.t-affiche .annees button:hover,html.t-affiche .ong button:hover,html.t-affiche .tri>button:hover,html.t-affiche .qui button:hover,html.t-affiche .bandeau .tous:hover{border-color:var(--bleu);color:var(--bleu);transform:translateY(-1px)}
 html.t-affiche .chips button:active,html.t-affiche .personas button:active,html.t-affiche .segm button:active,html.t-affiche .ong button:active,html.t-affiche .bouton:active{transform:scale(.97)}
 html.t-affiche .chips button[aria-pressed=true],html.t-affiche .personas button[aria-pressed=true],html.t-affiche .segm button[aria-pressed=true],html.t-affiche .annees button[aria-pressed=true],html.t-affiche .ong button[aria-selected=true],html.t-affiche .vue-ent button[aria-pressed=true],html.t-affiche .qui button[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:#fff}
-html.t-affiche .sous-nav a{border-color:rgba(255,255,255,.5);background:transparent;color:#fff}
-html.t-affiche .sous-nav a:hover{background:rgba(255,255,255,.15)}
-html.t-affiche .sous-nav a[aria-current=page]{background:#fff;color:var(--bleu);border-color:#fff}
+html.t-affiche .personas button[aria-pressed=true] small{color:rgba(255,255,255,.8)}
 html.t-affiche .personas button{border-radius:var(--r2);text-align:left}
 html.t-affiche .segm,html.t-affiche .annees,html.t-affiche .chips,html.t-affiche .ong{gap:8px;display:flex;flex-wrap:wrap;border:0;background:none}
 html.t-affiche .ong{border-bottom:0;margin-bottom:14px}
 html.t-affiche .ong button{padding:9px 18px}
-html.t-affiche .bouton{background:var(--rouge);border-color:var(--rouge);color:#fff;border-radius:999px;padding:13px 24px}
-html.t-affiche .bouton:hover{box-shadow:0 12px 24px -12px rgba(255,68,51,.8);transform:translateY(-2px)}
+html.t-affiche .bouton{background:var(--rouge);border-color:var(--rouge);color:#fff;padding:13px 24px}
+html.t-affiche .bouton:hover{box-shadow:0 12px 24px -12px color-mix(in srgb,var(--rouge) 80%,transparent);transform:translateY(-2px)}
+/* Commandes posées sur une bande */
+html.t-affiche .titre-page .sous-nav a,html.t-affiche .titre-page .annees button{border-color:var(--sur-trait);background:transparent;color:var(--sur)}
+html.t-affiche .titre-page .sous-nav a:hover,html.t-affiche .titre-page .annees button:hover{background:color-mix(in srgb,var(--sur) 12%,transparent);color:var(--sur)}
+html.t-affiche .titre-page .sous-nav a[aria-current=page],html.t-affiche .titre-page .annees button[aria-pressed=true]{background:var(--sur-actif-fond);border-color:var(--sur-actif-fond);color:var(--sur-actif)}
+html.t-affiche .titre-page .annees-l,html.t-affiche .titre-page .apres-c,html.t-affiche .titre-page .apres-n{color:var(--sur2)}
 
 /* Cartes */
 html.t-affiche .corps .pourquoi,html.t-affiche .capsule,html.t-affiche .carte,html.t-affiche .reponse,html.t-affiche .panneau,html.t-affiche .tab{background:#fff;border:0;border-radius:var(--r);box-shadow:var(--ombre)}
 
 /* Accueil */
-html.t-affiche .hero{background:var(--bleu);color:#fff;position:relative;overflow:hidden}
-html.t-affiche .hero::before{content:"";position:absolute;right:-8vw;top:-18vw;width:46vw;max-width:640px;aspect-ratio:1;border-radius:50%;background:var(--rouge)}
-html.t-affiche .hero::after{content:"";position:absolute;left:-90px;bottom:-120px;width:300px;aspect-ratio:1;border-radius:50%;border:44px solid rgba(255,255,255,.12)}
-html.t-affiche .hero>.wrap{position:relative;z-index:1}
-html.t-affiche .hero h1{color:#fff;font-weight:800}
-html.t-affiche .hero h1 span{color:var(--or)}
-html.t-affiche .hero .consigne{color:rgba(255,255,255,.92)}
 html.t-affiche .galerie{align-items:stretch;overflow:visible;gap:clamp(12px,1.6vw,22px)}
-html.t-affiche .portrait{flex:1 1 0;min-width:150px;background:#fff;border-radius:var(--r);overflow:hidden;padding-bottom:14px;box-shadow:0 22px 44px -22px rgba(0,0,0,.55);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+html.t-affiche .portrait{flex:1 1 0;min-width:150px;background:#fff;border-radius:var(--r);overflow:hidden;padding-bottom:16px;box-shadow:0 22px 44px -22px rgba(10,14,50,.55);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 html.t-affiche .galerie:hover .portrait:not(:hover){opacity:1}
-html.t-affiche .portrait:hover,html.t-affiche .portrait:focus-visible{transform:translateY(-8px) rotate(-1deg);box-shadow:0 32px 54px -22px rgba(0,0,0,.65)}
+html.t-affiche .portrait:hover,html.t-affiche .portrait:focus-visible{transform:translateY(-8px);box-shadow:0 32px 54px -22px rgba(10,14,50,.65)}
 html.t-affiche .portrait .cadre{background:var(--ciel)}
 html.t-affiche .portrait .nom{margin:12px 14px 0;font-weight:800;color:var(--encre)}
-html.t-affiche .portrait .parti{margin:2px 14px 10px}
-html.t-affiche .portrait .chiffres{display:flex;gap:6px;flex-wrap:wrap;margin:auto 12px 0}
-html.t-affiche .portrait .chiffres span{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1 1 0;min-width:0;background:var(--ciel);border-radius:12px;padding:6px 8px;font-size:11px;font-weight:600;color:var(--encre2)}
-html.t-affiche .portrait .chiffres em{font-style:normal}
-html.t-affiche .portrait .chiffres b{font:800 15px/1.1 var(--titre);color:var(--encre)}
-html.t-affiche .portrait .chiffres b.up{color:var(--bleu)}html.t-affiche .portrait .chiffres b.down{color:var(--rouge)}
+html.t-affiche .portrait .parti{margin:2px 14px 0}
 @media (max-width:900px){html.t-affiche .galerie{overflow-x:auto;padding:14px 14px 28px}html.t-affiche .portrait{flex:0 0 210px}}
-html.t-affiche .raccourcis{color:rgba(255,255,255,.85)}
-html.t-affiche .raccourcis a{color:#fff;font-weight:700}
-
 html.t-affiche .bandeau{background:#fff;color:var(--encre);box-shadow:0 8px 20px -16px rgba(14,18,64,.4)}
 html.t-affiche .mini{border-radius:50%;transition:transform .15s}
 html.t-affiche .mini:hover{transform:translateY(-2px) scale(1.06)}
 html.t-affiche .mini[aria-current=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--bleu)}
 html.t-affiche .entete h2{font-weight:800;letter-spacing:-.035em;color:var(--encre)}
-html.t-affiche .annee{background:var(--rouge);color:#fff;border-radius:999px;padding:14px 26px 8px;box-shadow:0 16px 30px -16px rgba(255,68,51,.9)}
+html.t-affiche .annee{background:var(--rouge);color:#fff;border-radius:999px;padding:14px 26px 8px;box-shadow:0 16px 30px -16px color-mix(in srgb,var(--rouge) 90%,transparent)}
 html.t-affiche .titre-ligne{border-bottom:0}
 html.t-affiche .faits{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:6px 22px}
 html.t-affiche .fait .chiffre{font-weight:800;color:var(--bleu)}
 html.t-affiche .raison .barre{border-radius:999px;height:10px;overflow:hidden;background:var(--ciel)}
 html.t-affiche .capsules>h3{font-weight:800}
-html.t-affiche .loin{background:var(--rouge);color:#fff;position:relative;overflow:hidden}
-html.t-affiche .loin::before{content:"";position:absolute;right:-120px;top:-120px;width:340px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.14)}
-html.t-affiche .loin>.wrap{position:relative}
-html.t-affiche .loin>.wrap>p{color:rgba(255,255,255,.9)}
 html.t-affiche .portes{background:none;gap:18px}
-html.t-affiche .porte{background:#fff;color:var(--encre);border-radius:var(--r);box-shadow:0 20px 40px -22px rgba(60,0,0,.6);transition:transform .2s,box-shadow .2s}
-html.t-affiche .porte:hover,html.t-affiche .porte:focus-visible{transform:translateY(-5px);box-shadow:0 28px 50px -22px rgba(60,0,0,.7);background:#fff}
+html.t-affiche .porte{background:#fff;color:var(--encre);border-radius:var(--r);box-shadow:0 20px 40px -22px rgba(10,10,40,.6);transition:transform .2s,box-shadow .2s}
+html.t-affiche .porte:hover,html.t-affiche .porte:focus-visible{transform:translateY(-5px);box-shadow:0 28px 50px -22px rgba(10,10,40,.7);background:#fff}
 html.t-affiche .porte b{color:var(--encre);font-weight:800}html.t-affiche .porte span{color:var(--encre2)}
 html.t-affiche .porte::after{background:var(--bleu);height:6px;border-radius:3px;width:44px}
 
 /* Pour vous */
-html.t-affiche .place{background:var(--rouge);border-radius:var(--r);box-shadow:0 20px 40px -22px rgba(255,68,51,.8)}
+html.t-affiche .place{background:var(--rouge);border-radius:var(--r);box-shadow:0 20px 40px -22px color-mix(in srgb,var(--rouge) 80%,transparent)}
 html.t-affiche .echelle span{border-radius:8px}
-html.t-affiche .tickets-zone{background:var(--bleu);position:relative;overflow:hidden}
-html.t-affiche .tickets-zone::before{content:"";position:absolute;left:-140px;bottom:-160px;width:420px;aspect-ratio:1;border-radius:50%;background:var(--rouge);opacity:.9}
-html.t-affiche .tickets-zone>*{position:relative}
 html.t-affiche .ticket{transition:transform .2s}
-html.t-affiche .ticket:hover{transform:translateY(-8px) rotate(-1deg)}
+html.t-affiche .ticket:hover{transform:translateY(-8px)}
 html.t-affiche .pays{background:none}
 html.t-affiche .pays-grille b{font-weight:800;color:var(--bleu)}
 
@@ -122,9 +120,46 @@ html.t-affiche .pasapas{border-radius:var(--r);border-width:2px}
 /* Pied de page */
 html.t-affiche .pied-site{background:var(--encre);color:rgba(255,255,255,.78);border-top:0}
 html.t-affiche .pied-site a{color:#fff}
-html.t-affiche .titre-page .annees button{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
-html.t-affiche .titre-page .annees button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--bleu)}
-html.t-affiche .titre-page .annees-l,html.t-affiche .titre-page .apres-c,html.t-affiche .titre-page .apres-n{color:rgba(255,255,255,.88);position:relative;z-index:1}
-html.t-affiche .titre-page .annees{position:relative;z-index:1}
-html.t-affiche .personas button[aria-pressed=true] small{color:rgba(255,255,255,.8)}
-@media (max-width:600px){html.t-affiche .onglets-site{gap:0}html.t-affiche .onglets-site a{padding:7px 8px;font-size:13.5px}}
+
+/* ───── Formes de fond, une par variante ───── */
+
+/* Ondes : des cercles concentriques, comme l'onde de choc d'une mesure qui se propage */
+html.v-ondes .titre-page::before{right:-140px;top:50%;width:clamp(320px,40vw,560px);aspect-ratio:1;transform:translateY(-50%);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 34px,rgba(255,255,255,.13) 34px 36px)}
+html.v-ondes .hero::before{right:-14vw;top:-22vw;width:70vw;max-width:980px;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.1) 0 2px,transparent 2px 46px)}
+html.v-ondes .hero::after{right:clamp(40px,10vw,190px);top:clamp(40px,6vw,90px);width:clamp(22px,2.4vw,34px);aspect-ratio:1;border-radius:50%;background:var(--rouge)}
+html.v-ondes .loin::before,html.v-ondes .tickets-zone::before{left:-200px;bottom:-260px;width:620px;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.12) 0 2px,transparent 2px 40px)}
+
+/* Ruban : bleu nuit, et un ruban tricolore en biais dans le coin */
+html.v-ruban .titre-page::before,html.v-ruban .hero::before{right:clamp(-40px,4vw,80px);top:-40%;width:clamp(90px,11vw,150px);height:180%;transform:skewX(-22deg);background:linear-gradient(90deg,var(--bleu) 0 33.4%,#fff 33.4% 66.6%,var(--rouge) 66.6%)}
+html.v-ruban .hero::before{right:clamp(-60px,6vw,140px);width:clamp(120px,14vw,200px)}
+html.v-ruban .hero::after{left:-10%;right:-10%;bottom:0;height:6px;background:linear-gradient(90deg,var(--bleu) 0 33.4%,#fff 33.4% 66.6%,var(--rouge) 66.6%);opacity:.9}
+html.v-ruban .loin::before{right:-30px;top:-20%;width:90px;height:140%;transform:skewX(-22deg);background:linear-gradient(90deg,#fff 0 50%,var(--bande) 50%);opacity:.9}
+html.v-ruban .tickets-zone::before{left:-30px;top:-20%;width:90px;height:140%;transform:skewX(-22deg);background:linear-gradient(90deg,#fff 0 50%,var(--rouge) 50%);opacity:.9}
+
+/* Demi-lunes : des demi-cercles bleu clair qui sortent du bord, un petit quart rouge */
+html.v-lunes .titre-page::before{right:-40px;bottom:calc(-1 * clamp(34px,5vw,60px));width:clamp(200px,24vw,320px);aspect-ratio:2/1;border-radius:999px 999px 0 0;background:color-mix(in srgb,#fff 18%,var(--bande))}
+html.v-lunes .titre-page::after{right:clamp(170px,22vw,300px);top:0;width:clamp(56px,6vw,80px);aspect-ratio:1;border-radius:0 0 0 100%;background:var(--rouge)}
+html.v-lunes .hero::before{right:-6vw;bottom:0;width:52vw;max-width:720px;aspect-ratio:2/1;border-radius:999px 999px 0 0;background:color-mix(in srgb,#fff 16%,var(--bande))}
+html.v-lunes .hero::after{right:0;top:0;width:clamp(70px,9vw,130px);aspect-ratio:1;border-radius:0 0 0 100%;background:var(--rouge)}
+html.v-lunes .loin::before{left:-80px;top:0;width:360px;aspect-ratio:2/1;border-radius:0 0 999px 999px;background:rgba(255,255,255,.16)}
+html.v-lunes .tickets-zone::before{right:-60px;bottom:0;width:420px;aspect-ratio:2/1;border-radius:999px 999px 0 0;background:color-mix(in srgb,#fff 16%,var(--bande))}
+
+/* Ciel : bandes bleu pâle, texte encre, une trame de points et un anneau cobalt */
+html.v-ciel .titre-page::before,html.v-ciel .hero::before{right:0;top:0;bottom:0;width:min(46%,520px);background:radial-gradient(circle,color-mix(in srgb,var(--bleu) 32%,transparent) 1.6px,transparent 2.2px) 0 0/18px 18px;-webkit-mask:linear-gradient(90deg,transparent,#000 60%);mask:linear-gradient(90deg,transparent,#000 60%)}
+html.v-ciel .titre-page::after{right:clamp(30px,8vw,140px);top:50%;transform:translateY(-50%);width:clamp(90px,11vw,150px);aspect-ratio:1;border-radius:50%;border:clamp(14px,1.6vw,22px) solid var(--bleu)}
+html.v-ciel .hero::after{right:-80px;top:-110px;width:clamp(220px,24vw,340px);aspect-ratio:1;border-radius:50%;border:clamp(26px,2.8vw,40px) solid var(--bleu)}
+html.v-ciel .loin::before{right:-120px;top:-120px;width:360px;aspect-ratio:1;border-radius:50%;border:44px solid rgba(255,255,255,.14)}
+html.v-ciel .tickets-zone::before{left:0;top:0;bottom:0;width:40%;background:radial-gradient(circle,color-mix(in srgb,var(--bleu) 28%,transparent) 1.6px,transparent 2.2px) 0 0/18px 18px;-webkit-mask:linear-gradient(270deg,transparent,#000 60%);mask:linear-gradient(270deg,transparent,#000 60%)}
+html.v-ciel .hero h1,html.v-ciel .titre-page h1{color:var(--encre)}
+
+/* Sur téléphone, les formes se rangent dans le coin pour ne jamais passer sous le texte */
+@media (max-width:760px){
+  html.t-affiche .titre-page::after{display:none}
+  html.v-ruban .titre-page::before{right:-34px;width:52px}
+  html.v-ruban .hero::before{right:-40px;width:64px}
+  html.v-ondes .titre-page::before{right:-260px}
+  html.v-ciel .titre-page::before,html.v-ciel .hero::before{width:28%}
+  html.v-ciel .hero::after{right:-90px;top:-90px;width:170px;border-width:24px}
+  html.v-lunes .hero::after{width:56px}
+  html.v-lunes .titre-page::before{width:150px;right:-50px}
+}

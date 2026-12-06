@@ -39,14 +39,17 @@ typo(document.body);
 new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') typo(m.target); else m.addedNodes.forEach(typo); })).observe(document.body, { childList: true, subtree: true, characterData: true });
 // Lien d'évitement pour le clavier
 { const m = document.querySelector('main') || document.querySelector('.hero') || document.querySelector('section'); if (m) { if (!m.id) m.id = 'contenu'; const ev = document.createElement('a'); ev.className = 'evitement'; ev.href = '#' + m.id; ev.textContent = 'Aller au contenu'; document.body.prepend(ev); } }
-// Propositions de design, à comparer avec l'actuel : bouton en bas d'écran, ou ?design=kiosque / ?design=affiche
+// Propositions de design, à comparer avec l'actuel : bouton en bas d'écran, ou ?design=ondes / ruban / lunes / ciel
 document.documentElement.dataset.page = ici;
-const DESIGNS = [['actuel', 'Actuel'], ['kiosque', 'Kiosque'], ['affiche', 'Affiche']];
+const DESIGNS = [['actuel', 'Actuel'], ['ondes', 'Ondes'], ['ruban', 'Ruban'], ['lunes', 'Lunes'], ['ciel', 'Ciel']];
 const DESIGN = (() => { let q = new URLSearchParams(location.search).get('design'); try { if (q) localStorage.setItem('design', q); q = q || localStorage.getItem('design'); } catch (e) {} return DESIGNS.some(d => d[0] === q) ? q : 'actuel'; })();
 const BASE = document.querySelector('script[src*="commun/site.js"]').getAttribute('src').replace('site.js', '');
 const appliquerDesign = d => {
-  DESIGNS.forEach(x => document.documentElement.classList.toggle('t-' + x[0], x[0] === d));
-  if (d !== 'actuel' && !document.getElementById('theme-' + d)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'theme-' + d; l.href = BASE + 'theme-' + d + '.css'; document.head.appendChild(l); } };
+  const h = document.documentElement, aff = d !== 'actuel';
+  h.classList.toggle('t-affiche', aff);
+  DESIGNS.forEach(x => h.classList.toggle('v-' + x[0], x[0] === d));
+  if (aff && !document.getElementById('theme-affiche')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'theme-affiche'; l.href = BASE + 'theme-affiche.css'; document.head.appendChild(l); }
+};
 appliquerDesign(DESIGN);
 const bascule = document.createElement('div'); bascule.className = 'bascule-design'; bascule.setAttribute('role', 'group'); bascule.setAttribute('aria-label', 'Comparer les designs');
 bascule.innerHTML = '<span>Design</span>' + DESIGNS.map(d => '<button data-d="' + d[0] + '">' + d[1] + '</button>').join('');
