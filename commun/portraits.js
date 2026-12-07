@@ -30,20 +30,19 @@ const front = (y, w, n) => Array.from({ length: n }, (_, i) => ride(`M${100 - w 
 const plis = (y, dx) => ride(`M${100 - dx} ${y} C${100 - dx - 8} ${y + 16} ${100 - dx - 3} ${y + 30} ${100 - dx + 8} ${y + 36}`) + ride(`M${100 + dx} ${y} C${100 + dx + 8} ${y + 16} ${100 + dx + 3} ${y + 30} ${100 + dx - 8} ${y + 36}`);
 
 const DESSINS = {
-  // Raphaël Glucksmann : visage long et étroit, épaisse chevelure brune ondulée rejetée en arrière, mèche qui retombe sur le front, barbe de trois jours, chemise blanche ouverte sans cravate
+  // Raphaël Glucksmann : visage long et étroit, cheveux bruns courts plaqués en arrière, golfes dégarnis aux tempes, grand front, barbe de trois jours, chemise blanche ouverte sans cravate
   glucksmann: u => {
     const d = contour(70, 60, 178, 34, 24);
     const barbe = `<linearGradient id="b${u}" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="196"><stop offset="0" stop-color="#5E4C48" stop-opacity="0"/><stop offset="1" stop-color="#5E4C48" stop-opacity=".34"/></linearGradient>` +
       `<path d="M-10 130 C30 138 62 156 100 160 C138 156 170 138 210 130 L210 240 L-10 240 Z" fill="url(#b${u})"/>`;
     const joues = ride('M42 146 C45 160 51 170 60 177') + ride('M158 146 C155 160 149 170 140 177');
-    return `<path d="M100 -2 C26 -2 4 44 10 104 C12 124 16 140 24 152 L40 122 L160 122 L176 152 C184 140 188 124 190 104 C196 44 174 -2 100 -2 Z" fill="#241C19"/>` +
-      corps('#1D2742') + '<path d="M74 213 L100 240 L126 213 Z" fill="#F7F8FB"/>' + revers('#172036') + cou(19, 188) +
+    const cheveux = `<path d="M30 112 C20 62 54 20 102 18 C150 16 184 58 172 110 C170 90 164 70 154 54 C142 60 128 64 112 64 C92 64 72 58 52 52 C40 66 32 88 30 112 Z" fill="#2B221E"/>` +
+      `<path d="M30 104 C27 116 28 128 32 136 L36 110 Z" fill="#2B221E"/><path d="M172 102 C175 114 174 126 170 134 L166 108 Z" fill="#2B221E"/>` +
+      `<path d="M60 40 C80 30 106 28 128 32 M70 52 C92 44 120 44 140 48" fill="none" stroke="#56463D" stroke-width="2.4" stroke-linecap="round"/>`;
+    return corps('#1D2742') + '<path d="M74 213 L100 240 L126 213 Z" fill="#F7F8FB"/>' + revers('#172036') + cou(19, 188) +
       '<path d="M86 212 L100 234 L114 212 Z" fill="#DCA582"/>' +
       '<path d="M76 208 L95 236 L100 223 L86 200 Z" fill="#FFFFFF"/><path d="M124 208 L105 236 L100 223 L114 200 Z" fill="#FFFFFF"/>' +
-      oreilles(72, 128, 12, 22) + visage(u, d, joues + front(84, 30, 2) + barbe) +
-      `<path d="M22 120 C4 50 46 2 104 0 C162 -2 200 44 180 118 C176 92 164 72 148 66 C150 84 142 98 124 102 C132 90 132 76 116 66 C96 58 66 60 46 76 C34 88 26 104 22 120 Z" fill="#2B221E"/>` +
-            `<path d="M22 112 C20 120 21 128 25 134 L30 114 Z" fill="#2B221E"/><path d="M178 110 C180 118 179 126 175 132 L170 112 Z" fill="#2B221E"/>` +
-      `<path d="M40 50 C64 24 100 16 132 22 M52 34 C84 12 136 10 164 38 M124 32 C146 38 162 54 172 76 M30 84 C40 66 58 54 80 52 M120 70 C132 76 138 86 136 94" fill="none" stroke="#56463D" stroke-width="2.6" stroke-linecap="round"/>`;
+      oreilles(72, 128, 12, 22) + visage(u, d, joues + front(80, 32, 3) + barbe) + cheveux;
   },
   // Marine Le Pen : grande chevelure blonde à mèche de côté qui tombe sur les épaules, mâchoire carrée, veste marine
   rn: u => {
