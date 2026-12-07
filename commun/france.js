@@ -10,6 +10,7 @@ const ti = a => A.indexOf(a);
 /* ---------- Candidats et repères ----------
    Ordre alphabétique des noms, pour ne favoriser personne. Pas de couleur de parti. */
 const CANDIDATS = [
+  { id: 'glucksmann', prenom: 'Raphaël', nom: 'Glucksmann', parti: 'Place publique', ini: 'RG' },
   { id: 'rn', prenom: 'Marine', nom: 'Le Pen', parti: 'Rassemblement national', ini: 'MLP' },
   { id: 'lisnard', prenom: 'David', nom: 'Lisnard', parti: 'Nouvelle Énergie', ini: 'DL' },
   { id: 'lfi', prenom: 'Jean-Luc', nom: 'Mélenchon', parti: 'La France insoumise', ini: 'JLM' },

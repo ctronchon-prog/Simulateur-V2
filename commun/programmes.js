@@ -1,5 +1,5 @@
-/* Programmes par défaut de la maquette : LFI, RN, Philippe, Lisnard et Villepin (extrapolations), le repère Avant-garde, deux exemples fictifs.
-   LFI, RN et les exemples sont repris de la maquette publiée le 11 novembre 2026 ; Philippe et Lisnard ont été ajoutés le 16 novembre 2026, Villepin le 21 novembre 2026,
+/* Programmes par défaut de la maquette : LFI, RN, Philippe, Lisnard, Villepin et Glucksmann (extrapolations), le repère Avant-garde, deux exemples fictifs.
+   LFI, RN et les exemples sont repris de la maquette publiée le 11 novembre 2026 ; Philippe et Lisnard ont été ajoutés le 16 novembre 2026, Villepin le 21 novembre 2026, Glucksmann le 7 décembre 2026,
    le pseudo-programme tiré du rapport de l'Institut Avant-garde le 26 novembre 2026. */
 (function (root) {
 'use strict';
@@ -193,6 +193,52 @@ const villepinProg = () => ({ id: 'villepin', name: 'Villepin · La France human
   { sec: 'Hors budget', lever: 'ppb', value: 20, start: 2028, ramp: 2, end: 2032, nom: "Fonds France : 100 Md€ investis dans l'économie réelle sur le mandat, dont foncières industrielles et fonds agricole (n° 186, 225, 232, 233)", src: 'c' },
   { lever: 'ppb', value: 10, start: 2029, ramp: 3, nom: 'Banque publique du logement : prêts aux primo-accédants (n° 110)', src: 'e' }
 ] });
+const GLUCKSMANN_DESC = "Extrapolation, pas un chiffrage officiel. Raphaël Glucksmann (Place publique, candidat du PS) publie son programme 2027 par livrets : seul le premier, « Révolution écologique » (9 novembre 2026), est paru. La maquette le complète par ses mesures de campagne, son livre « Nous avons encore envie » (mai 2026) et le projet de Place publique (Acte I, juin 2025), d'après la compilation de WikiGlucksmann (3 décembre 2026). Le candidat chiffre cinq choses : 200 Md€ d'investissements publics sur le quinquennat, une contribution unique de 5 % sur les patrimoines de plus de 100 M€ (50 Md€), 15 Md€ pris sur les plus gros héritages pour baisser la CSG des salariés, le leasing social (6 Md€) et le chèque énergie (500 € pour 6 millions de familles, 200 € pour 10 millions). Le reste reçoit un ordre de grandeur de la maquette. Les 200 Md€ sont comptés en entier dans les comptes publics français : le grand emprunt européen qui doit en financer une partie n'existe pas encore. Mesures d'urgence dès juillet 2027, le reste avec la première loi de finances (2028).";
+const glucksmannProg = () => ({ id: 'glucksmann', name: 'Glucksmann · Place publique (extrapolation)', desc: GLUCKSMANN_DESC, measures: [
+  { sec: "Révolution écologique : 200 Md€ d'investissements publics sur le quinquennat", lever: 'ipub', value: 29.5, start: 2027, ramp: 2, end: 2032, nom: "Renouvelables, réseaux, rail, covoiturage, parc nucléaire, industrie verte, adaptation et droit à la fraîcheur (solde de l'enveloppe de 200 Md€, après les lignes ci-dessous)", src: 'c' },
+  { lever: 'ipub', value: 6, start: 2027, ramp: 2, end: 2032, nom: 'Rénovation de 4 000 écoles et de 2 800 collèges et lycées par an (part de l\'enveloppe)', src: 'm' },
+  { lever: 'benlow', value: 1.15, start: 2027, ramp: 1, end: 2032, nom: "Leasing social : un million de voitures électriques à 100 € par mois, dont 100 000 tout de suite pour les soignants en zone rurale (6 Md€ selon le candidat)", src: 'c' },
+  { lever: 'ipub', value: 1.2, start: 2027, ramp: 2, end: 2032, nom: "Un million de pompes à chaleur à 1 € par jour (part de l'enveloppe)", src: 'm' },
+  { lever: 'ipub', value: 1, start: 2027, end: 2027, ramp: 1, p27: 1, nom: "Sécurité civile contre les canicules et les incendies : 1 Md€ dès juin 2027 (part de l'enveloppe)", src: 'c' },
+  { sec: "Pouvoir d'achat", lever: 'smic', value: 6.8, start: 2027, ramp: 1, nom: 'SMIC : +100 € nets tout de suite (+6,8 % sur 1 478 €) ; avec la baisse de CSG, 190 € de plus, soit environ 1 700 € nets', src: 'm' },
+  { ass: 'a_sal', lo: 0, hi: 3000, marg: 0, taux: -6, chiffre: 15, start: 2027, ramp: 1, nom: 'CSG des salariés baissée et rendue progressive : +86 € nets par mois au SMIC, +100 € à 2 000 €, financée par les héritages (15 Md€)', src: 'c' },
+  { lever: 'benlow', value: 3, start: 2027, end: 2027, ramp: 1, p27: 1, nom: "Chèque énergie exceptionnel : 500 € pour 6 millions de familles, dès l'élection", src: 'c' },
+  { ass: 'v_adultes', lo: 1600, hi: 2800, taux: 17, chiffre: 2, start: 2027, end: 2027, ramp: 1, p27: 1, nom: 'Chèque énergie exceptionnel : 200 € pour 10 millions de familles des classes moyennes', src: 'c' },
+  { lever: 'prixbloc', value: 9, start: 2027, end: 2028, ramp: 1, nom: 'Marges du raffinage et de la distribution encadrées : −20 centimes par litre à la pompe (mesure de crise, comptée en 2027 et 2028)', src: 'm' },
+  { ass: 'v_jeunes', taux: 25, chiffre: 1.5, start: 2028, ramp: 1, nom: 'Pass mobilité à 1 € par jour pour les moins de 25 ans', src: 'm' },
+  { sec: 'Prélèvements', ass: 'a_pat', lo: 100, hi: null, marg: 0, taux: 5, chiffre: 50, start: 2028, end: 2028, ramp: 1, nom: "Contribution exceptionnelle pour l'investissement climatique : 5 % des patrimoines de plus de 100 M€, une seule année (50 Md€)", src: 'c' },
+  { ass: 'a_succ', lo: 2000, hi: null, marg: 1, taux: 30, chiffre: 15, start: 2028, ramp: 2, nom: 'Héritages de plus de 2 M€ davantage taxés, le 1 % des plus grosses successions (15 Md€ ; droits payés dans les six mois du décès : moitié en 2028)', src: 'c' },
+  { lever: 'isge', value: 5, start: 2027, end: 2028, ramp: 1, p27: 1, nom: 'Superprofits du pétrole et du gaz taxés, au niveau européen ou à défaut en France ; finance les chèques énergie (comptée en 2027 et 2028)', src: 'm' },
+  { lever: 'accise', value: 0.8, start: 2027, ramp: 1, nom: 'Fin de l\'exonération de taxe sur le kérosène des vols intérieurs, dans les 100 premiers jours', src: 'e' },
+  { custom: 1, canal: 'c_revmen', montant: 1.5, eff: [75, 100, 110], start: 2028, ramp: 1, nom: "Taxe sur les billets d'avion relevée, jets privés, yachts et consommation ostentatoire taxés", src: 'e' },
+  { lever: 'isge', value: 3, start: 2028, ramp: 2, nom: "Multinationales qui échappent à l'impôt, taxe « Amazon » et taxe sur les géants du numérique relevée", src: 'e' },
+  { lever: 'accise', value: 3, start: 2028, ramp: 3, nom: 'Niches fiscales polluantes supprimées, camions en transit taxés (Acte I)', src: 'e' },
+  { lever: 'subv', value: -2, start: 2028, ramp: 1, nom: "Crédit d'impôt recherche plafonné pour les grands groupes, recentré sur les PME (Acte I)", src: 'e' },
+  { sec: 'Retraites, emploi, solidarités', lever: 'age', value: -0.75, chiffre: 9, start: 2027, ramp: 1, was: 'Abrogation de la réforme des retraites de 2023', wasV: -2, nom: "Abrogation de la réforme de 2023, retour à 62 ans : 9 mois de moins dès 2027 (âge gelé à 62 ans et 9 mois jusqu'en 2028)", src: 'm' },
+  { lever: 'age', value: -1.25, start: 2029, ramp: 4, was: 'Abrogation de la réforme des retraites de 2023', wasV: -2, nom: "Retour à 62 ans : écart porté à 2 ans d'ici 2032, à mesure que l'âge aurait dû monter (départs plus tôt pour les métiers pénibles, plus tard pour les cadres : supposé neutre)", src: 'm' },
+  { lever: 'chom', value: 3, start: 2028, ramp: 1, nom: "Abrogation de la réforme de l'assurance chômage (Acte I)", src: 'e' },
+  { lever: 'gjobs', value: 50, chiffre: 1, start: 2028, ramp: 5, nom: 'Territoires zéro chômeur de longue durée généralisés, CDI d\'insertion : 50 000 emplois en cinq ans', src: 'e' },
+  { lever: 'benlow', value: 3, start: 2029, ramp: 3, nom: 'Vers un minimum social unique dès 18 ans (Acte I)', src: 'e' },
+  { lever: 'benfam', value: 1.5, start: 2028, ramp: 3, nom: 'Familles monoparentales (crèche, logement, pensions sécurisées), proches aidants, protection de l\'enfance', src: 'e' },
+  { lever: 'sante', value: 2, start: 2028, ramp: 5, nom: 'Prévention et santé mentale des jeunes, financées hors de l\'enveloppe annuelle de l\'Assurance maladie (Acte I)', src: 'e' },
+  { custom: 1, canal: 'c_fraude', montant: 1.5, eff: [50, 100, 110], start: 2028, ramp: 2, nom: '300 000 travailleurs sans papiers régularisés : cotisations et impôts déclarés', src: 'e' },
+  { sec: 'École, jeunesse, services publics', lever: 'educ', value: 6, start: 2028, ramp: 5, nom: "Loi de programmation sur cinq ans : enseignants revalorisés (17 % sous la moyenne de l'OCDE)", src: 'm' },
+  { lever: 'gjobs', value: 3, start: 2027, ramp: 1, nom: "Suppressions de postes d'enseignants prévues en 2027 annulées", src: 'm' },
+  { lever: 'gjobs', value: 20, start: 2028, ramp: 5, nom: "Moins d'élèves par classe, nouveaux postes dans le supérieur : 20 000 postes en cinq ans", src: 'e' },
+  { lever: 'dotct', value: 2, start: 2027, ramp: 1, nom: "Coupes dans l'investissement des collectivités annulées", src: 'm' },
+  { lever: 'benlow', value: 0.5, start: 2028, ramp: 1, nom: 'Bourses étudiantes revalorisées', src: 'e' },
+  { lever: 'benfam', value: 1, start: 2028, ramp: 3, nom: 'Colo pour tous : un séjour collectif garanti à chaque enfant', src: 'e' },
+  { ass: 'v_jeunes', taux: 56, chiffre: 3.7, start: 2029, ramp: 4, nom: 'Service civique obligatoire de dix mois : indemnités (600 000 jeunes par an, 620 € par mois)', src: 'e' },
+  { lever: 'gfonct', value: 2.5, start: 2029, ramp: 4, nom: 'Service civique obligatoire : encadrement, hébergement, organisation', src: 'e' },
+  { custom: 1, canal: 'c_lfs', montant: -0.3, eff: [130, 100, 70], start: 2029, ramp: 4, nom: "Service civique obligatoire : dix mois de moins sur le marché du travail pour chaque classe d'âge", src: 'e' },
+  { lever: 'gfonct', value: 1, start: 2028, ramp: 1, nom: "Plan d'un milliard d'euros contre les violences sexistes et sexuelles", src: 'c' },
+  { lever: 'gfonct', value: -0.5, start: 2028, ramp: 1, nom: 'Fin du recours massif aux cabinets de conseil', src: 'e' },
+  { lever: 'horsdem', value: 9, start: 2028, ramp: 5, nom: 'Aide publique au développement portée à 0,7 % du revenu national, solidarité climatique avec les pays du Sud', src: 'm' },
+  { lever: 'ipub', value: 2, start: 2028, ramp: 3, nom: 'Logement : fonds national d\'acquisition foncière, logement social, loi de programmation sur cinq ans', src: 'e' },
+  { lever: 'subv', value: 1, start: 2028, ramp: 3, nom: 'Agriculteurs payés pour leurs services écologiques, revenu de transition', src: 'e' },
+  { sec: 'Hors budget et prix', lever: 'ppb', value: 10, start: 2028, ramp: 3, nom: "Épargne des Français orientée vers l'industrie : fonds régionaux au capital d'entreprises, prêts facilités", src: 'e' },
+  { lever: 'prixbloc', value: 0.5, start: 2028, ramp: 1, nom: 'Outre-mer : prix des produits de première nécessité plafonnés', src: 'e' }
+] });
 const AVANTGARDE_DESC = "Pas un candidat : un repère. Pseudo-programme tiré du rapport « L'ajustement sans les larmes » de l'Institut Avant-garde (juin 2026, dirigé par Cyprien Batut et Alexis Guillaume), think tank non partisan. Le rapport chiffre près d'une centaine de mesures, étalées sur sept ans (2026-2032), en trois scénarios : 157, 137 et 113 Md€ d'effort (5,1, 4,5 et 3,7 % du PIB). La maquette reprend le plus ambitieux, mesure par mesure, avec les montants des tableaux du rapport, et ramasse l'ajustement sur le quinquennat : de la loi de finances 2028 à celle de 2032, par cinquièmes égaux, soit environ 1 point de PIB par an au lieu de 0,7. Décocher les deux lignes « scénario 1 seulement » (impôt sur le revenu à 14 tranches, CVAE de 2021) donne le scénario 2. Le scénario 3 ne peut pas être reconstitué : le rapport ne dit pas quelles recettes il retire. Les tableaux additionnent 150 Md€, pas 157 : l'écart n'est pas ventilé par le rapport et n'est pas saisi. Les dépenses nouvelles que le rapport propose sans les compter dans son effort (bouclier sanitaire, éducation, SMIC) figurent à la fin, décochées.";
 const avantgardeProg = () => ({ id: 'avantgarde', name: "Avant-garde · L'ajustement sans les larmes (repère)", desc: AVANTGARDE_DESC, measures: [
   { sec: 'Retraites : 9,8 Md€', ass: 'a_pens', lo: 1500, hi: null, marg: 0, taux: 1.5, chiffre: 4.4, start: 2028, ramp: 5, nom: "Abattement de 10 % sur les pensions supprimé pour le calcul de l'impôt sur le revenu (4,4 à 5 Md€)", src: 'c' },
@@ -253,8 +299,8 @@ const exampleProgs = () => [
     { lever: 'gfonct', value: -20, start: 2027, ramp: 3 }, { lever: 'pens', value: -1, start: 2028, ramp: 1 },
     { lever: 'age', value: 1, start: 2028, ramp: 1 }, { lever: 'prodtax', value: -10, start: 2028, ramp: 2 }, { lever: 'cotlow', value: -8, start: 2028, ramp: 1 },
     { custom: 1, nom: "Réforme de l'État, gains d'efficacité", canal: 'c_eco', montant: 15, eff: [30, 60, 100], start: 2028, ramp: 4 }] },
-  lfiProg(), rnProg(), philippeProg(), lisnardProg(), villepinProg(), avantgardeProg()
+  lfiProg(), rnProg(), philippeProg(), lisnardProg(), villepinProg(), glucksmannProg(), avantgardeProg()
 ];
-const API = { copyBar, lfiProg, rnProg, philippeProg, lisnardProg, villepinProg, avantgardeProg, exampleProgs };
+const API = { copyBar, lfiProg, rnProg, philippeProg, lisnardProg, villepinProg, glucksmannProg, avantgardeProg, exampleProgs };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PROGRAMMES = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
