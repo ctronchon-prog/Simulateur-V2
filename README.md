@@ -25,6 +25,7 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 | `commun/france.js` | Lecture des résultats, phrases de résumé, glossaire, graphiques |
 | `commun/portraits.js` | Portraits dessinés des candidats |
 | `commun/site.css`, `commun/site.js` | Styles, en-tête, onglets, pied de page |
+| `commun/frise.js` | Frise des candidats sous les onglets (toutes les pages sauf la page de garde) : un seul candidat choisi, partagé par toutes les pages et gardé dans l'adresse (`#melenchon` sur l'accueil, `?c=melenchon` ailleurs) ; l'en-tête se cache quand on descend et revient quand on remonte |
 | `outils/precalculer.js` | Regénère `commun/resultats.js` |
 | `pistes/` | Les cinq maquettes de départ (3 décembre 2026), gardées pour mémoire |
 

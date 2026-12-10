@@ -21,7 +21,7 @@
 .apres-n[hidden]{display:none}
 .jeu{display:grid;grid-template-columns:320px minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;padding-bottom:40px}
 @media (max-width:920px){.jeu{grid-template-columns:minmax(0,1fr)}}
-.questions{list-style:none;margin:0;padding:0;position:sticky;top:calc(var(--entete,58px) + 16px)}
+.questions{list-style:none;margin:0;padding:0;position:sticky;top:calc(var(--h-vu,58px) + 16px);transition:top .25s ease}
 @media (max-width:920px){.questions{position:static;display:flex;overflow-x:auto;gap:8px;padding-bottom:6px}.questions li{flex:0 0 230px}}
 .questions button{display:block;width:100%;text-align:left;border:0;border-left:4px solid transparent;background:none;padding:11px 14px;cursor:pointer;font-size:16px;line-height:1.3}
 .questions button:hover{background:#fff}
@@ -66,6 +66,11 @@ th:first-child,td:first-child{position:sticky;left:0;background:#fff;z-index:1}
 td button{border:0;background:none;padding:4px 6px;cursor:pointer;font-variant-numeric:tabular-nums}
 td.tete button{outline:2px solid var(--encre);font-weight:700}
 td.ref{color:var(--encre2)}
+/* candidat choisi dans la frise : sa colonne ressort, les autres passent en retrait */
+th.choisi,td.choisi{background:rgba(90,216,230,.1)}
+thead th.choisi{color:var(--bleu)}
+thead th.choisi .m{box-shadow:0 0 0 2px var(--bleu)}
+td.retrait button,thead th.retrait{opacity:.5}
 
 .creer{background:var(--encre);color:#fff;padding:clamp(34px,6vw,70px) 0}
 .creer h2{font:800 clamp(30px,4vw,50px)/1.05 var(--titre);margin:0 0 10px;max-width:20ch}
@@ -112,10 +117,11 @@ td.ref{color:var(--encre2)}
 <script src="commun/france.js"></script>
 <script src="commun/portraits.js"></script>
 <script src="commun/site.js"></script>
+<script src="commun/frise.js"></script>
 <script>
 {
 const F = FR, $ = s => document.querySelector(s);
-let an = 2032, q = 'emploi', choisi = null, alpha = false;
+let an = 2032, q = 'emploi', choisi = FRISE.choisi, alpha = false; // choisi : le candidat de la frise, mis en avant partout sur la page
 // dir : +1 si plus haut répond mieux à la question, -1 si plus bas, 0 si la question n'a pas de sens favorable
 const Q = [
   { id: 'emploi', k: 'dE', titre: "Qui crée le plus d'emplois ?", court: 'Emplois', sous: 'emplois en plus ou en moins', dir: 1, unite: 'milliers', ecart: true, fmt: v => Math.abs(v) < 5 ? '0' : (v >= 0 ? '+' : '−') + F.milliers(v), def: "Nombre d'emplois en plus ou en moins qu'une France sans changement, en milliers. Il dépend de l'activité, mais aussi du nombre de personnes qui travaillent ou cherchent un emploi : retraite, immigration, temps de travail." },
@@ -162,18 +168,16 @@ function reponse() {
     <div class="tri"><div class="lecture"><span><i class="pt"></i>résultat central</span><span><i class="bd"></i>fourchette</span><span><i class="rf"></i>France sans changement</span></div>
     <button id="alpha">${alpha ? 'Classer par résultat' : 'Ordre alphabétique'}</button></div>
     <div id="g-an"></div>
-    <h3 class="sec">De 2027 à ${an === 2037 ? '2037' : '2032'}</h3><p class="sec-l">Choisissez un candidat pour suivre sa trajectoire et sa fourchette.</p>
-    <div class="chips qui" id="qui">${ids.map(i => `<button data-i="${i}" aria-pressed="${i === choisi}">${F.QUI[i].nom}</button>`).join('')}</div>
+    <h3 class="sec">De 2027 à ${an === 2037 ? '2037' : '2032'}</h3><p class="sec-l">${choisi ? 'En couleur, la trajectoire de <b>' + nom(choisi) + '</b> et sa fourchette ; les autres candidats en gris.' : 'Choisissez un candidat en haut de page, ou touchez une ligne du classement, pour suivre sa trajectoire et sa fourchette.'}</p>
     <div id="g-tr"></div>
     <div class="verdict">${ctr}</div><div id="detail"></div>`;
-  F.fourchettes($('#g-an'), items, { ref: refV(x), unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), signe: !!x.signe || x.k === 'dE', focus: choisi, ligne: 40, clic: i => { choisi = i; reponse(); } });
+  F.fourchettes($('#g-an'), items, { ref: refV(x), unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), signe: !!x.signe || x.k === 'dE', focus: choisi, ligne: 40, clic: i => FRISE.choisir(i) });
   // trajectoires : tous les candidats en gris, celui qu'on suit en bleu avec sa fourchette
   const series = ids.filter(i => i !== choisi).map(i => ({ nom: F.QUI[i].nom, data: serieQ(x, i), role: 'autre' }));
   if (choisi) series.push({ nom: F.QUI[choisi].nom, data: serieQ(x, choisi), role: 'focus' });
   series.push({ nom: 'Sans changement', data: serieQ(x, 'ref'), role: 'ref' });
   F.courbes($('#g-tr'), { series, bande: choisi ? F.prog(choisi).bande[x.k] : null, de: 2027, a: an === 2037 ? 2037 : 2032, unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), hauteur: 280, zero: !!x.ecart, signe: !!x.ecart });
   $('#alpha').onclick = () => { alpha = !alpha; reponse(); };
-  $('#qui').onclick = e => { const b = e.target.closest('button'); if (!b) return; choisi = choisi === b.dataset.i ? null : b.dataset.i; reponse(); };
   if (choisi) detail();
 }
 function detail() {
@@ -182,16 +186,19 @@ function detail() {
   const li = l => l.map(m => `<li>${F.court(m.nom, 90)} : <b>${F.fmtApport(k, m.v)}</b></li>`).join('');
   $('#detail').innerHTML = `<div class="detail"><h3>Pourquoi ${nom(choisi)} arrive là en ${an}</h3>
     ${r.hausse.length ? '<p><b>' + P.haut + '</b></p><ul>' + li(r.hausse) + '</ul>' : ''}${r.baisse.length ? '<p><b>' + P.bas + '</b></p><ul>' + li(r.baisse) + '</ul>' : ''}
-    <p class="ast">Chaque mesure est retirée à tour de rôle du programme ; la différence est son apport. <a href="expliquer.html?p=${choisi}#programme">Modifier ce programme</a></p></div>`;
+    <p class="ast">Chaque mesure est retirée à tour de rôle du programme ; la différence est son apport. <a href="${FRISE.lien('expliquer.html', choisi)}#programme">Modifier ce programme</a></p></div>`;
 }
 function tableau() {
-  let h = '<thead><tr><th>Question</th>' + ids.map(i => `<th><span class="m">${F.portrait(i)}</span>${F.QUI[i].nom}</th>`).join('') + '<th>Sans changement</th></tr></thead><tbody>';
+  const cl = i => choisi ? (i === choisi ? ' choisi' : ' retrait') : '';
+  $('#tableau').classList.toggle('avec-choix', !!choisi);
+  let h = '<thead><tr><th>Question</th>' + ids.map(i => `<th class="${cl(i)}"><span class="m">${F.portrait(i)}</span>${F.QUI[i].nom}</th>`).join('') + '<th>Sans changement</th></tr></thead><tbody>';
   Q.forEach(x => { const best = meilleur(x);
-    h += `<tr><th scope="row">${x.court}</th>` + ids.map(i => `<td class="${i === best ? 'tete' : ''}"><button data-q="${x.id}" data-i="${i}" aria-label="${x.court}, ${nom(i)}">${fv(x, v(x, i))}</button></td>`).join('') + `<td class="ref">${fv(x, refV(x))}</td></tr>`; });
+    h += `<tr><th scope="row">${x.court}</th>` + ids.map(i => `<td class="${i === best ? 'tete' : ''}${cl(i)}"><button data-q="${x.id}" data-i="${i}" aria-label="${x.court}, ${nom(i)}">${fv(x, v(x, i))}</button></td>`).join('') + `<td class="ref">${fv(x, refV(x))}</td></tr>`; });
   $('#tableau').innerHTML = h + '</tbody>';
 }
-$('#tableau').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; choisi = b.dataset.i; tout(); $('#reponse').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-function tout() { document.querySelectorAll('#questions button').forEach(b => b.setAttribute('aria-current', b.dataset.q === q)); reponse(); tableau(); $('#l-prog').href = 'expliquer.html?p=' + (choisi || 'lfi') + '#programme'; }
+$('#tableau').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; if (b.dataset.i !== choisi) FRISE.choisir(b.dataset.i, { silence: true }); choisi = b.dataset.i; tout(); $('#reponse').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+function tout() { document.querySelectorAll('#questions button').forEach(b => b.setAttribute('aria-current', b.dataset.q === q)); reponse(); tableau(); $('#l-prog').href = FRISE.lien('expliquer.html', choisi) + '#programme'; $('#l-prog').textContent = choisi ? 'Changer le programme de ' + F.QUI[choisi].nom : 'Changer un programme'; }
+FRISE.quandChange(id => { choisi = id; tout(); });
 tout();
 }
 </script>

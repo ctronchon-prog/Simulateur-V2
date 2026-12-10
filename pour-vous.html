@@ -46,9 +46,11 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--bleu2)}
 .tickets{display:flex;gap:clamp(14px,2vw,24px);overflow-x:auto;padding:28px 4px 18px;scroll-snap-type:x proximity;align-items:flex-start}
 .ticket{flex:0 0 clamp(270px,22vw,300px);scroll-snap-align:start;background:#fff;color:#17181f;font:14px/1.45 'Courier Prime','Courier New',monospace;padding:26px 20px 30px;position:relative;cursor:pointer;
   --dent:9px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/calc(2*var(--dent)) var(--dent) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--dent)) no-repeat;
-  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/calc(2*var(--dent)) var(--dent) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--dent)) no-repeat;transition:transform .2s}
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/calc(2*var(--dent)) var(--dent) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--dent)) no-repeat;transition:transform .2s,opacity .2s}
 .ticket:hover{transform:translateY(-4px)}
 .ticket.ouvert{transform:translateY(-8px) rotate(-.6deg)}
+.tickets.avec-choix .ticket:not(.ouvert){opacity:.55}
+.tickets.avec-choix .ticket:not(.ouvert):hover{opacity:.9}
 .ticket .en-tete{text-align:center;border-bottom:1px dashed #9a9ca8;padding-bottom:12px;margin-bottom:12px}
 .ticket .en-tete .mini{width:56px;height:56px;border-radius:50%;overflow:hidden;margin:0 auto 8px}
 .ticket .en-tete .mini svg{display:block;width:100%;height:100%}
@@ -80,6 +82,7 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--bleu2)}
 .pourquoi h3{font:700 19px/1.25 var(--titre);margin:0 0 10px}
 .pourquoi p{margin:0 0 10px}
 .suite{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.suite [hidden]{display:none}
 .note{font-size:13px;color:var(--encre2);margin-top:22px;max-width:80ch}
 </style>
 </head>
@@ -114,7 +117,7 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--bleu2)}
 <section class="tickets-zone" aria-label="Les tickets de votre foyer">
   <div class="wrap">
     <h2>Votre ticket 2032</h2>
-    <p class="chapeau">Ce que gagnerait ou perdrait votre foyer en 2032, en euros d'aujourd'hui et par an, par rapport à une France où rien ne change. Touchez un ticket pour voir le pays qui va avec.</p>
+    <p class="chapeau">Ce que gagnerait ou perdrait votre foyer en 2032, en euros d'aujourd'hui et par an, par rapport à une France où rien ne change. <span id="chapeau-choix"></span></p>
     <div class="tickets" id="tickets"></div>
   </div>
 </section>
@@ -138,10 +141,10 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--bleu2)}
 <script src="commun/france.js"></script>
 <script src="commun/portraits.js"></script>
 <script src="commun/site.js"></script>
+<script src="commun/frise.js"></script>
 <script>
 {
 const F = FR, $ = s => document.querySelector(s), a = 2032;
-const SLUG = { arthaud: 'arthaud', glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
 const PERSONAS = [
   { nom: 'Aide-soignante, seule avec un enfant', rev: 1900, adultes: 1, ados: 0, enfants: 1 },
   { nom: 'Couple sans enfant', rev: 4000, adultes: 2, ados: 0, enfants: 0 },
@@ -150,7 +153,7 @@ const PERSONAS = [
   { nom: 'Étudiant', rev: 950, adultes: 1, ados: 0, enfants: 0 },
   { nom: 'Couple de cadres, deux enfants', rev: 8200, adultes: 2, ados: 1, enfants: 1 }
 ];
-const st = Object.assign({}, PERSONAS[1]); let persona = 1, ouvert = 'lfi';
+const st = Object.assign({}, PERSONAS[1]); let persona = 1, ouvert = FRISE.choisi; // ticket mis en avant : le candidat choisi dans la frise, sinon aucun
 const pluriel = (n, s, p) => n + ' ' + (n > 1 ? p : s);
 
 $('#personas').innerHTML = PERSONAS.map((p, i) => `<button data-i="${i}" aria-pressed="${i === persona}">${p.nom}<small>${F.fmt(p.rev, 0)} € par mois</small></button>`).join('');
@@ -198,15 +201,35 @@ function ticket(id) {
 }
 function tickets() {
   $('#tickets').innerHTML = F.CANDIDATS.map(c => `<article class="ticket${c.id === ouvert ? ' ouvert' : ''}" data-id="${c.id}" tabindex="0" aria-label="Ticket : ${c.prenom} ${c.nom}">${ticket(c.id)}</article>`).join('');
+  ouvrir();
+}
+// Le ticket du candidat choisi passe devant, les autres s'effacent ; sans candidat, tous au même niveau
+function ouvrir(defiler) {
+  const z = $('#tickets'); z.classList.toggle('avec-choix', !!ouvert);
+  z.querySelectorAll('.ticket').forEach(x => x.classList.toggle('ouvert', x.dataset.id === ouvert));
+  $('#chapeau-choix').innerHTML = ouvert ? 'Le ticket de <b>' + F.nomComplet(ouvert) + '</b> est mis en avant. Touchez un autre ticket, ou un autre portrait en haut de page, pour changer.' : '<b>Choisissez un candidat</b> en haut de page, ou touchez un ticket, pour voir le pays qui va avec.';
+  const t = ouvert && z.querySelector('.ticket[data-id="' + ouvert + '"]');
+  if (t && defiler !== false) z.scrollTo({ left: t.offsetLeft - z.offsetLeft - 4, behavior: defiler ? 'smooth' : 'auto' });
   pays();
 }
-$('#tickets').addEventListener('click', e => { const t = e.target.closest('.ticket'); if (!t) return; ouvert = t.dataset.id; document.querySelectorAll('.ticket').forEach(x => x.classList.toggle('ouvert', x === t)); pays(); if (e.target.closest('.plus')) $('#pays').scrollIntoView({ behavior: 'smooth' }); });
+$('#tickets').addEventListener('click', e => { const t = e.target.closest('.ticket'); if (!t) return; if (t.dataset.id !== ouvert) { ouvert = t.dataset.id; FRISE.choisir(ouvert, { silence: true }); ouvrir(false); } if (e.target.closest('.plus')) $('#pays').scrollIntoView({ behavior: 'smooth' }); });
+FRISE.quandChange(id => { ouvert = id; ouvrir(true); });
 $('#tickets').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.ticket')) e.target.closest('.ticket').click(); });
 
 function pays() {
-  const id = ouvert, c = F.QUI[id], d = dixieme(), k = 'd' + (d + 1);
+  const id = ouvert, d = dixieme(), k = 'd' + (d + 1), vr = kk => F.val('ref', kk, a);
+  $('#l-fiche').hidden = !id;
+  if (!id) { // aucun candidat choisi : la France sans changement, point de comparaison de tous les tickets
+    $('#pays-titre').textContent = 'La France sans changement, en 2032';
+    $('#pays-grille').innerHTML = [[F.pct(vr('u')), 'de chômage'], [F.pct(vr('infl')), "d'inflation en 2032"], [F.pct(vr('def')), 'de déficit public, en % du PIB'], [F.pct(vr('debt'), 0), 'de dette publique, en % du PIB']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+    $('#pays-pourquoi').innerHTML = `<div><h3>Le point de comparaison</h3><p>Une France où rien ne change : le budget 2027 prolongé à politique inchangée. Chaque ticket mesure ce que votre foyer gagnerait ou perdrait par rapport à elle.</p></div>
+      <div><h3>Et avec un candidat ?</h3><p>Choisissez un candidat en haut de page, ou touchez son ticket : vous verrez ici le pays que dessinerait son programme, et pourquoi votre ticket ressemble à ça.</p></div>`;
+    $('#l-prog').href = 'expliquer.html#programme'; $('#l-prog').textContent = 'Changer un programme';
+    return;
+  }
+  const c = F.QUI[id];
   $('#pays-titre').textContent = 'Le pays de ' + c.prenom + ' ' + c.nom + ', en 2032';
-  const v = kk => F.val(id, kk, a), vr = kk => F.val('ref', kk, a);
+  const v = kk => F.val(id, kk, a);
   const cases = [[F.spct(v('y')), "de richesse produite par rapport à une France sans changement"], [F.pct(v('u')), 'de chômage (' + F.pct(vr('u')) + ' sans changement)'],
     [F.pct(v('infl')), "d'inflation en 2032 (" + F.pct(vr('infl')) + ')'], [F.pct(v('debt'), 0), 'de dette publique (' + F.pct(vr('debt'), 0) + ')']];
   $('#pays-grille').innerHTML = cases.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
@@ -215,8 +238,8 @@ function pays() {
   $('#pays-pourquoi').innerHTML = `<div><h3>Pourquoi votre ticket ressemble à ça</h3>
     ${r.hausse.length ? '<p>' + P.haut + ' : ' + lst(r.hausse) + '.</p>' : ''}${r.baisse.length ? '<p>' + P.bas + ' : ' + lst(r.baisse) + '.</p>' : ''}</div>
     <div><h3>Et pour tout le monde</h3><p>${F.resume(id, a).slice(1).map(p => p.t).join(' ')}</p></div>`;
-  $('#l-fiche').href = 'index.html#' + SLUG[id];
-  $('#l-prog').href = 'expliquer.html?p=' + id + '#programme';
+  $('#l-fiche').href = FRISE.lien('index.html', id);
+  $('#l-prog').href = FRISE.lien('expliquer.html', id) + '#programme'; $('#l-prog').textContent = 'Changer ce programme';
 }
 maj();
 }

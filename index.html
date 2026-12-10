@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#0B0F2B">
 <style>
 /* ----- Galerie plein écran ----- */
-.hero{min-height:calc(100vh - var(--entete,58px));display:flex;flex-direction:column;justify-content:center;background:var(--blanc);padding:clamp(28px,5vh,56px) 0}
+.hero{min-height:calc(100vh - var(--h-entete,58px));display:flex;flex-direction:column;justify-content:center;background:var(--blanc);padding:clamp(28px,5vh,56px) 0}
 .hero[hidden]{display:none}
 .hero>.wrap{width:100%}
 .hero h1{font:800 clamp(56px,11vw,156px)/.84 var(--titre);letter-spacing:-.035em;margin:0;color:var(--bleu)}
@@ -32,22 +32,6 @@
 .portrait .parti{display:block;font-size:13.5px;color:var(--encre2);margin-top:2px}
 .raccourcis{margin-top:clamp(18px,3vh,32px);font-size:15px;color:var(--encre2)}
 .raccourcis a{margin-left:6px}
-
-/* ----- Bandeau des miniatures ----- */
-.bandeau{position:sticky;top:var(--entete,58px);z-index:30;background:var(--encre);color:#fff}
-.bandeau .wrap{display:flex;align-items:center;gap:14px;min-height:72px;overflow-x:auto}
-.bandeau .lab{font:800 20px/1 var(--titre);white-space:nowrap}
-.minis{display:flex;gap:10px}
-.mini{width:52px;height:52px;border-radius:50%;overflow:hidden;border:0;padding:0;cursor:pointer;flex:0 0 52px;box-shadow:0 0 0 2px rgba(255,255,255,.25);transition:transform .15s}
-.mini:hover{transform:scale(1.1)}
-.mini[aria-current=true]{box-shadow:0 0 0 3px var(--encre),0 0 0 6px var(--rouge)}
-.mini svg{display:block;width:100%;height:100%}
-.bandeau .nomc{font:700 17px/1.2 var(--titre);white-space:nowrap}
-.bandeau .tous{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;padding:7px 12px;cursor:pointer;font-size:14px;white-space:nowrap}
-@media (max-width:600px){.bandeau .nomc,.bandeau .tous{display:none}.bandeau .wrap{gap:8px;justify-content:space-between;min-height:62px}}
-@media (max-width:900px){.bandeau .lab{display:none}.mini{width:44px;height:44px;flex-basis:44px}}
-@media (max-width:600px){.minis{gap:5px}.mini{width:38px;height:38px;flex-basis:38px}}
-@media (max-width:380px){.minis{gap:4px}.mini{width:35px;height:35px;flex-basis:35px}} /* huit miniatures sur un écran de 360 px */
 
 /* ----- Fiche 2032 ----- */
 .fiche[hidden]{display:none}
@@ -124,12 +108,6 @@
 </section>
 
 <section class="fiche" id="fiche" hidden>
-  <div class="bandeau"><div class="wrap">
-    <span class="lab">La France de</span>
-    <div class="minis" id="minis" role="group" aria-label="Changer de candidat"></div>
-    <span class="nomc" id="nomc"></span>
-    <button class="tous" id="tous">Tous les candidats</button>
-  </div></div>
   <div class="wrap contenu" aria-live="polite">
     <header class="entete">
       <h2 id="f-nom"></h2>
@@ -170,39 +148,36 @@
 <script src="commun/france.js"></script>
 <script src="commun/portraits.js"></script>
 <script src="commun/site.js"></script>
+<script src="commun/frise.js"></script>
 <script>
 {
 const F = FR, $ = s => document.querySelector(s);
-// adresses lisibles : #melenchon, #le-pen…
-const SLUG = { arthaud: 'arthaud', glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
-const DE_SLUG = {}; Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
+// adresses lisibles : #melenchon, #le-pen… ; la frise des candidats (commun/frise.js) prend le relais une fois un candidat choisi
+const lien = (f, id) => FRISE.lien(f, id);
 let choisi = null, kPourquoi = 'y', capsule = 'niveau', vueEnt = 'taille';
 
 $('#galerie').innerHTML = F.CANDIDATS.map(c => `<button class="portrait" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}"><span class="cadre">${F.portrait(c.id)}</span><span class="nom">${c.prenom} ${c.nom}</span><span class="parti">${c.parti}</span></button>`).join('');
-$('#minis').innerHTML = F.CANDIDATS.map(c => `<button class="mini" data-id="${c.id}" title="${c.prenom} ${c.nom}" aria-label="${c.prenom} ${c.nom}">${F.portrait(c.id)}</button>`).join('');
-$('#galerie').addEventListener('click', e => { const b = e.target.closest('.portrait'); if (b) location.hash = SLUG[b.dataset.id]; });
-$('#minis').addEventListener('click', e => { const b = e.target.closest('.mini'); if (b) location.hash = SLUG[b.dataset.id]; });
-$('#tous').onclick = () => { history.pushState(null, '', location.pathname); route(); };
+$('#galerie').addEventListener('click', e => { const b = e.target.closest('.portrait'); if (b) location.hash = FRISE.slug(b.dataset.id); });
 
+// La page de garde (les portraits) n'a pas de frise ; la fiche d'un candidat l'affiche
 function route() {
-  const id = DE_SLUG[location.hash.slice(1)];
-  if (!id) { $('#hero').hidden = false; $('#fiche').hidden = true; choisi = null; return; }
-  $('#hero').hidden = true; $('#fiche').hidden = false;
-  if (id !== choisi) { choisi = id; rendre(); }
-  window.scrollTo(0, 0);
+  const id = FRISE.idDe(location.hash.slice(1));
+  if (!id) { $('#hero').hidden = false; $('#fiche').hidden = true; choisi = null; FRISE.montrer(false); return; }
+  $('#hero').hidden = true; $('#fiche').hidden = false; FRISE.montrer(true);
+  if (id !== choisi) { choisi = id; rendre(); window.scrollTo(0, 0); }
 }
 window.addEventListener('hashchange', route);
+FRISE.quandChange(id => { if (!id) { route(); window.scrollTo(0, 0); } }); // « Sans changement » : retour aux portraits
 
 function rendre() {
   const c = F.QUI[choisi];
-  document.querySelectorAll('.mini').forEach(b => b.setAttribute('aria-current', b.dataset.id === choisi));
-  $('#nomc').textContent = c.prenom + ' ' + c.nom;
   $('#f-nom').innerHTML = '<small>La France de</small>' + c.prenom + ' ' + c.nom;
   $('#f-titre').textContent = F.titre(choisi);
   const av = F.avertissement(choisi, 2032), ea = $('#f-avert'); ea.hidden = !av;
-  if (av) ea.innerHTML = '<b>Hypothèse forte</b>' + av.texte + (av.sans ? ' Sans elle, en 2032 : richesse produite ' + F.spct(av.sans.y) + ', chômage ' + F.pct(av.sans.u) + ', dette ' + F.pct(av.sans.debt, 0) + '. Pour la retirer, décochez-la dans <a href="expliquer.html?p=' + choisi + '#programme">Changer le programme</a>.' : '');
+  if (av) ea.innerHTML = '<b>Hypothèse forte</b>' + av.texte + (av.sans ? ' Sans elle, en 2032 : richesse produite ' + F.spct(av.sans.y) + ', chômage ' + F.pct(av.sans.u) + ', dette ' + F.pct(av.sans.debt, 0) + '. Pour la retirer, décochez-la dans <a href="' + lien('expliquer.html', choisi) + '#programme">Changer le programme</a>.' : '');
   faits(); boutonsK(); pourquoi(); onglets(); montrer();
-  $('#p-expl').href = 'expliquer.html?p=' + choisi + '#machine';
+  $('#p-expl').href = lien('expliquer.html', choisi) + '#machine';
+  ['pour-vous', 'comparer'].forEach(p => { const a = document.querySelector('.porte[href^="' + p + '"]'); if (a) a.href = lien(p + '.html', choisi); });
 }
 function faits() {
   const id = choisi, a = 2032, y = F.val(id, 'y', a), by = F.bande(id, 'y', a), ph = F.resume(id, a), b10 = F.groupe(id, 'bas10', a);
@@ -283,7 +258,7 @@ function montrer() {
       <div class="txt"><h4>Et après 2032 ?</h4>
       <p>Au-delà du mandat, personne ne sait vraiment. Le modèle propose deux lectures : une économie tirée par l'offre (ce que les entreprises peuvent produire) et une économie tirée par la demande (ce que les ménages, l'État et l'étranger achètent).</p>
       <p>La zone colorée montre l'écart entre ces lectures et le rendement plus ou moins bon des mesures. Après 2032, le graphique passe en pointillés : c'est une tendance, calculée comme si les mesures restaient en place, pas une prévision. En 2037, la <span class="mot" data-g="fourchette" tabindex="0">fourchette</span> irait de <b>${F.spct(b[F.A.indexOf(2037)][0])}</b> à <b>${F.spct(b[F.A.indexOf(2037)][1])}</b>.</p>
-      <p><a class="suite" href="expliquer.html?p=${id}#machine">Comprendre comment le modèle calcule</a></p></div>`;
+      <p><a class="suite" href="${lien('expliquer.html', id)}#machine">Comprendre comment le modèle calcule</a></p></div>`;
     F.courbes($('#g1'), { series: [{ nom: nomC, data: s('y'), role: 'focus' }, { nom: 'Sans changement', data: ref('y'), role: 'ref' }], bande: b, unite: '%', hauteur: 280, zero: true, signe: true });
   }
 }

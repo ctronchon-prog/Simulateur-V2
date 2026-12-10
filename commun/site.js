@@ -15,9 +15,11 @@ h.innerHTML = '<div class="wrap"><a class="marque" href="index.html"><i aria-hid
   '<nav class="onglets-site" aria-label="Rubriques">' + PAGES.map(p => '<a href="' + p[0] + '"' + (p[2] === ici ? ' aria-current="page"' : '') + '><span class="long">' + p[1] + '</span><span class="court">' + p[3] + '</span></a>').join('') + '</nav></div>';
 document.body.insertBefore(h, document.body.firstChild);
 if (!document.querySelector('link[rel=icon]')) { const ic = document.createElement('link'); ic.rel = 'icon'; ic.href = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><rect width="10" height="20" fill="#1B2A8F"/><rect x="10" width="10" height="20" fill="#F4F5F9"/><rect x="20" width="10" height="20" fill="#D12F23"/></svg>'); document.head.appendChild(ic); }
-// hauteur réelle de l'en-tête, pour ce qui reste collé en haut de page (bandeau des miniatures, colonnes)
-const hauteur = () => document.documentElement.style.setProperty('--entete', h.offsetHeight + 'px');
+// hauteur réelle de l'en-tête (onglets et frise des candidats), pour ce qui reste collé en haut de page (colonnes, résultat)
+// --h-entete : sa hauteur ; --h-vu : ce qu'il occupe à l'écran (0 quand il est caché parce qu'on descend dans la page)
+const hauteur = () => document.documentElement.style.setProperty('--h-entete', h.offsetHeight + 'px');
 hauteur(); window.addEventListener('resize', hauteur); if (document.fonts) document.fonts.ready.then(hauteur);
+if (window.ResizeObserver) new ResizeObserver(hauteur).observe(h);
 const f = document.createElement('footer'); f.className = 'pied-site';
 f.innerHTML = '<div class="wrap"><div><p>Les programmes sont saisis par extrapolation à partir de ce que les candidats ont publié : ce ne sont pas des chiffrages officiels. Tous les résultats sont des projections, comparées à une France où rien ne change (budget 2027 prolongé).</p>' +
   '<p>Construit par un journaliste économique avec Claude, l\'intelligence artificielle d\'Anthropic. <a href="expliquer.html#coulisses">Comment on l\'a construit</a></p></div>' +
@@ -40,5 +42,5 @@ new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') typ
 // Lien d'évitement pour le clavier
 { const m = document.querySelector('main') || document.querySelector('.hero') || document.querySelector('section'); if (m) { if (!m.id) m.id = 'contenu'; const ev = document.createElement('a'); ev.className = 'evitement'; ev.href = '#' + m.id; ev.textContent = 'Aller au contenu'; document.body.prepend(ev); } }
 document.documentElement.dataset.page = ici;
-window.SITE = { NOM_SITE };
+window.SITE = { NOM_SITE, hauteur };
 })();

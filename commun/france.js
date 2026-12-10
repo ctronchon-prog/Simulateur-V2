@@ -264,7 +264,7 @@ function fourchettes(el, items, o) {
     if (o.ref !== undefined) { sv('line', { x1: X(o.ref), x2: X(o.ref), y1: m.t - 4, y2: H - m.b, stroke: css(el, '--fr-ref', '#8a8fa3'), 'stroke-dasharray': '4 3', 'stroke-width': 1.5 }, s); }
     items.forEach((it, j) => {
       const y = m.t + rowH * j + rowH / 2, f = o.focus === it.id, col = f ? css(el, '--fr-focus', '#2E49C8') : css(el, '--fr-pt', '#3b3f55');
-      const g = sv('g', { class: 'fr-row' + (f ? ' is-f' : '') }, s);
+      const g = sv('g', { class: 'fr-row' + (f ? ' is-f' : ''), opacity: o.focus && !f ? 0.5 : 1 }, s); // un candidat choisi : les autres passent en retrait
       const t = sv('text', { x: m.l - 10, y: y + 4, 'text-anchor': 'end', class: 'fr-lab' + (f ? ' fr-lab-f' : '') }, g); t.textContent = it.nom;
       if (it.lo !== undefined) sv('line', { x1: X(it.lo), x2: X(it.hi), y1: y, y2: y, stroke: col, 'stroke-width': f ? 6 : 4, 'stroke-linecap': 'round', opacity: 0.28 }, g);
       sv('circle', { cx: X(it.v), cy: y, r: f ? 7 : 5.5, fill: col, stroke: css(el, '--fr-surface', '#fff'), 'stroke-width': 2 }, g);
