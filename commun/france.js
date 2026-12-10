@@ -15,6 +15,7 @@ const CANDIDATS = [
   { id: 'lisnard', prenom: 'David', nom: 'Lisnard', parti: 'Nouvelle Énergie', ini: 'DL' },
   { id: 'lfi', prenom: 'Jean-Luc', nom: 'Mélenchon', parti: 'La France insoumise', ini: 'JLM' },
   { id: 'philippe', prenom: 'Édouard', nom: 'Philippe', parti: 'Horizons', ini: 'ÉP' },
+  { id: 'roussel', prenom: 'Fabien', nom: 'Roussel', parti: 'Parti communiste français', ini: 'FR' },
   { id: 'villepin', prenom: 'Dominique', nom: 'de Villepin', parti: 'La France humaniste', ini: 'DV' }
 ];
 const REPERES = []; // repère Avant-garde retiré du site le 3 décembre 2026

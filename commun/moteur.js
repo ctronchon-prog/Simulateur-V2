@@ -319,7 +319,7 @@ function baseline(P) {
 }
 
 /* ---------- Accumulateur d'impulsions ---------- */
-const CH = ['G', 'Ig', 'pInd', 'pE', 'firmMargin', 'ucost', 'ieff', 'smic', 'lfs', 'tfp', 'nairu', 'jobs', 'gjobs', 'wd', 'pen', 'eur', 'spread', 'cspread', 'eq', 'cshock', 'ieshock', 'ihshock', 'xshock', 'kdes', 'ecb', 'conf', 'tariff', 'emp', 'wshock', 'defDem', 'tour', 'agri', 'tech', 'attr', 'isAmt', 'isGe', 'prodAmt', 'cotLowAmt', 'eduCum', 'mImp', 'idxw', 'hrs', 'csave', 'lfsA', 'Gw', 'ppbI', 'ppbD', 'wDE', 'wIT', 'wES', 'wUS', 'wCN', 'term', 'qe', 'tpi', 'iaJ', 'tfpIA'];
+const CH = ['G', 'Ig', 'pInd', 'pE', 'firmMargin', 'ucost', 'ieff', 'smic', 'lfs', 'tfp', 'nairu', 'jobs', 'gjobs', 'wd', 'pen', 'eur', 'spread', 'cspread', 'eq', 'cshock', 'ieshock', 'ihshock', 'xshock', 'kdes', 'ecb', 'conf', 'tariff', 'emp', 'wshock', 'defDem', 'tour', 'agri', 'tech', 'attr', 'isAmt', 'isGe', 'prodAmt', 'cotLowAmt', 'eduCum', 'mImp', 'idxw', 'hrs', 'csave', 'lfsA', 'Gw', 'ppbI', 'ppbD', 'wDE', 'wIT', 'wES', 'wUS', 'wCN', 'term', 'qe', 'tpi', 'iaJ', 'tfpIA', 'natD'];
 function newImp() {
   const I = { hh: D.dec.rdb.map(() => Z()), hhA: Z(), hhR: Z(), bar: {}, rev: {}, spend: {}, sub: { etat: Z(), ct: Z(), secu: Z() }, br: {}, sec: {} };
   // sec : chocs propres à un secteur (% de sa valeur ajoutée), répartis ensuite pour que la somme redonne le PIB ; secK : emplois (milliers) placés directement dans un secteur
@@ -379,6 +379,7 @@ const LEVERS = [
   { id: 'age', g: 'Travail et salaires', nom: 'Âge légal de départ à la retraite', unit: 'an', y: 5, min: -4, max: 4, step: 0.25, sens: 1, supply: 1, slow: 6, fx: (A, u, P, c) => { const m = 8 * u * c.idx * c.r; A.spend('presta', -m, { secu: .85, etat: .15 }, { vie: .62, comp: .23 }); A.hh(dc.pens, -m, 0); const b = 3 * u * c.idx; A.spend('presta', b, { secu: .8, ct: .2 }, { une: .5, mal: .3 }); A.hh(dc.ben, b, .9); A.add('lfs', 0.7 * u * c.sup); A.add('lfsA', 0.7 * u * c.sup); } },
   { id: 'hours', g: 'Travail et salaires', nom: 'Durée effective du travail (baisse : salaire mensuel maintenu ; hausse : heures payées ; 39 h légales valent +2 à +3 %)', unit: '%', y: 0, min: -12, max: 8, step: 0.5, sens: 0, supply: 1, fx: (A, u, P, c) => { A.add('hrs', (1 - P.rttProd) * u); A.add('wshock', u > 0 ? (1 - P.rttProd) * u : u * (1 - P.rttComp)); } },
   { id: 'idxsal', g: 'Travail et salaires', nom: 'Indexation des salaires sur les prix (échelle mobile)', unit: '%', y: 0, min: 0, max: 100, step: 10, sens: 0, fx: (A, u) => { A.add('idxw', u); } },
+  { id: 'salpriv', g: 'Travail et salaires', nom: 'Hausse des salaires du privé décidée ou négociée, au-delà du SMIC (choc de niveau)', unit: '%', y: 0, min: 0, max: 15, step: 0.5, sens: 0, fx: (A, u) => { A.add('wshock', u); } },
   { id: 'chom', g: 'Travail et salaires', nom: 'Assurance chômage, générosité', unit: 'Md€', y: 1, min: -15, max: 15, step: 0.5, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('presta', m, { secu: 1 }, { une: 1 }); A.hh(dc.jobs, m, 1); A.add('nairu', 0.04 * u); } },
   { id: 'migr', g: 'Travail et salaires', nom: 'Solde migratoire', unit: 'milliers/an', y: 0, min: -200, max: 300, step: 10, sens: 0, cumul: 1, fx: (A, u, P, c) => { A.add('lfs', 0.0018 * u); A.spend('fonct', 0.006 * u * c.idx, { etat: .5, ct: .3, secu: .2 }, { mal: .2 }); A.add('G', 0.006 * u); A.add('cshock', (P.demLed || 0) * P.migrC * 0.0015 * u); } },
   // Dépenses publiques
@@ -399,6 +400,7 @@ const LEVERS = [
   // Investissement hors budget et prix
   { id: 'ppb', g: 'Investissement hors budget et prix', nom: "Financements d'un pôle public bancaire (hors budget)", unit: 'Md€', y: 0, min: 0, max: 200, step: 5, sens: 0, fx: (A, u, P, c) => { const ue = P.ppbCap > 0 ? P.ppbCap * (1 - Math.exp(-u / P.ppbCap)) : u; A.add('ieff', P.ppbAdd * c.sup * ue / (D.Y0 * D.sh.Ie * 1.027) * 100); A.add('ppbI', P.ppbAdd * c.sup * ue); A.add('ppbD', P.ppbDebt / 100 * u * c.idx); A.spend('subv', P.ppbLoss / 100 * u * c.idx, { etat: 1 }); } },
   { id: 'prixbloc', g: 'Investissement hors budget et prix', nom: 'Blocage de prix pris sur les marges (carburants, première nécessité)', unit: 'Md€', y: 0, min: 0, max: 40, step: 1, sens: 0, fx: (A, u, P, c) => { const m = u * c.idx, a = P.pbCap > 0 ? P.pbCap * (1 - Math.exp(-u / P.pbCap)) : u; A.add('pE', -0.8 * m / (1650 * c.idx) * 100); A.add('firmMargin', -a * c.idx); if (u - a > 0) A.spend('subv', (u - a) * c.idx, { etat: 1 }); A.rev('tva', -0.167 * m, TVA_SPLIT, { mal: .25 }); A.add('ieff', -0.05 * a); } },
+  { id: 'natio', g: 'Investissement hors budget et prix', nom: "Nationalisation payée en titres de dette (dette en plus, une fois, sans effet sur le déficit ; dividendes et intérêts à saisir à part)", unit: 'Md€', y: 0, min: 0, max: 300, step: 5, sens: 0, fx: (A, u, P, c) => { A.add('natD', u * c.idx); } },
   // International
   { id: 'tariff', g: 'International', nom: 'Droits de douane aux frontières', unit: 'pt', y: 0, min: 0, max: 30, step: 1, sens: 0, fx: (A, u) => { A.add('tariff', u); } },
   { id: 'eu', g: 'International', nom: 'Contribution au budget européen', unit: 'Md€', y: 1, min: -15, max: 10, step: 0.5, sens: -1, fx: (A, u, P, c) => { A.spend('autres', u * c.idx * c.r); } }
@@ -1033,8 +1035,9 @@ function simulate(P, B, I, opt) {
     const Dd = S.Dd + dDef;
     const pgdp = p - 0.9 * P.aM * pm - (S.pEc + dpE) * 0.5;
     const Yn = B.Yn[t] * (1 + y / 100) * (1 + pgdp / 100);
-    const pp = S.pp * 0.9 + I.ppbD[t]; // prêts du pôle public bancaire comptés dans la dette, si le réglage le demande
-    const defMd = B.def[t] + dDef, debtMd = B.D[t] + Dd + pp;
+    const pp = S.pp * 0.9 + I.ppbD[t];
+    const nat = (S.nat || 0) + I.natD[t]; // titres remis aux actionnaires d'entreprises nationalisées : dette permanente, sans effet sur le déficit // prêts du pôle public bancaire comptés dans la dette, si le réglage le demande
+    const defMd = B.def[t] + dDef, debtMd = B.D[t] + Dd + pp + nat;
     // ----- Potentiel
     const k = S.k * 0.93 + 0.07 * (ie + crIe / B.Ie[t] * 100) - I.kdes[t];
     const kpub = S.kpub * 0.97 + dIg / (0.9 * Yb) * 100 - I.kdes[t] * 0.5;
@@ -1156,7 +1159,7 @@ function simulate(P, B, I, opt) {
     S.euOk = !(R.def[t] > 3 && R.effort[t] < 0.5); // condition du bouclier pour l'année suivante
     S.sanc = sancNext; S.cD = cDn.slice(); S.cO = cOth; S.c = c; S.ie = ie; S.ih = ih; S.x = x; S.p = p; S.pht = pht; S.pEc += dpE; S.w = w; S.e = e; S.jd = jd; S.k = k; S.kpub = kpub; S.hyst = hyst;
     S.DhDev = DhDev; S.DfDev = DfDev; S.rH = rH; S.rF = rF;
-    S.part = partNow; S.hOut = hOut; S.keep = keepPct; S.tarE = tarE; S.pp = pp; S.ulc = ulcNow; S.debtLvl = R.debt[t]; S.nh = S.nh + lam * P.demNairu * (du - nairu - S.nh); S.caDev = R.ca[t] - (B.bal[t] + otherInc - nrS * B.int[t] / B.Yn[t] * 100);
+    S.part = partNow; S.hOut = hOut; S.keep = keepPct; S.tarE = tarE; S.pp = pp; S.nat = nat; S.ulc = ulcNow; S.debtLvl = R.debt[t]; S.nh = S.nh + lam * P.demNairu * (du - nairu - S.nh); S.caDev = R.ca[t] - (B.bal[t] + otherInc - nrS * B.int[t] / B.Yn[t] * 100);
     S.y = y; S.ym = ym; S.dpi = dpi; S.iavg = iavgDev; S.Dd = Dd; S.debtR = R.debt[t] - B.D[t] / B.Yn[t] * 100; S.defR = R.def[t] - B.def[t] / B.Yn[t] * 100;
     S.rr = lend - 0.3 * (dpi - dpE - dpInd); S.rrl = rl - 0.3 * (dpi - dpE - dpInd); S.pm = pm; S.comp = comp; S.dcs = dcs; S.ebe = ebe; S.ystar = ystar; S.tfpE = tfpP;
     prev = { C: B.C[t] + c, Ie: B.Ie[t] + dIe, X: B.X[t] + dX, M: B.M[t] + dM, Yr, paDev };

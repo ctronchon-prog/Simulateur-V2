@@ -46,6 +46,8 @@
 .bandeau .tous{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;padding:7px 12px;cursor:pointer;font-size:14px;white-space:nowrap}
 @media (max-width:600px){.bandeau .nomc,.bandeau .tous{display:none}.bandeau .wrap{gap:8px;justify-content:space-between;min-height:62px}}
 @media (max-width:900px){.bandeau .lab{display:none}.mini{width:44px;height:44px;flex-basis:44px}}
+@media (max-width:600px){.minis{gap:6px}.mini{width:42px;height:42px;flex-basis:42px}}
+@media (max-width:380px){.mini{width:39px;height:39px;flex-basis:39px}} /* sept miniatures sur un écran de 360 px */
 
 /* ----- Fiche 2032 ----- */
 .fiche[hidden]{display:none}
@@ -169,7 +171,7 @@
 {
 const F = FR, $ = s => document.querySelector(s);
 // adresses lisibles : #melenchon, #le-pen…
-const SLUG = { glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', villepin: 'villepin' };
+const SLUG = { glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
 const DE_SLUG = {}; Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
 let choisi = null, kPourquoi = 'y', capsule = 'niveau', vueEnt = 'taille';
 

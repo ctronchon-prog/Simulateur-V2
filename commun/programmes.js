@@ -1,5 +1,5 @@
-/* Programmes par défaut de la maquette : LFI, RN, Philippe, Lisnard, Villepin et Glucksmann (extrapolations), le repère Avant-garde, deux exemples fictifs.
-   LFI, RN et les exemples sont repris de la maquette publiée le 11 novembre 2026 ; Philippe et Lisnard ont été ajoutés le 16 novembre 2026, Villepin le 21 novembre 2026, Glucksmann le 7 décembre 2026,
+/* Programmes par défaut de la maquette : LFI, RN, Philippe, Lisnard, Villepin, Glucksmann et Roussel (extrapolations), le repère Avant-garde, deux exemples fictifs.
+   LFI, RN et les exemples sont repris de la maquette publiée le 11 novembre 2026 ; Philippe et Lisnard ont été ajoutés le 16 novembre 2026, Villepin le 21 novembre 2026, Glucksmann le 7 décembre 2026, Roussel le 10 décembre 2026,
    le pseudo-programme tiré du rapport de l'Institut Avant-garde le 26 novembre 2026. */
 (function (root) {
 'use strict';
@@ -239,6 +239,42 @@ const glucksmannProg = () => ({ id: 'glucksmann', name: 'Glucksmann · Place pub
   { sec: 'Hors budget et prix', lever: 'ppb', value: 10, start: 2028, ramp: 3, nom: "Épargne des Français orientée vers l'industrie : fonds régionaux au capital d'entreprises, prêts facilités", src: 'e' },
   { lever: 'prixbloc', value: 0.5, start: 2028, ramp: 1, nom: 'Outre-mer : prix des produits de première nécessité plafonnés', src: 'e' }
 ] });
+const ROUSSEL_DESC = "Extrapolation, pas un chiffrage officiel. Fabien Roussel (PCF), candidat depuis le 6 septembre 2026, n'a pas encore publié de programme complet. La maquette reprend ce qu'il a annoncé pour 2027 depuis le congrès de juillet 2026 : rapport au Conseil national du 21 août, Fête de l'Humanité du 12 septembre, interviews de septembre à décembre. Il chiffre lui-même quelques mesures : SMIC à 2 200 € brut, +300 € nets pour les salaires sous 3 000 € nets, point d'indice +30 %, TVA à 5,5 % sur les carburants, le gaz et l'électricité, 200 000 logements sociaux par an, 90 000 enseignants, Anah à 25 Md€ par an. Le reste reçoit un ordre de grandeur calé sur les chiffrages de son programme de 2022 (Institut Montaigne, iFRAP), seulement pour les mesures qu'il a reprises en 2026. Trois mesures de 2022 non redites sont gardées et signalées : semaine de 32 heures, pension minimale, fin des exonérations de cotisations patronales. La nationalisation de TotalEnergies est comptée en dette (178 Md€ payés en obligations), avec les dividendes perçus par l'État. Mesures d'urgence dès juillet 2027, le reste avec la première loi de finances (2028).";
+const rousselProg = () => ({ id: 'roussel', name: 'Roussel · PCF (extrapolation)', desc: ROUSSEL_DESC, measures: [
+  { sec: 'Salaires et pouvoir d\'achat', lever: 'smic', value: 17.8, start: 2027, ramp: 1, nom: 'SMIC à 2 200 € brut (+17,8 % sur 1 867 €), dès juillet 2027', src: 'c' },
+  { lever: 'salpriv', value: 7, start: 2027, ramp: 2, nom: '+300 € nets pour tous les salaires du privé sous 3 000 € nets : masse salariale privée +9 % avec le SMIC, dont +7 % saisis ici (le reste vient de la diffusion du SMIC)', src: 'c' },
+  { lever: 'idxsal', value: 100, start: 2027, ramp: 1, nom: "Indexation de tous les salaires sur l'inflation (échelle mobile, sur le modèle belge)", src: 'm' },
+  { lever: 'gpoint', value: 15, start: 2027, ramp: 1, nom: "Point d'indice des fonctionnaires : +30 % en deux fois, première moitié en juillet 2027", src: 'c' },
+  { lever: 'gpoint', value: 15, start: 2028, ramp: 1, nom: "Point d'indice des fonctionnaires : seconde moitié en 2028", src: 'c' },
+  { lever: 'pens', value: 0.75, start: 2027, ramp: 1, nom: 'Pensions augmentées, pas de gel ni de sous-indexation (≈ 3 Md€)', src: 'e' },
+  { lever: 'benlow', value: 4, start: 2028, ramp: 2, nom: 'Pension minimale de 1 200 € nets pour une carrière complète (programme 2022, non redit en 2026)', src: 'e' },
+  { sec: 'Retraites', lever: 'age', value: -0.75, chiffre: 9, start: 2027, ramp: 1, nom: "Abrogation de la retraite à 64 ans : 9 mois de moins dès 2027 (âge gelé à 62 ans et 9 mois jusqu'en 2028)", src: 'm' },
+  { lever: 'age', value: -1.25, start: 2029, ramp: 4, nom: "Retour à 62 ans : écart porté à 2 ans d'ici 2032, à mesure que l'âge aurait dû monter", src: 'm' },
+  { lever: 'age', value: -2, chiffre: 20, start: 2028, ramp: 5, nom: 'De 62 à 60 ans, avec 40 annuités (CNews, 2 octobre 2026 ; projet détaillé non présenté)', src: 'm' },
+  { sec: 'Prélèvements', lever: 'isf', value: 3.3, start: 2028, ramp: 1, nom: "Impôt sur la fortune rétabli, avec un volet climatique, à la place de l'IFI (5,5 Md€ moins 2,2)", src: 'e' },
+  { lever: 'succ', value: 3, start: 2028, ramp: 2, nom: 'Héritages : exonérés sous 200 000 €, plus taxés au-dessus (droits payés dans les six mois du décès : moitié en 2028)', src: 'e' },
+  { custom: 1, canal: 'c_revfin', montant: 10, eff: [20, 100, 150], start: 2028, ramp: 2, nom: 'Cotisations sur les revenus financiers et les dividendes, pour la Sécurité sociale et les retraites', src: 'e' },
+  { lever: 'isge', value: 3, start: 2028, ramp: 2, nom: 'Prélèvement à la source sur les bénéfices des multinationales avant leur sortie du territoire', src: 'e' },
+  { custom: 1, canal: 'c_fraude', montant: 3, eff: [50, 100, 110], start: 2028, ramp: 3, nom: 'Fraude fiscale pénalisée (prison, fin des transactions)', src: 'e' },
+  { lever: 'cotlow', value: 22, start: 2028, ramp: 5, nom: 'Fin progressive des exonérations de cotisations patronales (programme 2022, non redit en 2026 ; 22 Md€ selon l\'iFRAP)', src: 'e' },
+  { sec: 'Énergie', lever: 'accise', value: -7, start: 2027, ramp: 1, nom: 'TVA sur les carburants de 20 % à 5,5 % (−30 centimes par litre selon le candidat ; taux réduit non prévu par la directive européenne)', src: 'c' },
+  { lever: 'accise', value: -6.5, start: 2027, ramp: 1, nom: "TVA sur le gaz et l'électricité à 5,5 %", src: 'c' },
+  { lever: 'prixbloc', value: 4, start: 2027, ramp: 1, nom: "Certificats d'économie d'énergie supprimés sur l'essence (−15 centimes par litre selon le candidat) : moins d'argent pour les travaux d'économies d'énergie", src: 'm' },
+  { sec: 'Nationalisations', lever: 'natio', value: 178, start: 2028, end: 2028, ramp: 1, nom: "TotalEnergies nationalisée (et Rubis) : 178 Md€ payés en obligations d'État indexées sur le Livret A, petits porteurs indemnisés sans perte", src: 'm' },
+  { custom: 1, canal: 'c_revfin', montant: 4, eff: [0, 100, 125], start: 2028, ramp: 1, nom: "Dividendes de TotalEnergies perçus par l'État (≈ 7,5 Md€), moins les intérêts des obligations (≈ 3,5 Md€) ; à zéro si les marges sur les carburants baissent", src: 'e' },
+  { lever: 'natio', value: 40, start: 2028, end: 2028, ramp: 1, nom: "Pôle public de l'énergie : rachat du capital d'Engie que l'État ne détient pas", src: 'e' },
+  { custom: 1, canal: 'c_revfin', montant: 1.8, eff: [50, 100, 110], start: 2028, ramp: 1, nom: "Dividendes d'Engie perçus par l'État, moins les intérêts des obligations", src: 'e' },
+  { sec: 'Logement, industrie, crédit', lever: 'ipub', value: 4, start: 2028, ramp: 3, nom: '200 000 logements sociaux par an : aides publiques (subventions, TVA réduite, taxe foncière)', src: 'm' },
+  { lever: 'ppb', value: 15, start: 2028, ramp: 3, nom: '200 000 logements sociaux par an : prêts sur fonds d\'épargne (Livret A) aux bailleurs', src: 'e' },
+  { lever: 'ipub', value: 21, start: 2028, ramp: 3, nom: 'Anah portée à 25 Md€ par an (+21) : un million de rénovations complètes et deux millions de pompes à chaleur par an', src: 'c' },
+  { lever: 'benlow', value: 2, start: 2028, ramp: 2, nom: "Voitures électriques fabriquées en France : jusqu'à 10 000 € d'aide, leasing social d'un million de véhicules", src: 'e' },
+  { lever: 'subv', value: 3, start: 2028, ramp: 2, nom: 'Grande banque nationalisée (pôle public) : prêts à taux bonifiés, nuls ou négatifs (rachat non saisi : la banque n\'est pas nommée)', src: 'e' },
+  { sec: 'Services publics et temps de travail', lever: 'gjobs', value: 90, start: 2027, ramp: 5, nom: '90 000 enseignants recrutés et formés', src: 'c' },
+  { lever: 'sante', value: 5, start: 2028, ramp: 3, nom: 'Sécurité sociale à 100 % : effet net (ménages sans complémentaire, restes à charge) ; le transfert des complémentaires vers la Sécu (≈ 25 Md€ de cotisations contre autant de primes en moins) est neutre et non saisi', src: 'e' },
+  { lever: 'def', value: -10, start: 2028, ramp: 5, nom: '« Plus de Sécu, moins d\'obus » : budget de la défense gelé au niveau de 2027', src: 'e' },
+  { lever: 'hours', value: -8.6, start: 2028, ramp: 5, nom: 'Semaine de 32 heures sans baisse de salaire (programme 2022, non redit en 2026), négociée sur le quinquennat', src: 'e' },
+  { lever: 'gjobs', value: 330, start: 2028, ramp: 5, nom: '32 heures dans la fonction publique : embauches pour garder le service (60 % des heures perdues, le reste en gains de productivité)', src: 'e' }
+] });
 const AVANTGARDE_DESC = "Pas un candidat : un repère. Pseudo-programme tiré du rapport « L'ajustement sans les larmes » de l'Institut Avant-garde (juin 2026, dirigé par Cyprien Batut et Alexis Guillaume), think tank non partisan. Le rapport chiffre près d'une centaine de mesures, étalées sur sept ans (2026-2032), en trois scénarios : 157, 137 et 113 Md€ d'effort (5,1, 4,5 et 3,7 % du PIB). La maquette reprend le plus ambitieux, mesure par mesure, avec les montants des tableaux du rapport, et ramasse l'ajustement sur le quinquennat : de la loi de finances 2028 à celle de 2032, par cinquièmes égaux, soit environ 1 point de PIB par an au lieu de 0,7. Décocher les deux lignes « scénario 1 seulement » (impôt sur le revenu à 14 tranches, CVAE de 2021) donne le scénario 2. Le scénario 3 ne peut pas être reconstitué : le rapport ne dit pas quelles recettes il retire. Les tableaux additionnent 150 Md€, pas 157 : l'écart n'est pas ventilé par le rapport et n'est pas saisi. Les dépenses nouvelles que le rapport propose sans les compter dans son effort (bouclier sanitaire, éducation, SMIC) figurent à la fin, décochées.";
 const avantgardeProg = () => ({ id: 'avantgarde', name: "Avant-garde · L'ajustement sans les larmes (repère)", desc: AVANTGARDE_DESC, measures: [
   { sec: 'Retraites : 9,8 Md€', ass: 'a_pens', lo: 1500, hi: null, marg: 0, taux: 1.5, chiffre: 4.4, start: 2028, ramp: 5, nom: "Abattement de 10 % sur les pensions supprimé pour le calcul de l'impôt sur le revenu (4,4 à 5 Md€)", src: 'c' },
@@ -299,8 +335,8 @@ const exampleProgs = () => [
     { lever: 'gfonct', value: -20, start: 2027, ramp: 3 }, { lever: 'pens', value: -1, start: 2028, ramp: 1 },
     { lever: 'age', value: 1, start: 2028, ramp: 1 }, { lever: 'prodtax', value: -10, start: 2028, ramp: 2 }, { lever: 'cotlow', value: -8, start: 2028, ramp: 1 },
     { custom: 1, nom: "Réforme de l'État, gains d'efficacité", canal: 'c_eco', montant: 15, eff: [30, 60, 100], start: 2028, ramp: 4 }] },
-  lfiProg(), rnProg(), philippeProg(), lisnardProg(), villepinProg(), glucksmannProg(), avantgardeProg()
+  lfiProg(), rnProg(), philippeProg(), lisnardProg(), villepinProg(), glucksmannProg(), rousselProg(), avantgardeProg()
 ];
-const API = { copyBar, lfiProg, rnProg, philippeProg, lisnardProg, villepinProg, glucksmannProg, avantgardeProg, exampleProgs };
+const API = { copyBar, lfiProg, rnProg, philippeProg, lisnardProg, villepinProg, glucksmannProg, rousselProg, avantgardeProg, exampleProgs };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PROGRAMMES = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
