@@ -20,8 +20,8 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 
 | Fichier | Rôle |
 |---|---|
-| `commun/moteur.js`, `commun/programmes.js` | Modèle du site actuel (commit 3211b5c, 2 décembre 2026) ; `programmes.js` recopié le 10 décembre 2026 avec le programme Roussel ; `moteur.js` : leviers « salaires du privé » et « nationalisation » ajoutés le 10 décembre 2026 |
-| `commun/resultats.js` | Résultats précalculés pour les sept candidats (généré, ne pas modifier) |
+| `commun/moteur.js`, `commun/programmes.js` | Modèle du site actuel (commit 3211b5c, 2 décembre 2026) ; `programmes.js` recopié le 10 décembre 2026 avec les programmes Roussel et Arthaud ; `moteur.js` : leviers « salaires du privé », « nationalisation », « SMIC sans allègements », « interdiction des licenciements », « très forte hausse de l'impôt sur les sociétés » et « réaction des marchés » ajoutés le 10 décembre 2026 |
+| `commun/resultats.js` | Résultats précalculés pour les huit candidats (généré, ne pas modifier) |
 | `commun/france.js` | Lecture des résultats, phrases de résumé, glossaire, graphiques |
 | `commun/portraits.js` | Portraits dessinés des candidats |
 | `commun/site.css`, `commun/site.js` | Styles, en-tête, onglets, pied de page |

@@ -60,7 +60,7 @@ const out = { genere: new Date().toISOString().slice(0, 10), annees: YEARS, grou
   tailles: E.SIZES.map(s => ({ id: s.id, nom: s.nom, va: s.va, emp: s.emp })),
   reference: pack(ref), programmes: [] };
 
-const progs = PG.exampleProgs().slice(2).filter(p => p.id !== 'avantgarde'); // LFI, RN, Philippe, Lisnard, Villepin, Glucksmann, Roussel (repère Avant-garde retiré le 3 décembre 2026)
+const progs = PG.exampleProgs().slice(2).filter(p => p.id !== 'avantgarde'); // LFI, RN, Philippe, Lisnard, Villepin, Glucksmann, Roussel, Arthaud (repère Avant-garde retiré le 3 décembre 2026)
 const t0 = Date.now();
 progs.forEach(p => {
   const runs = { central: sim(p, 'central'), pess: sim(p, 'pess'), opt: sim(p, 'opt'),

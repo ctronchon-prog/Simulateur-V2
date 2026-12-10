@@ -10,6 +10,7 @@ const ti = a => A.indexOf(a);
 /* ---------- Candidats et repères ----------
    Ordre alphabétique des noms, pour ne favoriser personne. Pas de couleur de parti. */
 const CANDIDATS = [
+  { id: 'arthaud', prenom: 'Nathalie', nom: 'Arthaud', parti: 'Lutte ouvrière', ini: 'NA' },
   { id: 'glucksmann', prenom: 'Raphaël', nom: 'Glucksmann', parti: 'Place publique', ini: 'RG' },
   { id: 'rn', prenom: 'Marine', nom: 'Le Pen', parti: 'Rassemblement national', ini: 'MLP' },
   { id: 'lisnard', prenom: 'David', nom: 'Lisnard', parti: 'Nouvelle Énergie', ini: 'DL' },
@@ -284,8 +285,19 @@ st.textContent = `.fr-chart{display:block;overflow:visible;font-family:inherit}.
 document.head.appendChild(st);
 
 // Noms courts des secteurs, pour les tableaux et graphiques
+/* ---------- Avertissements propres à un programme ----------
+   Hypothèse forte de la maquette, incluse par défaut : le visiteur est prévenu, avec ce que donnerait le programme sans elle. */
+const AVERTISSEMENTS = {
+  arthaud: { mesure: 'Réaction des marchés', texte: "Ce résultat compte une réaction des marchés aux expropriations sans indemnité : le CAC 40 perd la moitié de sa valeur, le crédit coûte plus cher et l'écart de taux avec l'Allemagne monte, puis ces effets s'effacent peu à peu. C'est une hypothèse de la maquette, pas une mesure de la candidate." }
+};
+function avertissement(id, a) {
+  const w = AVERTISSEMENTS[id]; if (!w) return null;
+  const m = prog(id).mesures.find(x => x.nom.indexOf(w.mesure) === 0); if (!m) return { texte: w.texte };
+  const ap = m.apport[a], sans = k => val(id, k, a) - ap[cle(k)];
+  return { texte: w.texte, sans: { y: sans('y'), debt: sans('debt'), u: sans('u') } };
+}
 const SEC_COURT = { indus: 'Autre industrie', aero: 'Aéronautique', energie: 'Énergie, eau', transp: 'Transports', hr: 'Hôtels, restaurants', tech: 'Numérique', finimmo: 'Finance, immobilier', servent: 'Services aux entreprises', nonmar: 'Services publics', autres: 'Autres services' };
 const secNom = s => SEC_COURT[s.id] || s.nom;
 window.FR = { SEC_COURT, secNom, R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, serie, val, bande, groupe, apports, raisons, court, resume, titre,
-  fmt, sgn, pct, spct, milliers, euros, seuros, md, NB, GLOSSAIRE, POURQUOI, fmtApport, SEUILS, dixiemeDe, uc, courbes, dixiemes, fourchettes, bulle };
+  fmt, sgn, pct, spct, milliers, euros, seuros, md, NB, GLOSSAIRE, POURQUOI, fmtApport, SEUILS, dixiemeDe, uc, courbes, dixiemes, fourchettes, bulle, avertissement };
 })();

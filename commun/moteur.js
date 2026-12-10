@@ -227,6 +227,10 @@ const PARAMS = [
   ['wCN0', 'Chine : hausse annuelle du coût du travail supposée dans la référence (%)', 6.5, 0, 12, 0.1, 'Extérieur', 0, 'Salaire moyen des unités urbaines non privées, en yuans : moyenne des hausses annuelles de 2020 à 2024 (Bureau national des statistiques)'],
   ['partPass', "Partenaires : part d'une hausse de leur coût du travail qui passe dans leurs prix", 0.55, 0, 1, 0.05, 'Extérieur', 0, 'Même valeur que pour la France'],
   ['smicHi', "SMIC : élasticité de l'emploi peu qualifié au-delà de +15 %", 0.3, 0, 1, 0.05, 'Emploi', 0, "L'estimation retenue pour le SMIC vaut pour des hausses modérées ; au-delà, de plus en plus de salariés sont concernés"],
+  ['licAtt', "Interdiction des licenciements : part des emplois gardés qui disparaît chaque année (départs non remplacés, %)", 20, 5, 50, 5, 'Emploi', 0, "Départs en retraite, fins de contrat et démissions non remplacés : les entreprises gardent leurs salariés mais n'embauchent pas pour les remplacer. Ordre de grandeur de la maquette"],
+  ['licFail', "Interdiction des licenciements : part des suppressions de postes due aux faillites, qu'elle n'empêche pas (%)", 30, 0, 80, 5, 'Emploi', 0, "Liquidations et redressements judiciaires : environ un tiers des pertes d'emplois en temps normal. Ordre de grandeur de la maquette"],
+  ['licFailM', "Interdiction des licenciements : part en plus due aux faillites par point de taux de marge perdu (points)", 3, 0, 10, 0.5, 'Emploi', 0, "Quand les marges s'effondrent, davantage d'entreprises ferment. Ordre de grandeur de la maquette"],
+  ['isElas', "Impôt sur les sociétés : sensibilité des bénéfices déclarés en France au taux", 0.35, 0, 1.5, 0.05, 'Limites', 0, "Les bénéfices déclarés suivent la part que l'entreprise garde après impôt, à la puissance indiquée (transferts de bénéfices, investissement à l'étranger, sous-déclaration). Estimations le plus souvent entre 0,2 et 0,8. Ne joue que pour les fortes hausses de taux (levier dédié)"],
   ['taxSat', 'Impôts sur le capital et les hauts revenus : rendement qui plafonne aux fortes doses', 1, 0, 1, 1, 'Limites', 0, '1 : oui. 0 : chaque euro voté rentre'],
   ['credServ', "Dépense en moins par euro d'intérêts privés en plus", 0.3, 0, 1, 0.05, 'Dette privée et crédit', 0, "Poids de la charge de la dette privée. N'agit que si le crédit est activé"],
   // chocs ajoutés le 1er décembre 2026
@@ -319,7 +323,7 @@ function baseline(P) {
 }
 
 /* ---------- Accumulateur d'impulsions ---------- */
-const CH = ['G', 'Ig', 'pInd', 'pE', 'firmMargin', 'ucost', 'ieff', 'smic', 'lfs', 'tfp', 'nairu', 'jobs', 'gjobs', 'wd', 'pen', 'eur', 'spread', 'cspread', 'eq', 'cshock', 'ieshock', 'ihshock', 'xshock', 'kdes', 'ecb', 'conf', 'tariff', 'emp', 'wshock', 'defDem', 'tour', 'agri', 'tech', 'attr', 'isAmt', 'isGe', 'prodAmt', 'cotLowAmt', 'eduCum', 'mImp', 'idxw', 'hrs', 'csave', 'lfsA', 'Gw', 'ppbI', 'ppbD', 'wDE', 'wIT', 'wES', 'wUS', 'wCN', 'term', 'qe', 'tpi', 'iaJ', 'tfpIA', 'natD'];
+const CH = ['G', 'Ig', 'pInd', 'pE', 'firmMargin', 'ucost', 'ieff', 'smic', 'lfs', 'tfp', 'nairu', 'jobs', 'gjobs', 'wd', 'pen', 'eur', 'spread', 'cspread', 'eq', 'cshock', 'ieshock', 'ihshock', 'xshock', 'kdes', 'ecb', 'conf', 'tariff', 'emp', 'wshock', 'defDem', 'tour', 'agri', 'tech', 'attr', 'isAmt', 'isGe', 'prodAmt', 'cotLowAmt', 'eduCum', 'mImp', 'idxw', 'hrs', 'csave', 'lfsA', 'Gw', 'ppbI', 'ppbD', 'wDE', 'wIT', 'wES', 'wUS', 'wCN', 'term', 'qe', 'tpi', 'iaJ', 'tfpIA', 'natD', 'keepJ', 'isMul'];
 function newImp() {
   const I = { hh: D.dec.rdb.map(() => Z()), hhA: Z(), hhR: Z(), bar: {}, rev: {}, spend: {}, sub: { etat: Z(), ct: Z(), secu: Z() }, br: {}, sec: {} };
   // sec : chocs propres à un secteur (% de sa valeur ajoutée), répartis ensuite pour que la somme redonne le PIB ; secK : emplois (milliers) placés directement dans un secteur
@@ -368,6 +372,7 @@ const LEVERS = [
   { id: 'accise', g: 'Fiscalité des ménages', nom: "Taxes sur l'énergie et le carbone", unit: 'Md€', y: 1, min: -20, max: 20, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('acc', m, { etat: .7, ct: .3 }); A.add('pE', 0.8 * m / (1650 * c.idx) * 100); } },
   // Fiscalité des entreprises
   { id: 'is', g: 'Fiscalité des entreprises', nom: 'Impôt sur les sociétés, taux', unit: 'pt', y: 2.7, min: -10, max: 10, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = u * 2.7 * c.idx * c.r; A.rev('is', m); A.add('isAmt', m); A.add('ieff', -0.4 * u); A.add('attr', -1.0 * u); A.hh(dc.cap, -0.2 * m, .55); } },
+  { id: 'istaux', g: 'Fiscalité des entreprises', nom: "Impôt sur les sociétés, très forte hausse du taux (points au-dessus de 25 % ; les bénéfices déclarés fondent)", unit: 'pt', y: 0, min: 0, max: 75, step: 1, sens: 1, fx: (A, u, P, c) => { const t0 = 25, tx = Math.min(99, t0 + u), k = (tx * Math.pow((100 - tx) / (100 - t0), P.isElas) / t0 - 1) * c.r; A.add('isMul', k); A.add('isAmt', k * 2.7 * t0 * c.idx); const s = 20 * (1 - Math.exp(-u / 20)); A.add('ieff', -0.4 * s); A.add('attr', -1.0 * s); A.hh(dc.cap, -0.2 * k * 2.7 * t0 * c.idx, .55); } },
   { id: 'isge', g: 'Fiscalité des entreprises', nom: 'Surtaxe sur les grandes entreprises', unit: 'Md€', y: 1, min: -8, max: 20, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = sat(u, 15, 40, P) * c.idx * c.r; A.rev('is', m); A.add('isAmt', m); A.add('isGe', u); A.add('ieff', -0.10 * u); A.add('attr', -0.3 * u); A.hh(dc.cap, -0.2 * m, .55); } },
   { id: 'prodtax', g: 'Fiscalité des entreprises', nom: 'Impôts de production', unit: 'Md€', y: 1, min: -60, max: 20, step: 1, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('prod', m, { ct: .6, etat: .2, secu: .2 }); A.add('prodAmt', m); A.add('firmMargin', -m); A.add('ucost', 0.5 * m); A.add('ieff', -0.18 * u); A.add('attr', -0.4 * u); } },
   { id: 'cotlow', g: 'Fiscalité des entreprises', nom: 'Cotisations patronales sur les bas salaires', unit: 'Md€', y: 1, min: -30, max: 30, step: 1, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('cot', m, { secu: 1 }, { mal: .35, vie: .35, fam: .15, une: .15 }); A.add('ucost', m); A.add('cotLowAmt', m); A.add('jobs', -P.jobsLow * u * c.sup); A.add('nairu', 0.02 * u * c.sup); } },
@@ -379,6 +384,8 @@ const LEVERS = [
   { id: 'age', g: 'Travail et salaires', nom: 'Âge légal de départ à la retraite', unit: 'an', y: 5, min: -4, max: 4, step: 0.25, sens: 1, supply: 1, slow: 6, fx: (A, u, P, c) => { const m = 8 * u * c.idx * c.r; A.spend('presta', -m, { secu: .85, etat: .15 }, { vie: .62, comp: .23 }); A.hh(dc.pens, -m, 0); const b = 3 * u * c.idx; A.spend('presta', b, { secu: .8, ct: .2 }, { une: .5, mal: .3 }); A.hh(dc.ben, b, .9); A.add('lfs', 0.7 * u * c.sup); A.add('lfsA', 0.7 * u * c.sup); } },
   { id: 'hours', g: 'Travail et salaires', nom: 'Durée effective du travail (baisse : salaire mensuel maintenu ; hausse : heures payées ; 39 h légales valent +2 à +3 %)', unit: '%', y: 0, min: -12, max: 8, step: 0.5, sens: 0, supply: 1, fx: (A, u, P, c) => { A.add('hrs', (1 - P.rttProd) * u); A.add('wshock', u > 0 ? (1 - P.rttProd) * u : u * (1 - P.rttComp)); } },
   { id: 'idxsal', g: 'Travail et salaires', nom: 'Indexation des salaires sur les prix (échelle mobile)', unit: '%', y: 0, min: 0, max: 100, step: 10, sens: 0, fx: (A, u) => { A.add('idxw', u); } },
+  { id: 'smicnu', g: 'Travail et salaires', nom: "SMIC, hausse quand les allègements de cotisations sont supprimés (pas de coût public, pas d'allègement en plus)", unit: '%', y: 0, min: 0, max: 60, step: 0.5, sens: 0, fx: (A, u, P, c) => { A.add('smic', u); const m = 1.1 * u * c.idx; A.hh(dc.smic, m, 1); A.hh(dc.wages, -m, 1); A.add('jobs', -P.smicEmp * u / 100 * 2700 - (u > 15 ? P.smicHi * (u - 15) / 100 * 2700 * (1 + (u - 15) / 20) : 0)); A.add('nairu', 0.01 * u); } },
+  { id: 'licenc', g: 'Travail et salaires', nom: 'Interdiction des licenciements : part des suppressions de postes empêchées', unit: '%', y: 0, min: 0, max: 95, step: 5, sens: 0, fx: (A, u) => { A.add('keepJ', u); A.add('ieff', -0.01 * u); A.add('attr', -0.02 * u); } },
   { id: 'salpriv', g: 'Travail et salaires', nom: 'Hausse des salaires du privé décidée ou négociée, au-delà du SMIC (choc de niveau)', unit: '%', y: 0, min: 0, max: 15, step: 0.5, sens: 0, fx: (A, u) => { A.add('wshock', u); } },
   { id: 'chom', g: 'Travail et salaires', nom: 'Assurance chômage, générosité', unit: 'Md€', y: 1, min: -15, max: 15, step: 0.5, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('presta', m, { secu: 1 }, { une: 1 }); A.hh(dc.jobs, m, 1); A.add('nairu', 0.04 * u); } },
   { id: 'migr', g: 'Travail et salaires', nom: 'Solde migratoire', unit: 'milliers/an', y: 0, min: -200, max: 300, step: 10, sens: 0, cumul: 1, fx: (A, u, P, c) => { A.add('lfs', 0.0018 * u); A.spend('fonct', 0.006 * u * c.idx, { etat: .5, ct: .3, secu: .2 }, { mal: .2 }); A.add('G', 0.006 * u); A.add('cshock', (P.demLed || 0) * P.migrC * 0.0015 * u); } },
@@ -400,6 +407,8 @@ const LEVERS = [
   // Investissement hors budget et prix
   { id: 'ppb', g: 'Investissement hors budget et prix', nom: "Financements d'un pôle public bancaire (hors budget)", unit: 'Md€', y: 0, min: 0, max: 200, step: 5, sens: 0, fx: (A, u, P, c) => { const ue = P.ppbCap > 0 ? P.ppbCap * (1 - Math.exp(-u / P.ppbCap)) : u; A.add('ieff', P.ppbAdd * c.sup * ue / (D.Y0 * D.sh.Ie * 1.027) * 100); A.add('ppbI', P.ppbAdd * c.sup * ue); A.add('ppbD', P.ppbDebt / 100 * u * c.idx); A.spend('subv', P.ppbLoss / 100 * u * c.idx, { etat: 1 }); } },
   { id: 'prixbloc', g: 'Investissement hors budget et prix', nom: 'Blocage de prix pris sur les marges (carburants, première nécessité)', unit: 'Md€', y: 0, min: 0, max: 40, step: 1, sens: 0, fx: (A, u, P, c) => { const m = u * c.idx, a = P.pbCap > 0 ? P.pbCap * (1 - Math.exp(-u / P.pbCap)) : u; A.add('pE', -0.8 * m / (1650 * c.idx) * 100); A.add('firmMargin', -a * c.idx); if (u - a > 0) A.spend('subv', (u - a) * c.idx, { etat: 1 }); A.rev('tva', -0.167 * m, TVA_SPLIT, { mal: .25 }); A.add('ieff', -0.05 * a); } },
+  { id: 'marches', g: 'Investissement hors budget et prix', nom: 'Réaction des marchés propre à la France : krach, crédit plus cher, écart de taux (1 : modérée, 2 : forte, 3 : très forte)', unit: 'niveau', y: 0, min: 0, max: 3, step: 1, sens: 0, once: 1,
+    shk: (I, t, u) => { const i = Math.min(3, Math.max(1, Math.round(u))) - 1; decay(I, 'eq', t, -[20, 35, 50][i], 0.6); decay(I, 'cspread', t, [1, 2, 3.5][i], 0.5); decay(I, 'conf', t, [0.5, 1, 2][i], 0.5); decay(I, 'ieshock', t, -[2, 4, 7][i], 0.4); decay(I, 'spread', t, [0.2, 0.4, 0.8][i], 0.6); }, fx: () => {} },
   { id: 'natio', g: 'Investissement hors budget et prix', nom: "Nationalisation payée en titres de dette (dette en plus, une fois, sans effet sur le déficit ; dividendes et intérêts à saisir à part)", unit: 'Md€', y: 0, min: 0, max: 300, step: 5, sens: 0, fx: (A, u, P, c) => { A.add('natD', u * c.idx); } },
   // International
   { id: 'tariff', g: 'International', nom: 'Droits de douane aux frontières', unit: 'pt', y: 0, min: 0, max: 30, step: 1, sens: 0, fx: (A, u) => { A.add('tariff', u); } },
@@ -552,6 +561,7 @@ const ASSIETTES = [
   { id: 'v_jeunes', g: 'Versement à des personnes', nom: 'Jeunes de 18 à 24 ans', kind: 'cash', who: 'jeunes', pop: 5.5, dec: 'ben', act: 1, split: { etat: 1 } },
   { id: 'v_enfants', g: 'Versement à des personnes', nom: 'Enfants de moins de 18 ans (versé aux familles)', kind: 'cash', who: 'enfants', pop: 14.2, dec: 'fam', act: .95, split: { secu: .7, etat: .3 }, br: { fam: .7 } },
   { id: 'v_chomeurs', g: 'Versement à des personnes', nom: "Demandeurs d'emploi indemnisés", kind: 'cash', who: 'allocataires', pop: 2.7, dec: 'jobs', act: 1, split: { secu: 1 }, br: { une: 1 } },
+  { id: 'v_pensbas', g: 'Versement à des personnes', nom: 'Retraités dont la pension est sous un seuil', kind: 'cash', seuil: '€ nets par mois', who: 'retraités', base: m => { const b = MICRO.revBase('R', m.lo, m.hi, false); return { n: b.n, dec: b.dec, act: 0 }; }, split: { secu: .85, etat: .15 }, br: { vie: .62, comp: .23 } },
   { id: 'v_minima', g: 'Versement à des personnes', nom: 'Allocataires de minima sociaux', kind: 'cash', who: 'allocataires', pop: 4.3, dec: 'low', act: .85, split: { etat: .6, ct: .3, secu: .1 } },
   { id: 'v_tous', g: 'Versement à des personnes', nom: 'Tous les adultes', kind: 'cash', who: 'personnes', pop: 54.5, dec: 'equal', act: .74, split: { etat: 1 } }
 ];
@@ -777,6 +787,7 @@ function buildImpulses(P, B, prog, shocks, pilot, scen) {
       lev = LEV[ch.lever]; if (ch.neg) val = -val; if (ch.div) val = val / ch.div; r0 = eff;
     } else { lev = LEV[m.lever]; val = +m.value || 0; }
     if (!lev || !val) return;
+    if (lev.once) { if (s0 < N) lev.shk(I, s0, val, P); return; }
     const hasC = !m.custom && m.chiffre !== undefined && m.chiffre !== null && m.chiffre !== '' && lev.unit !== 'Md€' && lev.y;
     const ratio = hasC ? Math.abs(+m.chiffre) / Math.abs(val * lev.y) : 1;
     for (let t = 1; t < N; t++) {
@@ -816,7 +827,7 @@ function simulate(P, B, I, opt) {
   R.size = {}; SIZES.forEach(s => R.size[s.id] = { va: Z(), emp: Z(), inv: Z(), margin: Z() });
   R.trv = {}; TRANSV.forEach(s => R.trv[s.id] = { va: Z(), emp: Z(), inv: Z() });
   R.alerts = YEARS.map(() => []);
-  const S = { cD: new Array(10).fill(0), cO: 0, penSm: 0, rr: 0, rrl: 0, c: 0, ie: 0, ih: 0, x: 0, p: 0, pht: 0, pEc: 0, pIc: 0, w: 0, e: 0, jd: 0, k: 0, kpub: 0, hyst: 0, y: 0, ym: 0, dpi: 0, iavg: 0, Dd: 0, debtR: 0, defR: 0, pm: 0, comp: 0, dcs: new Array(SECTORS.length).fill(0), ebe: 0, ystar: 0, sanc: 0, eduC: 0, pPrev: 0, secE: {}, sizeE: {}, lvlPa: 1, tfpE: 0, DhDev: 0, DfDev: 0, rH: 0, rF: 0, nh: 0, caDev: 0, ulc: 0, part: 0, hOut: 0, keep: 0, tarE: 0, pp: 0, debtLvl: B.D[0] / B.Yn[0] * 100, prevDef: null, prevPrev: null, npePrev: B.dep[0] - B.int[0] };
+  const S = { cD: new Array(10).fill(0), cO: 0, retK: 0, uK: 0, penSm: 0, rr: 0, rrl: 0, c: 0, ie: 0, ih: 0, x: 0, p: 0, pht: 0, pEc: 0, pIc: 0, w: 0, e: 0, jd: 0, k: 0, kpub: 0, hyst: 0, y: 0, ym: 0, dpi: 0, iavg: 0, Dd: 0, debtR: 0, defR: 0, pm: 0, comp: 0, dcs: new Array(SECTORS.length).fill(0), ebe: 0, ystar: 0, sanc: 0, eduC: 0, pPrev: 0, secE: {}, sizeE: {}, lvlPa: 1, tfpE: 0, DhDev: 0, DfDev: 0, rH: 0, rF: 0, nh: 0, caDev: 0, ulc: 0, part: 0, hOut: 0, keep: 0, tarE: 0, pp: 0, debtLvl: B.D[0] / B.Yn[0] * 100, prevDef: null, prevPrev: null, npePrev: B.dep[0] - B.int[0] };
   // lecture Keen : soldes sectoriels et dette privée
   const nrS = P.nrShare / 100, hhB0 = (D.RDB / D.Y0 - D.sh.C - D.sh.Ih) * 100;
   const otherInc = D.ca0 - B.bal[0] + nrS * B.int[0] / B.Yn[0] * 100; // revenus et transferts hors intérêts publics, % du PIB, calé sur 2026
@@ -897,12 +908,17 @@ function simulate(P, B, I, opt) {
     const iaBenFix = IA_DEC.map((sh, d) => (sh - dc.jobs[d]) * iaK * benBase / 1000); // l'allocation de base suit les personnes touchées, pas la répartition moyenne des emplois
     const dMSia = -sum(iaNet) / D.netfac, iaCost = -dMSia * 1.42, iaBenX = sum(iaBen);
     const ystarPre = 0.33 * S.k + 0.67 * (lfs - nairu + hrs) + tfp + P.kpubElas * S.kpub + S.hyst; let unf = 0;
-    let dcs = S.dcs, xSecDev = SECTORS.map(() => 0), y = S.y, ym = S.ym, c = S.c, ie = S.ie, ih = S.ih, x = S.x, e = S.e, w = S.w, p = S.p, pht = S.pht, dpi = 0, dw = 0, du = 0, dE = 0, margin = 0, eq = 0, dM = 0, dX = 0, dIe = 0, dIh = 0, hhD = [], rdbrTot = 0, dWages = 0, dPens = 0, dBen = 0, dCap = 0, dMixed = 0, dIR = 0, dIRA = 0, dIRR = 0, dCSG = 0, ePrivK = 0, lfK = 0, MSdev = 0, comp = 0, ystarNow = S.ystar, rdbA = 0, rdbR = 0, pD = [], ulcNow = 0;
+    let dcs = S.dcs, xSecDev = SECTORS.map(() => 0), y = S.y, ym = S.ym, c = S.c, ie = S.ie, ih = S.ih, x = S.x, e = S.e, w = S.w, p = S.p, pht = S.pht, dpi = 0, dw = 0, du = 0, dE = 0, margin = 0, eq = 0, dM = 0, dX = 0, dIe = 0, dIh = 0, hhD = [], rdbrTot = 0, dWages = 0, dPens = 0, dBen = 0, dCap = 0, dMixed = 0, dIR = 0, dIRA = 0, dIRR = 0, dCSG = 0, ePrivK = 0, lfK = 0, MSdev = 0, comp = 0, ystarNow = S.ystar, rdbA = 0, rdbR = 0, pD = [], ulcNow = 0, retK = 0, uK = 0;
+    // les faillites ne s'interdisent pas : leur part dans les suppressions de postes grandit quand les marges s'effondrent
+    const kRet = Math.min(0.95, Math.max(0, I.keepJ[t] / 100)) * (1 - Math.min(0.9, P.licFail / 100 + P.licFailM * Math.max(0, D.margin0 - R.margin[t - 1]) / 100));
     for (let it = 0; it < 80; it++) {
       // Emploi
       const eStar = ym - tfpJ * (1 - P.supplyDirect * 0.5) - P.rttShare * hrs - P.sigL * (1 - P.demSigL * lam) * (w - pht - tfpJ - hrs);
       e = S.e + P.lamE * (eStar - S.e);
-      ePrivK = e / 100 * Epriv0 + jd + eSupPct / 100 * B.E[t];
+      // interdiction des licenciements : une part des postes que les entreprises voudraient supprimer est gardée, puis s'efface par départs non remplacés
+      uK = e / 100 * Epriv0 + jd; retK = 0;
+      if (kRet > 0 || S.retK > 0) retK = Math.min((1 - P.licAtt / 100) * S.retK + kRet * Math.max(0, S.uK - uK), Math.max(0, S.uK + S.retK - uK));
+      ePrivK = uK + retK + eSupPct / 100 * B.E[t];
       dE = ePrivK + gjobs + I.emp[t] - iaK;
       lfK = lfs / 100 * B.LF[t] + P.flex * (dE - keptK);
       du = -(dE - (1 - B.u[t] / 100) * lfK) / B.LF[t] * 100;
@@ -1013,7 +1029,7 @@ function simulate(P, B, I, opt) {
       tva: I.rev.tva[t] + B.recI.tva[t] * (0.85 * cPct + pht + 0.1 * ih) / 100,
       ir: I.rev.ir[t] + dIR + bIRrev, csg: I.rev.csg[t] + dCSG + bCSrev,
       cot: I.rev.cot[t] + B.recI.cot[t] * MSdev / 100,
-      is: I.rev.is[t] + B.recI.is[t] * P.elasIS * (0.5 * ebe + 0.5 * S.ebe) / 100,
+      is: I.rev.is[t] + B.recI.is[t] * P.elasIS * (0.5 * ebe + 0.5 * S.ebe) / 100 + I.isMul[t] * B.recI.is[t] * Math.max(0, 1 + P.elasIS * (0.5 * ebe + 0.5 * S.ebe) / 100),
       prod: I.rev.prod[t] + B.recI.prod[t] * (y + pht) / 100,
       acc: I.rev.acc[t] + B.recI.acc[t] * (0.6 * cPct - 0.08 * I.pen[t]) / 100,
       cap: I.rev.cap[t] + B.recI.cap[t] * (0.15 * eq + 0.4 * ih + 0.45 * (y + pht)) / 100,
@@ -1157,7 +1173,7 @@ function simulate(P, B, I, opt) {
     R.tpi[t] = tpiOn;
     // ----- État suivant
     S.euOk = !(R.def[t] > 3 && R.effort[t] < 0.5); // condition du bouclier pour l'année suivante
-    S.sanc = sancNext; S.cD = cDn.slice(); S.cO = cOth; S.c = c; S.ie = ie; S.ih = ih; S.x = x; S.p = p; S.pht = pht; S.pEc += dpE; S.w = w; S.e = e; S.jd = jd; S.k = k; S.kpub = kpub; S.hyst = hyst;
+    S.sanc = sancNext; S.cD = cDn.slice(); S.cO = cOth; S.c = c; S.ie = ie; S.ih = ih; S.x = x; S.p = p; S.pht = pht; S.pEc += dpE; S.w = w; S.e = e; S.jd = jd; S.uK = uK; S.retK = retK; S.k = k; S.kpub = kpub; S.hyst = hyst;
     S.DhDev = DhDev; S.DfDev = DfDev; S.rH = rH; S.rF = rF;
     S.part = partNow; S.hOut = hOut; S.keep = keepPct; S.tarE = tarE; S.pp = pp; S.nat = nat; S.ulc = ulcNow; S.debtLvl = R.debt[t]; S.nh = S.nh + lam * P.demNairu * (du - nairu - S.nh); S.caDev = R.ca[t] - (B.bal[t] + otherInc - nrS * B.int[t] / B.Yn[t] * 100);
     S.y = y; S.ym = ym; S.dpi = dpi; S.iavg = iavgDev; S.Dd = Dd; S.debtR = R.debt[t] - B.D[t] / B.Yn[t] * 100; S.defR = R.def[t] - B.def[t] / B.Yn[t] * 100;

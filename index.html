@@ -46,8 +46,8 @@
 .bandeau .tous{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;padding:7px 12px;cursor:pointer;font-size:14px;white-space:nowrap}
 @media (max-width:600px){.bandeau .nomc,.bandeau .tous{display:none}.bandeau .wrap{gap:8px;justify-content:space-between;min-height:62px}}
 @media (max-width:900px){.bandeau .lab{display:none}.mini{width:44px;height:44px;flex-basis:44px}}
-@media (max-width:600px){.minis{gap:6px}.mini{width:42px;height:42px;flex-basis:42px}}
-@media (max-width:380px){.mini{width:39px;height:39px;flex-basis:39px}} /* sept miniatures sur un écran de 360 px */
+@media (max-width:600px){.minis{gap:5px}.mini{width:38px;height:38px;flex-basis:38px}}
+@media (max-width:380px){.minis{gap:4px}.mini{width:35px;height:35px;flex-basis:35px}} /* huit miniatures sur un écran de 360 px */
 
 /* ----- Fiche 2032 ----- */
 .fiche[hidden]{display:none}
@@ -57,6 +57,8 @@
 .entete h2 small{display:block;font:600 16px/1.3 var(--texte);letter-spacing:0;color:var(--encre2);margin-bottom:8px}
 .annee{font:800 clamp(44px,7vw,92px)/.8 var(--titre);color:var(--rouge);letter-spacing:-.04em}
 .titre-ligne{grid-column:1/-1;font-size:18px;font-weight:600;margin:0}
+.avert{grid-column:1/-1;margin:4px 0 0;padding:10px 14px;border-left:4px solid var(--rouge);background:rgba(255,255,255,.06);font-size:14.5px;line-height:1.45;max-width:78ch}
+.avert b{display:block;margin-bottom:2px}
 .corps{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);margin-top:28px}
 @media (max-width:860px){.corps{grid-template-columns:1fr}}
 .faits{list-style:none;margin:0;padding:0}
@@ -133,6 +135,7 @@
       <h2 id="f-nom"></h2>
       <div class="annee" aria-hidden="true">2032</div>
       <p class="titre-ligne" id="f-titre"></p>
+      <p class="avert" id="f-avert" hidden></p>
     </header>
     <div class="corps">
       <ul class="faits" id="f-faits"></ul>
@@ -171,7 +174,7 @@
 {
 const F = FR, $ = s => document.querySelector(s);
 // adresses lisibles : #melenchon, #le-pen…
-const SLUG = { glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
+const SLUG = { arthaud: 'arthaud', glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
 const DE_SLUG = {}; Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
 let choisi = null, kPourquoi = 'y', capsule = 'niveau', vueEnt = 'taille';
 
@@ -196,6 +199,8 @@ function rendre() {
   $('#nomc').textContent = c.prenom + ' ' + c.nom;
   $('#f-nom').innerHTML = '<small>La France de</small>' + c.prenom + ' ' + c.nom;
   $('#f-titre').textContent = F.titre(choisi);
+  const av = F.avertissement(choisi, 2032), ea = $('#f-avert'); ea.hidden = !av;
+  if (av) ea.innerHTML = '<b>Hypothèse forte</b>' + av.texte + (av.sans ? ' Sans elle, en 2032 : richesse produite ' + F.spct(av.sans.y) + ', chômage ' + F.pct(av.sans.u) + ', dette ' + F.pct(av.sans.debt, 0) + '. Pour la retirer, décochez-la dans <a href="expliquer.html?p=' + choisi + '#programme">Changer le programme</a>.' : '');
   faits(); boutonsK(); pourquoi(); onglets(); montrer();
   $('#p-expl').href = 'expliquer.html?p=' + choisi + '#machine';
 }

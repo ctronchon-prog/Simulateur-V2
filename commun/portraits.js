@@ -30,6 +30,15 @@ const front = (y, w, n) => Array.from({ length: n }, (_, i) => ride(`M${100 - w 
 const plis = (y, dx) => ride(`M${100 - dx} ${y} C${100 - dx - 8} ${y + 16} ${100 - dx - 3} ${y + 30} ${100 - dx + 8} ${y + 36}`) + ride(`M${100 + dx} ${y} C${100 + dx + 8} ${y + 16} ${100 + dx + 3} ${y + 30} ${100 + dx - 8} ${y + 36}`);
 
 const DESSINS = {
+  // Nathalie Arthaud : visage ovale et fin, cheveux châtains lisses jusqu'aux épaules, raie sur le côté et mèche qui balaie le front ; veste sombre sur un haut bordeaux, sans col
+  arthaud: u => {
+    const d = contour(70, 62, 168, 38, 30);
+    return `<path d="M100 4 C34 4 10 54 14 118 C16 160 12 196 22 228 L62 228 C54 192 50 160 52 132 L148 132 C150 160 146 192 138 228 L178 228 C188 196 184 160 186 118 C190 54 166 4 100 4 Z" fill="#5A3A26"/>` +
+      corps('#262B3B') + '<path d="M70 213 Q100 232 130 213 L136 240 L64 240 Z" fill="#7E2236"/>' + revers('#1E2230') + cou(18, 186) +
+      visage(u, d, plis(150, 38) + front(112, 20, 1)) +
+      `<path d="M72 26 C112 14 170 30 177 94 C181 124 177 148 173 170 L157 170 C160 136 158 112 150 96 C128 88 100 68 77 48 C64 62 51 80 46 102 C43 124 43 148 44 170 L28 170 C21 126 23 74 44 44 C52 34 62 28 72 26 Z" fill="#6E4830"/>` +
+      `<path d="M77 48 C100 70 126 86 150 96 M88 34 C116 44 146 60 164 84 M72 26 C66 40 56 60 50 84 M36 120 C33 140 33 156 35 168 M166 118 C169 138 168 154 165 168" fill="none" stroke="#4A2F1F" stroke-width="2.4" stroke-linecap="round"/>`;
+  },
   // Raphaël Glucksmann : visage long et étroit, cheveux bruns courts plaqués en arrière, golfes dégarnis aux tempes, grand front, barbe de trois jours, chemise blanche ouverte sans cravate
   glucksmann: u => {
     const d = contour(70, 60, 178, 34, 24);
