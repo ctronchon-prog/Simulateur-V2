@@ -87,20 +87,20 @@ const DESSINS = {
     return corps('#252C3D') + chemise + cravate('#1B2A6E') + revers('#1E2433') + cou(20, 190) + oreilles(80, 118, 15, 28) +
       visage(u, d, crane + front(66, 34, 3) + barbe);
   },
-  // Fabien Roussel : visage rond et plein, crâne dégarni et luisant, couronne de cheveux bruns coupés court sur les côtés et la nuque, double menton, costume sombre et chemise blanche au col ouvert
+  // Fabien Roussel : visage droit, presque rectangulaire, mâchoire large et carrée ; cheveux blancs coupés court en brosse, dessus plat et dru ; costume sombre, chemise blanche au col ouvert
   roussel: u => {
-    const d = contour(86, 84, 168, 30, 46);
-    const couronne = `<path d="M-10 66 C10 68 19 82 21 98 C22 108 21 116 19 124 L-10 124 Z" fill="#4B3D35"/><path d="M210 66 C190 68 181 82 179 98 C178 108 179 116 181 124 L210 124 Z" fill="#4B3D35"/>` +
-      `<path d="M8 80 l7 2 M6 96 l8 1 M7 112 l7 0 M192 80 l-7 2 M194 96 l-8 1 M193 112 l-7 0" stroke="#6E5E54" stroke-width="2" stroke-linecap="round"/>`;
-    const crane = `<path d="M24 76 C34 40 64 26 100 26 C136 26 166 40 176 76 C152 60 128 54 100 54 C72 54 48 60 24 76 Z" fill="#E6B897"/>` +
-      `<ellipse cx="80" cy="44" rx="24" ry="8" fill="#FFFFFF" opacity=".35" transform="rotate(-10 80 44)"/>`;
-    const joues = `<ellipse cx="48" cy="154" rx="15" ry="9" fill="#E39A86" opacity=".3"/><ellipse cx="152" cy="154" rx="15" ry="9" fill="#E39A86" opacity=".3"/>`;
-    return `<path d="M8 120 C0 92 8 66 30 52 L44 60 L44 120 Z M192 120 C200 92 192 66 170 52 L156 60 L156 120 Z" fill="#4B3D35"/>` +
-      corps('#272E44') + '<path d="M72 213 L100 240 L128 213 Z" fill="#F7F8FB"/>' + revers('#1F2538') + cou(26, 184) +
+    const d = contour(80, 80, 172, 30, 46);
+    // bord du dessus : petites touffes irrégulières, dessus presque plat
+    const h = [3, 5, 2, 4, 6, 3, 5, 2, 4, 5, 3, 6, 2, 4];
+    const dessus = h.map((k, i) => { const x0 = 46 + i * 7.7, x1 = x0 + 7.7; return `Q${(x0 + 3.85).toFixed(1)} ${24 - k} ${x1.toFixed(1)} 24`; }).join(' ');
+    const brosse = `<path d="M18 114 C14 80 20 44 46 26 L46 24 ${dessus} L154 26 C180 44 186 80 182 114 C178 98 172 86 162 78 C142 66 122 62 100 62 C78 62 58 66 38 78 C28 86 22 98 18 114 Z" fill="#EEEFF2"/>` +
+      `<path d="M18 114 C14 80 20 44 46 26 C34 46 30 74 30 98 C26 102 22 108 18 114 Z M182 114 C186 80 180 44 154 26 C166 46 170 74 170 98 C174 102 178 108 182 114 Z" fill="#DDE0E6"/>` +
+      `<path d="${[[56, 30], [66, 34], [77, 29], [88, 33], [99, 30], [110, 34], [121, 29], [132, 33], [143, 30], [61, 44], [83, 42], [105, 45], [127, 42], [72, 54], [116, 54]].map(([x, y]) => `M${x} ${y} l1.5 6`).join(' ')}" stroke="#C4C9D1" stroke-width="1.8" stroke-linecap="round"/>`;
+    return corps('#272E44') + '<path d="M72 213 L100 240 L128 213 Z" fill="#F7F8FB"/>' + revers('#1F2538') + cou(25, 186) +
       '<path d="M84 211 L100 232 L116 211 Z" fill="#DCA582"/>' +
       '<path d="M72 206 L94 236 L100 222 L84 198 Z" fill="#FFFFFF"/><path d="M128 206 L106 236 L100 222 L116 198 Z" fill="#FFFFFF"/>' +
-      oreilles(88, 120, 14, 24) +
-      visage(u, d, crane + couronne + joues + plis(146, 46) + front(78, 30, 2) + ride('M74 191 Q100 203 126 191', 2.4));
+      oreilles(82, 124, 13, 24) +
+      visage(u, d, plis(148, 44) + front(84, 30, 2) + ride('M56 190 C70 198 86 201 100 201 C114 201 130 198 144 190', 2)) + brosse;
   },
   // Dominique de Villepin : immense crinière argentée rejetée en arrière jusqu'à la nuque, visage long, rides du front, pochette blanche
   villepin: u => {
