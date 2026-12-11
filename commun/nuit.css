@@ -160,6 +160,7 @@ html.t-nuit{
   --entete:rgba(11,15,43,.82); --entete-ombre:0 1px 0 rgba(255,255,255,.07); --nav-actif-fond:var(--encre); --nav-actif-txt:#0B0F2B;
   --focus:var(--bleu); --cadre:#1E2558;
   --fr-ref:#7A81B8; --fr-autre:#4A5288; --fr-grid:#1F2659; --fr-axe:#3A4282; --fr-pt:#C8CCF0; --fr-tip-bg:#EEF0FF; --fr-tip-ink:#0B0F2B; --fr-band:rgba(90,216,230,.16);
+  --vd-bon:#7EE2A8; --vd-mauvais:#FFC24D; --vd-neutre:#A3A9D4;
 }
 html.t-nuit .site,html.t-nuit .bandeau{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.t-nuit .titre-page h1,html.t-nuit .hero h1,html.t-nuit .entete h2{font-weight:800;letter-spacing:-.03em}

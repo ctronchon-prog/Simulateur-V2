@@ -149,7 +149,7 @@ function bulle(html, x, y) {
   if (html === null) { tip.style.opacity = 0; return; }
   tip.innerHTML = html; tip.style.opacity = 1;
   const w = tip.offsetWidth, h = tip.offsetHeight, vw = document.documentElement.clientWidth;
-  let l = x + 14, t = y - h - 12; if (l + w > vw - 8) l = x - w - 14; if (t < 8) t = y + 16;
+  let l = x + 14, t = y - h - 12; if (l + w > vw - 8) l = x - w - 14; if (l < 8) l = Math.max(8, Math.min(vw - w - 8, x - w / 2)); if (t < 8) t = y + 16;
   tip.style.left = (l + window.scrollX) + 'px'; tip.style.top = (t + window.scrollY) + 'px';
 }
 const css = (el, v, d) => (getComputedStyle(el).getPropertyValue(v) || '').trim() || d;
@@ -296,8 +296,82 @@ function avertissement(id, a) {
   const ap = m.apport[a], sans = k => val(id, k, a) - ap[cle(k)];
   return { texte: w.texte, sans: { y: sans('y'), debt: sans('debt'), u: sans('u') } };
 }
+/* ---------- Bon ou mauvais signe pour l'économie ----------
+   Le bleu et le rouge disent si ça monte ou si ça baisse ; une petite icône dit si c'est un bon signe pour l'économie :
+   ✓ bon signe, ✗ mauvais signe, i ni bon ni mauvais (au toucher ou au survol : à quoi sert l'indicateur).
+   sens : 1 bon signe quand ça monte, −1 quand ça baisse, 0 ni l'un ni l'autre ; cible : bon signe quand ça s'en rapproche.
+   seuil : en dessous de cet écart, pas d'icône (presque pas de différence). Choix de l'utilisateur, 11 décembre 2026 :
+   dette et déficit qui montent sont un mauvais signe ; le pouvoir d'achat des dixièmes n'a pas de verdict (il dit qui gagne et qui perd). */
+const PA_NEUTRE = "Cet indicateur dit qui gagne et qui perd. Pour ces ménages, le bleu est un gain et le rouge une perte. Un euro de plus chez les plus modestes est presque tout dépensé et fait tourner l'économie ; chez les plus aisés, il est surtout épargné.";
+const SIGNES = {
+  y: { sens: 1, seuil: 0.1, t: "Plus de richesse produite, c'est plus de revenus à partager, plus d'emplois et plus d'impôts encaissés sans hausse de taux." },
+  dE: { sens: 1, seuil: 5, t: "Plus d'emplois, c'est plus de revenus pour les ménages, plus de cotisations pour la Sécurité sociale et moins d'allocations chômage." },
+  u: { sens: -1, seuil: 0.05, t: "Le chômage prive des personnes de revenu et de travail, coûte des allocations et fait perdre des compétences quand il dure." },
+  def: { sens: -1, seuil: 0.05, t: "Le déficit s'ajoute chaque année à la dette et coûte des intérêts. Au-delà de 3 % du PIB, la France enfreint la règle européenne." },
+  debt: { sens: -1, seuil: 0.3, t: "Plus de dette, c'est plus d'intérêts à payer chaque année, moins de marge en cas de crise et plus de dépendance envers les prêteurs." },
+  infl: { cible: 2, seuil: 0.05, t: "La Banque centrale européenne vise 2 % par an. Au-dessus, la hausse des prix rogne le pouvoir d'achat ; nettement en dessous, l'économie risque de stagner. Bon signe quand l'inflation se rapproche de 2 %, mauvais signe quand elle s'en éloigne." },
+  pa: { sens: 0, t: PA_NEUTRE },
+  wsh: { sens: 0, t: "C'est un choix de partage. Plus de salaires, c'est plus de consommation ; plus de marges, c'est plus de moyens pour investir et verser des dividendes." },
+  margin: { sens: 0, t: "C'est un choix de partage. Plus de marges, c'est plus de moyens pour investir et verser des dividendes ; plus de salaires, c'est plus de consommation." },
+  va: { sens: 1, seuil: 0.05, t: "Plus d'activité, c'est plus de ventes, d'emplois et de moyens pour investir." },
+  emp: { sens: 1, seuil: 5, t: "Plus d'emplois dans ce secteur, c'est plus de revenus pour les ménages et de cotisations pour la Sécurité sociale." },
+  solde: { sens: 1, seuil: 0.5, t: "Un solde qui s'améliore, c'est moins à emprunter, donc moins de dette et d'intérêts." },
+  oat: { sens: -1, seuil: 0.02, t: "Des taux plus élevés renchérissent la dette de l'État, mais aussi les crédits des ménages et des entreprises." },
+  bal: { sens: 1, seuil: 0.05, t: "Un solde extérieur qui s'améliore desserre la contrainte extérieure : la France dépend moins de l'étranger pour financer ce qu'elle achète." },
+  // tuyaux de la machine
+  conso: { sens: 1, seuil: 2, t: "Plus de consommation, c'est plus de ventes pour les entreprises, qui embauchent : c'est le moteur du circuit." },
+  revenus: { sens: 1, seuil: 2, t: "Plus de salaires et de revenus versés, c'est plus de pouvoir d'achat et de consommation." },
+  exportations: { sens: 1, seuil: 2, t: "Plus d'exportations, c'est de l'activité payée par l'étranger, sans creuser la dette du pays." },
+  emprunt: { sens: -1, seuil: 2, t: "Ce que l'État emprunte chaque année, c'est le déficit : il s'ajoute à la dette et coûte des intérêts." },
+  interets: { sens: -1, seuil: 2, t: "Les intérêts de la dette ne financent ni école ni hôpital ; plus de la moitié part à l'étranger." },
+  impM: { sens: 0, t: "Ces impôts financent les services publics et les prestations. Plus d'impôts pèse sur le revenu des ménages, mais réduit le déficit." },
+  presta: { sens: 0, t: "C'est le revenu des retraités, des ménages aidés et des agents publics. Plus de prestations soutient la consommation, mais coûte plus cher à l'État." },
+  impE: { sens: 0, t: "Ces impôts financent l'action publique. Plus d'impôts réduit les marges des entreprises, donc leurs moyens d'investir ; moins d'impôts creuse le déficit." },
+  commandes: { sens: 0, t: "La dépense publique fait travailler les entreprises tout de suite, mais elle doit être payée, par l'impôt ou par l'emprunt." },
+  importations: { sens: 0, t: "Les importations montent quand les Français consomment et investissent davantage, mais chaque euro importé fait travailler une entreprise étrangère." },
+  epargne: { sens: 0, t: "L'épargne protège les ménages et finance l'investissement, mais quand elle grossit, la consommation, et donc l'activité, recule." }
+};
+['bas10', 'bas50', 'haut10', 'b10', 'h10', 'dec'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(d => 'd' + d)).forEach(k => SIGNES[k] = SIGNES.pa);
+const VERDICTS = { bon: "Bon signe pour l'économie", mauvais: "Mauvais signe pour l'économie", neutre: 'Ni bon ni mauvais : à quoi ça sert' };
+// verdict d'une valeur v comparée à ref (0 si v est déjà un écart) : 'bon', 'mauvais', 'neutre', ou null si presque rien ne change
+function signe(k, v, ref) {
+  const s = SIGNES[k]; if (!s) return null;
+  if (s.sens === 0) return 'neutre';
+  ref = ref || 0;
+  const d = s.cible !== undefined ? Math.abs(ref - s.cible) - Math.abs(v - s.cible) : (v - ref) * s.sens;
+  return Math.abs(d) < s.seuil ? null : d > 0 ? 'bon' : 'mauvais';
+}
+// verdict quand l'indicateur monte (dir = 1) ou baisse (dir = −1) : pour les titres « ce qui fait monter… »
+const signeSens = (k, dir) => { const s = SIGNES[k]; if (!s) return null; if (s.sens === 0 || s.cible !== undefined) return 'neutre'; return s.sens * dir > 0 ? 'bon' : 'mauvais'; };
+const estNeutre = k => !!SIGNES[k] && SIGNES[k].sens === 0;
+const SVG_VD = { bon: '<path d="M4.2 8.4l2.6 2.6 5-5.4"/>', mauvais: '<path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6"/>', neutre: '<path d="M8 7.3v4.2"/><circle cx="8" cy="4.7" r=".4"/>' };
+const GLYPHE = { bon: '✓', mauvais: '✗', neutre: 'i' };
+// l'icône, en HTML. o.span : dans un bouton (pas de bouton dans un bouton)
+function icone(k, vd, o) {
+  if (!vd) return '';
+  o = o || {};
+  const tag = o.span ? 'span' : 'button', lab = VERDICTS[vd];
+  return `<${tag}${o.span ? ' role="img"' : ' type="button"'} class="vd vd-${vd}" data-vd="${k}" data-vv="${vd}" aria-label="${lab}" title="${o.span ? lab : ''}"><svg viewBox="0 0 16 16" aria-hidden="true">${SVG_VD[vd]}</svg></${tag}>`;
+}
+const iconeVal = (k, v, ref, o) => icone(k, signe(k, v, ref), o);
+const legendeSignes = () => `<p class="vd-legende"><span>${icone('y', 'bon', { span: true })} bon signe pour l'économie</span><span>${icone('debt', 'mauvais', { span: true })} mauvais signe</span><span>${icone('pa', 'neutre', { span: true })} ni bon ni mauvais</span><span class="vd-l2">Le bleu et le rouge disent seulement si ça monte ou si ça baisse. Touchez une icône pour savoir pourquoi.</span></p>`;
+const texteSigne = (k, vd) => { const s = SIGNES[k]; return s && VERDICTS[vd] ? '<b>' + VERDICTS[vd] + '</b>' + s.t : null; };
+const vdSt = document.createElement('style');
+vdSt.textContent = `.vd{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:0;min-height:0;padding:0!important;margin:0 0 0 5px;border:1.5px solid currentColor!important;border-radius:50%!important;background:none!important;box-shadow:none!important;transform:none!important;color:var(--vd-neutre,#6b7090)!important;vertical-align:.12em;cursor:help;flex:none;position:relative;font:inherit;line-height:1}
+.vd::after{content:'';position:absolute;inset:-12px}
+.vd svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vd-neutre svg circle{fill:currentColor}
+.vd-bon{color:var(--vd-bon,#1E8E5A)!important}.vd-mauvais{color:var(--vd-mauvais,#B86E00)!important}
+.vd:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+span.vd{cursor:inherit}span.vd::after{display:none}
+.vd-legende{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:13.5px;color:var(--encre2,#4d5270);margin:10px 0 0}
+.vd-legende>span{display:inline-flex;align-items:center;gap:2px}.vd-legende .vd{margin:0 4px 0 0}
+.vd-legende .vd-l2{flex-basis:100%;display:block}`;
+document.head.appendChild(vdSt);
+
 const SEC_COURT = { indus: 'Autre industrie', aero: 'Aéronautique', energie: 'Énergie, eau', transp: 'Transports', hr: 'Hôtels, restaurants', tech: 'Numérique', finimmo: 'Finance, immobilier', servent: 'Services aux entreprises', nonmar: 'Services publics', autres: 'Autres services' };
 const secNom = s => SEC_COURT[s.id] || s.nom;
 window.FR = { SEC_COURT, secNom, R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, serie, val, bande, groupe, apports, raisons, court, resume, titre,
-  fmt, sgn, pct, spct, milliers, euros, seuros, md, NB, GLOSSAIRE, POURQUOI, fmtApport, SEUILS, dixiemeDe, uc, courbes, dixiemes, fourchettes, bulle, avertissement };
+  fmt, sgn, pct, spct, milliers, euros, seuros, md, NB, GLOSSAIRE, POURQUOI, fmtApport, SEUILS, dixiemeDe, uc, courbes, dixiemes, fourchettes, bulle, avertissement,
+  SIGNES, VERDICTS, GLYPHE, legendeSignes, estNeutre, signe, signeSens, icone, iconeVal, texteSigne };
 })();

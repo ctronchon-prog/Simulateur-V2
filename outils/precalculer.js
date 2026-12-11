@@ -77,9 +77,10 @@ progs.forEach(p => {
     ANNEES_APPORT.forEach(a => { const t = YEARS.indexOf(a), v1 = vals(R, t), v0 = vals(sans, t); apport[a] = VK.map(k => r2(v1[k] - v0[k])); });
     return { nom: m.nom || (m.lever && E.LEV[m.lever] ? E.LEV[m.lever].nom : 'Mesure'), rubrique: rub, src: m.src || 'e', debut: m.start, apport };
   });
-  // écart entre le total et la somme des apports (interactions)
+  // écart entre l'effet total du programme (programme moins référence) et la somme des apports : les interactions.
+  // Corrigé le 11 décembre 2026 : pour les variables en niveau (chômage, déficit, dette, inflation…), le total était le niveau, pas l'écart.
   const interactions = {};
-  ANNEES_APPORT.forEach(a => { const t = YEARS.indexOf(a), v = vals(R, t); interactions[a] = VK.map((k, j) => r2(v[k] - mesures.reduce((s, m) => s + m.apport[a][j], 0))); });
+  ANNEES_APPORT.forEach(a => { const t = YEARS.indexOf(a), v = vals(R, t), v0 = vals(ref, t); interactions[a] = VK.map((k, j) => r2(v[k] - v0[k] - mesures.reduce((s, m) => s + m.apport[a][j], 0))); });
   out.programmes.push({ id: p.id, nom: p.name, desc: p.desc, central: pack(R), bande, mesures, interactions });
 });
 const js = '/* Fichier généré par outils/precalculer.js le ' + out.genere + ' : ne pas modifier à la main. */\nwindow.RESULTATS = ' + JSON.stringify(out) + ';\n';

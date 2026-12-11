@@ -33,6 +33,17 @@ document.addEventListener('pointerover', e => { const m = e.target.closest && e.
 document.addEventListener('pointerout', e => { if (e.target.closest && e.target.closest('.mot')) FR.bulle(null); });
 document.addEventListener('focusin', e => { const m = e.target.closest && e.target.closest('.mot'); if (m) montre(m); });
 document.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('.mot')) FR.bulle(null); });
+// Icônes bon / mauvais signe (.vd) : explication au survol, au focus ou au toucher ; un autre toucher la referme
+let vdOuvert = null, vdY = 0;
+const montreVd = b => { const t = window.FR && FR.texteSigne(b.dataset.vd, b.dataset.vv); if (!t) return; const r = b.getBoundingClientRect(); FR.bulle(t, r.left + r.width / 2, r.top); vdOuvert = b; vdY = window.scrollY; };
+const cacheVd = () => { if (vdOuvert) { FR.bulle(null); vdOuvert = null; } };
+const vdDe = e => e.target.closest && !e.target.closest('.vd-legende') && e.target.closest('.vd');
+document.addEventListener('pointerover', e => { const b = vdDe(e); if (b && e.pointerType !== 'touch') montreVd(b); });
+document.addEventListener('pointerout', e => { if (vdDe(e) && e.pointerType !== 'touch') cacheVd(); });
+document.addEventListener('focusin', e => { const b = vdDe(e); if (b && b.tagName === 'BUTTON') montreVd(b); });
+document.addEventListener('focusout', e => { if (vdDe(e)) cacheVd(); });
+document.addEventListener('click', e => { const b = vdDe(e); if (b && b.tagName === 'BUTTON') { e.preventDefault(); e.stopPropagation(); montreVd(b); } else cacheVd(); }, true);
+window.addEventListener('scroll', () => { if (vdOuvert && Math.abs(window.scrollY - vdY) > 60) cacheVd(); }, { passive: true });
 // Typographie française : espaces insécables avant ? ! ; : et à l'intérieur des guillemets, y compris dans le texte ajouté plus tard
 const TYPO = [[/ ([?!;])/g, '\u202f$1'], [/ :/g, '\u00a0:'], [/« /g, '«\u00a0'], [/ »/g, '\u00a0»']];
 const typo = n => { if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName)) return; let v = n.nodeValue; if (!/ [?!;:»]|« /.test(v)) return; TYPO.forEach(r => v = v.replace(r[0], r[1])); if (v !== n.nodeValue) n.nodeValue = v; }

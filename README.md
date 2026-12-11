@@ -22,7 +22,7 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 |---|---|
 | `commun/moteur.js`, `commun/programmes.js` | Modèle du site actuel (commit 3211b5c, 2 décembre 2026) ; `programmes.js` recopié le 10 décembre 2026 avec les programmes Roussel et Arthaud ; `moteur.js` : leviers « salaires du privé », « nationalisation », « SMIC sans allègements », « interdiction des licenciements », « très forte hausse de l'impôt sur les sociétés » et « réaction des marchés » ajoutés le 10 décembre 2026 |
 | `commun/resultats.js` | Résultats précalculés pour les huit candidats (généré, ne pas modifier) |
-| `commun/france.js` | Lecture des résultats, phrases de résumé, glossaire, graphiques |
+| `commun/france.js` | Lecture des résultats, phrases de résumé, glossaire, graphiques ; verdicts « bon ou mauvais signe pour l'économie » (`SIGNES`, `signe`, `icone`) : le bleu et le rouge gardent le sens (ça monte, ça baisse), l'icône ✓, ✗ ou i donne le verdict |
 | `commun/portraits.js` | Portraits dessinés des candidats |
 | `commun/site.css`, `commun/site.js` | Styles, en-tête, onglets, pied de page |
 | `commun/frise.js` | Frise des candidats sous les onglets (toutes les pages sauf la page de garde) : un seul candidat choisi, partagé par toutes les pages et gardé dans l'adresse (`#melenchon` sur l'accueil, `?c=melenchon` ailleurs) ; l'en-tête se cache quand on descend et revient quand on remonte |

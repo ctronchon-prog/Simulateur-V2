@@ -42,6 +42,8 @@ const CSS = `.mm-pl{display:block;width:100%;max-width:440px;height:auto;margin:
 @media (prefers-reduced-motion:reduce){.mm-pl .anim{display:none}}`;
 const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 
+// ✓ ou ✗ après un texte du plan : bon ou mauvais signe pour l'économie (rien si sans verdict)
+function glyphe(txt, vd) { if (!vd || vd === 'neutre') return; const t = el('tspan', { style: 'fill:var(--vd-' + vd + ');font-weight:700' }, txt); t.textContent = ' ' + FR.GLYPHE[vd]; el('title', {}, t).textContent = FR.VERDICTS[vd]; }
 /* Le plan. o : { acteurs, surligne: [clés], neutre, pale: [clés], sel, clic(k), etiquettes } */
 function plan(svg, D, o = {}) {
   const mont = o.acteurs || Object.keys(BOX), sur = o.surligne || [], etiq = o.etiquettes !== false;
@@ -57,7 +59,8 @@ function plan(svg, D, o = {}) {
     el('path', { d: t.d, class: 'anim', 'stroke-width': Math.max(1, ep(f.v) * 0.35) }, g);
     if (etiq) { const [x, y, a] = t.l; el('text', { x, y, 'text-anchor': a, class: 'n', fill: hl ? COUL.hl : '#fff', style: hl ? 'fill:' + COUL.hl : '' }, g).textContent = (t.g || '') + META[f.k][0];
       const v = el('text', { x: t.v ? t.v[0] : x, y: t.v ? t.v[1] : y + 15, 'text-anchor': a, class: 'v' }, g); el('tspan', { fill: hl ? COUL.hl : '#fff' }, v).textContent = fmt(f.v) + ' Md€' + (o.neutre ? '' : ' ');
-      if (!o.neutre) el('tspan', { fill: f.sens ? COUL[f.sens] : 'rgba(232,238,255,.6)' }, v).textContent = fmtD(f); }
+      if (!o.neutre) el('tspan', { fill: f.sens ? COUL[f.sens] : 'rgba(232,238,255,.6)' }, v).textContent = fmtD(f);
+      if (!o.neutre) glyphe(v, f.vd); }
     if (o.clic) { g.onclick = () => o.clic(f.k); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.clic(f.k); } }; }
   });
   Object.keys(BOX).forEach(k => {
@@ -74,7 +77,7 @@ function plan(svg, D, o = {}) {
           x.dec.forEach((v, d) => { const h = Math.abs(v) / m * 22, y0 = b.y + 76; el('rect', { x: b.x + 10 + d * 10.6, y: v >= 0 ? y0 - h : y0, width: 7.5, height: Math.max(1, h), fill: v >= 0 ? COUL[1] : COUL[-1] }, g); });
           el('line', { x1: b.x + 8, x2: b.x + b.w - 8, y1: b.y + 76, y2: b.y + 76, stroke: 'rgba(232,238,255,.4)' }, g);
           el('text', { x: b.x + 10, y: b.y + 96, class: 's' }, g).textContent = 'modestes → aisés'; }
-      } else if (!o.neutre) el('text', { x: b.x + 10, y: b.y + 42, class: 's' }, g).textContent = ACTEURS[k].ind + FR.pct(x.v);
+      } else if (!o.neutre) { const tx = el('text', { x: b.x + 10, y: b.y + 42, class: 's' }, g); tx.textContent = ACTEURS[k].ind + FR.pct(x.v); glyphe(tx, x.vd); }
     }
     if (o.clic) { g.onclick = () => o.clic(k); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.clic(k); } }; }
   });
@@ -98,8 +101,8 @@ function carte(svg, act, choisir) {
 function listes(D, act, ouvert, textes) {
   const max = Math.max.apply(null, D.fl.map(f => f.v));
   const ligne = (f, autre, mot) => `<li class="${ouvert === f.k ? 'ouvert' : ''}"><button class="mm-l" data-k="${f.k}" aria-expanded="${ouvert === f.k}"><span class="nom">${f.nom}</span><span class="avec">${mot} ${ACTEURS[autre].le}</span>`
-    + `<span class="val">${fmt(f.v)} Md€<small class="${f.sens > 0 ? 'up' : f.sens < 0 ? 'down' : 'flat'}">${fmtD(f)}</small></span><span class="barre-v"><i style="width:${f.v / max * 100}%;background:${COUL[f.sens]}"></i></span></button>`
-    + `<div class="plus"><p>${textes[f.k][0]} ${textes[f.k][1]}</p><p>Sans programme : ${fmt(f.v0)} Md€.</p><button class="aller" data-aller="${autre}">Voir ${ACTEURS[autre].le} →</button></div></li>`;
+    + `<span class="val">${fmt(f.v)} Md€<small class="${f.sens > 0 ? 'up' : f.sens < 0 ? 'down' : 'flat'}">${fmtD(f)}${FR.icone(f.k, f.vd === 'neutre' ? null : f.vd, { span: true })}</small></span><span class="barre-v"><i style="width:${f.v / max * 100}%;background:${COUL[f.sens]}"></i></span></button>`
+    + `<div class="plus"><p>${textes[f.k][0]} ${textes[f.k][1]}</p><p class="vd-p">${FR.icone(f.k, f.vd || (FR.estNeutre(f.k) ? 'neutre' : null), { span: true })}<span>${f.vd ? '<b>' + FR.VERDICTS[f.vd] + '.</b> ' : FR.estNeutre(f.k) ? '<b>' + FR.VERDICTS.neutre + '.</b> ' : ''}${FR.SIGNES[f.k].t}</span></p><p>Sans programme : ${fmt(f.v0)} Md€.</p><button class="aller" data-aller="${autre}">Voir ${ACTEURS[autre].le} →</button></div></li>`;
   const e = D.fl.filter(f => f.a === act).sort((a, b) => b.v - a.v).map(f => ligne(f, f.de, 'versé par'));
   const s = D.fl.filter(f => f.de === act).sort((a, b) => b.v - a.v).map(f => ligne(f, f.a, 'pour'));
   return `<h3 class="mm-sens">Ce qu'il reçoit</h3><ul class="mm-flux">${e.join('')}</ul><h3 class="mm-sens">Ce qu'il verse</h3><ul class="mm-flux">${s.join('')}</ul>`;

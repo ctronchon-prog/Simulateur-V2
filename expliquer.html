@@ -18,7 +18,7 @@
 .vue[hidden]{display:none}
 
 /* ----- La machine : plan bleu ----- */
-.plan-bleu{--trait-p:#E8EEFF;--trait-p2:rgba(232,238,255,.5);--jaune:#FFD35C;--rouge-p:#FF5A4E;--bleu-p:#8FB2FF;
+.plan-bleu{--vd-bon:#7EE2A8;--vd-mauvais:#FFB347;--vd-neutre:rgba(232,238,255,.7);--trait-p:#E8EEFF;--trait-p2:rgba(232,238,255,.5);--jaune:#FFD35C;--rouge-p:#FF5A4E;--bleu-p:#8FB2FF;
   --fr-focus:#8FB2FF;--fr-up:#8FB2FF;--fr-down:#FF5A4E;--fr-ref:rgba(232,238,255,.55);--fr-band:rgba(143,178,255,.18);--fr-ink:#fff;--fr-ink2:rgba(232,238,255,.7);--fr-grid:rgba(232,238,255,.1);--fr-axe:rgba(232,238,255,.35);--fr-surface:#0B1747;--fr-apres:rgba(232,238,255,.06);--fr-tip-bg:#fff;--fr-tip-ink:#0B1747;
   color:var(--trait-p);background-color:#10205C;background-image:linear-gradient(rgba(232,238,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(232,238,255,.06) 1px,transparent 1px);background-size:24px 24px;padding:20px 0 34px}
 .cond{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
@@ -81,6 +81,7 @@
 .mm-flux .val{grid-row:1/3;grid-column:2;text-align:right;font:700 18px/1.1 'Barlow Condensed',sans-serif;color:#fff;align-self:center}
 .mm-flux .val small{display:block;font-size:14px}.mm-flux .up{color:#8FB2FF}.mm-flux .down{color:#FF5A4E}.mm-flux .flat{color:rgba(232,238,255,.6)}
 .mm-flux .barre-v{grid-column:1/3;height:6px;background:rgba(232,238,255,.12);margin-top:6px}.mm-flux .barre-v i{display:block;height:100%}
+.mm-flux .vd-p{display:flex;gap:8px;align-items:flex-start}.mm-flux .vd-p .vd{margin:1px 0 0}.mm-flux .val small .vd{width:15px;height:15px;margin-left:4px;vertical-align:-.15em}.mm-flux .val small .vd svg{width:11px;height:11px}
 .mm-flux .plus{display:none;padding:0 0 12px;font-size:14px;color:rgba(232,238,255,.85)}.mm-flux li.ouvert .plus{display:block}
 .mm-flux .aller{margin-top:6px;border:1px solid var(--jaune);background:none;color:var(--jaune);font:700 15px 'Barlow Condensed',sans-serif;padding:8px 12px;cursor:pointer}
 .feuille{display:none}
@@ -130,6 +131,8 @@
 .delta{font:700 16px 'Barlow Condensed',sans-serif;margin:0 0 12px}
 .delta.up{color:var(--bleu-p)}.delta.down{color:var(--rouge-p)}
 .fiche .explique{font-size:14.5px;margin:0 0 12px}
+.fiche .vd-f{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin:0 0 12px;padding:10px 12px;background:rgba(232,238,255,.06)}.fiche .vd-f .vd{margin:1px 0 0}.fiche .vd-f b{display:block;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+.schema .vd-g{font-weight:700}
 .fiche .regle{border-left:3px solid var(--jaune);padding:6px 10px;font-size:13.5px;color:#fff;background:rgba(255,211,92,.08);margin-top:12px}
 .fiche .regle b{color:var(--jaune);font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.04em;display:block}
 .plan-pied{font-size:13px;color:rgba(232,238,255,.65);margin-top:14px;max-width:110ch}
@@ -251,7 +254,7 @@ details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2
     <div class="plan" id="plan-m">
       <div class="mob" id="mob"></div>
       <div class="schema"><svg id="svg" viewBox="0 0 1000 630" role="img" aria-label="Schéma des flux d'argent entre ménages, entreprises, administrations, marchés financiers et reste du monde"></svg>
-        <div class="legende"><span><i style="background:var(--trait-p)"></i>flux, épaisseur selon le montant</span><span><i style="background:var(--bleu-p)"></i>plus gros qu'une France sans programme</span><span><i style="background:var(--rouge-p)"></i>plus petit</span></div>
+        <div class="legende"><span><i style="background:var(--trait-p)"></i>flux, épaisseur selon le montant</span><span><i style="background:var(--bleu-p)"></i>plus gros qu'une France sans programme</span><span><i style="background:var(--rouge-p)"></i>plus petit</span><span><b style="color:var(--vd-bon)">✓</b> bon signe pour l'économie</span><span><b style="color:var(--vd-mauvais)">✗</b> mauvais signe</span></div>
       </div>
       <aside class="fiche" id="fiche" aria-live="polite"></aside>
     </div>
@@ -395,7 +398,7 @@ function machine() {
     if (!$('#curseurs').children.length) $('#curseurs').innerHTML = CURS.map(c => { const p = bornes(c[0]); return `<div class="curseur"><label for="c-${c[0]}">${c[1]}<output id="o-${c[0]}"></output></label><input type="range" id="c-${c[0]}" data-k="${c[0]}" min="${p.min}" max="${p.max}" step="${p.step}">${repHTML(c[0], S.P[c[0]])}<small>${c[2]}</small></div>`; }).join('');
     CURS.forEach(c => { $('#c-' + c[0]).value = c[0] === 'mult' ? S.mult : S.P[c[0]]; $('#o-' + c[0]).textContent = fmtP(c[0]); if (REPERES[c[0]]) majRep(c[0], S.P[c[0]], $('#curseurs')); });
     const i = F.A.indexOf(2032), V = RES.vous, R0 = RES.sans;
-    $('#lecture').innerHTML = `<span>Avec ces réglages, 1 € de dépense publique rapporte<b>${F.fmt(S.mesure.depense, 2)} €</b> de PIB la 1<sup>re</sup> année ; 1 € de transfert aux ménages<b>${F.fmt(S.mesure.transfert, 2)} €</b></span><span class="l-an">En 2032 :</span><span>PIB<b>${F.spct(V.y[i])}</b></span><span>chômage<b>${F.pct(V.u[i])}</b></span><span>dette<b>${F.pct(V.debt[i], 0)}</b></span><span>sans programme : chômage ${F.pct(R0.u[i])}, dette ${F.pct(R0.debt[i], 0)}</span>`;
+    $('#lecture').innerHTML = `<span>Avec ces réglages, 1 € de dépense publique rapporte<b>${F.fmt(S.mesure.depense, 2)} €</b> de PIB la 1<sup>re</sup> année ; 1 € de transfert aux ménages<b>${F.fmt(S.mesure.transfert, 2)} €</b></span><span class="l-an">En 2032 :</span><span>PIB<b>${F.spct(V.y[i])}</b>${F.iconeVal('y', V.y[i])}</span><span>chômage<b>${F.pct(V.u[i])}</b>${F.iconeVal('u', V.u[i], R0.u[i])}</span><span>dette<b>${F.pct(V.debt[i], 0)}</b>${F.iconeVal('debt', V.debt[i], R0.debt[i])}</span><span>sans programme : chômage ${F.pct(R0.u[i])}, dette ${F.pct(R0.debt[i], 0)}</span>`;
   }
   dessiner(); ficheM(); mobile();
 }
@@ -405,8 +408,8 @@ S.mob = 'plan'; S.mobOuvert = null; S.visite = false;
 function donneesM() {
   const fp = flux(RES.vous), fr = flux(RES.sans), i = F.A.indexOf(S.vueM), V = RES.vous, R0 = RES.sans;
   const fl = Object.keys(MMB.META).map(k => { const v = fp[k], v0 = fr[k], dv = v - v0, net = Math.abs(dv / v0) < 0.02 || Math.abs(dv) < 2;
-    return { k, nom: FLUX.find(f => f.k === k).nom, de: MMB.META[k][1], a: MMB.META[k][2], v, v0, dv, sens: net ? 0 : dv > 0 ? 1 : -1 }; });
-  return { fl, ind: { men: { dec: V.dec.map(s => s[i]) }, ent: { v: V.margin[i], v0: R0.margin[i] }, apu: { v: -V.def[i], v0: -R0.def[i] }, mar: { v: V.oat[i], v0: R0.oat[i] }, rdm: { v: V.bal[i], v0: R0.bal[i] } } };
+    return { k, nom: FLUX.find(f => f.k === k).nom, de: MMB.META[k][1], a: MMB.META[k][2], v, v0, dv, sens: net ? 0 : dv > 0 ? 1 : -1, vd: net ? null : F.signe(k, v, v0) }; });
+  return { fl, ind: { men: { dec: V.dec.map(s => s[i]) }, ent: { v: V.margin[i], v0: R0.margin[i] }, apu: { v: -V.def[i], v0: -R0.def[i], vd: signeActeur('apu', V, R0, i) }, mar: { v: V.oat[i], v0: R0.oat[i], vd: signeActeur('mar', V, R0, i) }, rdm: { v: V.bal[i], v0: R0.bal[i], vd: signeActeur('rdm', V, R0, i) } } };
 }
 function ouvrirFeuille(k) { S.sel = k; ficheM($('#feuille-c')); $('#feuille').classList.add('ouverte'); $('#feuille-x').focus(); }
 function fermerFeuille() { $('#feuille').classList.remove('ouverte'); }
@@ -418,7 +421,7 @@ function mobile() {
   if (!etroit.matches) return;
   const D = donneesM(), m = $('#mob');
   if (S.mob === 'plan') {
-    m.innerHTML = '<p class="mob-aide">Toute la machine en un écran. En bleu, les tuyaux plus gros qu\'avec une France sans programme ; en rouge, plus petits. Touchez un acteur pour voir ce qu\'il reçoit et ce qu\'il verse, ou un tuyau pour son explication.</p><svg id="mob-svg" role="group" aria-label="La machine France"></svg>';
+    m.innerHTML = '<p class="mob-aide">Toute la machine en un écran. En bleu, les tuyaux plus gros qu\'avec une France sans programme ; en rouge, plus petits. ✓ : bon signe pour l\'économie, ✗ : mauvais signe. Touchez un acteur pour voir ce qu\'il reçoit et ce qu\'il verse, ou un tuyau pour son explication.</p><svg id="mob-svg" role="group" aria-label="La machine France"></svg>';
     MMB.plan($('#mob-svg'), D, { sel: S.sel, clic: k => { if (MMB.ACTEURS[k]) { S.mob = k; S.sel = k; S.mobOuvert = null; mobile(); $('#mob').scrollIntoView({ block: 'start' }); } else { mobile(); ouvrirFeuille(k); } } });
   } else {
     const act = S.mob; S.sel = act;
@@ -447,6 +450,8 @@ function dessiner() {
     const t2 = el('text', { x: f.lx, y: f.ly + 15, class: 'd', 'text-anchor': f.ta }, gg);
     el('tspan', { fill: '#fff' }, t2).textContent = F.fmt(v, 0) + ' Md€';
     if (Math.abs(dv) >= 2) el('tspan', { fill: col }, t2).textContent = '  ' + (dv > 0 ? '+' : '−') + F.fmt(Math.abs(dv), 0);
+    const vd = col === '#E8EEFF' ? null : F.signe(f.k, v, v0);
+    if (vd && vd !== 'neutre') { const g2 = el('tspan', { class: 'vd-g', style: 'fill:var(--vd-' + vd + ')' }, t2); g2.textContent = ' ' + F.GLYPHE[vd]; el('title', {}, g2).textContent = F.VERDICTS[vd]; }
     el('text', { x: f.lx, y: f.ly + 30, class: 'tag', 'text-anchor': f.ta }, gg).textContent = f.k === 'conso' && S.mesure ? 'chaque dixième dépense de 98 % à 28 % · 1 € public → ' + F.fmt(S.mesure.depense, 2) + ' € de PIB' : (typeof f.tag === 'function' ? f.tag() : f.tag);
     gg.addEventListener('click', () => { S.sel = f.k; dessiner(); ficheM(); });
     gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.sel = f.k; dessiner(); ficheM(); } });
@@ -458,19 +463,36 @@ function dessiner() {
     el('text', { x: n.x + 14, y: n.y + 47, class: 's' }, gg).textContent = n.s;
     const V = RES.vous, R0 = RES.sans, i = F.A.indexOf(S.vueM);
     if (k === 'men') { const v = V.dec.map(s => s[i]), m = Math.max(2, Math.max.apply(null, v.map(Math.abs))); v.forEach((x, d) => { const h = Math.abs(x) / m * 22, y0 = n.y + 84; el('rect', { x: n.x + 14 + d * 22, y: x >= 0 ? y0 - h : y0, width: 16, height: Math.max(1, h), fill: x >= 0 ? '#8FB2FF' : '#FF5A4E' }, gg); }); el('line', { x1: n.x + 12, x2: n.x + 232, y1: n.y + 84, y2: n.y + 84, stroke: 'rgba(232,238,255,.4)' }, gg); }
-    else el('text', { x: n.x + 14, y: n.y + 72, class: 's', style: 'fill:#fff;font-weight:600' }, gg).textContent = { ent: 'marge ' + F.pct(V.margin[i]) + ' (' + F.pct(R0.margin[i]) + ')', apu: 'solde ' + F.pct(-V.def[i]) + ' du PIB (' + F.pct(-R0.def[i]) + ')', mar: 'taux à 10 ans ' + F.pct(V.oat[i]) + ' (' + F.pct(R0.oat[i]) + ')', rdm: 'balance ' + F.pct(V.bal[i]) + ' du PIB (' + F.pct(R0.bal[i]) + ')' }[k];
+    else { const tx = el('text', { x: n.x + 14, y: n.y + 72, class: 's', style: 'fill:#fff;font-weight:600' }, gg);
+      tx.textContent = { ent: 'marge ' + F.pct(V.margin[i]) + ' (' + F.pct(R0.margin[i]) + ')', apu: 'solde ' + F.pct(-V.def[i]) + ' du PIB (' + F.pct(-R0.def[i]) + ')', mar: 'taux à 10 ans ' + F.pct(V.oat[i]) + ' (' + F.pct(R0.oat[i]) + ')', rdm: 'balance ' + F.pct(V.bal[i]) + ' du PIB (' + F.pct(R0.bal[i]) + ')' }[k];
+      const vd = signeActeur(k, V, R0, i);
+      if (vd && vd !== 'neutre') { const g2 = el('tspan', { class: 'vd-g', style: 'fill:var(--vd-' + vd + ')' }, tx); g2.textContent = ' ' + F.GLYPHE[vd]; el('title', {}, g2).textContent = F.VERDICTS[vd]; } }
     gg.addEventListener('click', () => { S.sel = k; dessiner(); ficheM(); });
     gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.sel = k; dessiner(); ficheM(); } });
   });
+}
+// verdict pour l'économie de l'indicateur d'un acteur ; clé de SIGNES utilisée
+const CLE_ACTEUR = { men: 'dec', ent: 'margin', apu: 'solde', mar: 'oat', rdm: 'bal' };
+function signeActeur(k, V, R0, i) {
+  if (k === 'men' || k === 'ent') return 'neutre';
+  if (k === 'apu') return F.signe('def', V.def[i], R0.def[i]);
+  return F.signe(CLE_ACTEUR[k], V[k === 'mar' ? 'oat' : 'bal'][i], R0[k === 'mar' ? 'oat' : 'bal'][i]);
+}
+// paragraphe « bon ou mauvais signe » de la fiche ; sans écart notable, le pourquoi seul
+function paraSigne(kS, vd) {
+  const t = F.SIGNES[kS].t;
+  if (!vd) return `<p class="vd-f"><span><b>Pour l'économie</b>Presque pas de différence ici. ${t}</span></p>`;
+  return `<p class="vd-f">${F.icone(kS, vd, { span: true })}<span><b>${F.VERDICTS[vd]}</b>${t}</span></p>`;
 }
 function ficheM(cible) {
   cible = cible || $('#fiche');
   const T = TEXTES[S.sel], nomP = nomBase();
   let h;
-  if (NOEUDS[S.sel]) h = `<h2>${NOEUDS[S.sel].t}</h2><p class="quoi">${T[0]}</p><p class="explique">${T[1]}</p><div id="fg"></div>`;
+  if (NOEUDS[S.sel]) { const i = F.A.indexOf(S.vueM), kS = S.sel === 'apu' ? 'solde' : CLE_ACTEUR[S.sel];
+    h = `<h2>${NOEUDS[S.sel].t}</h2><p class="quoi">${T[0]}</p><p class="explique">${T[1]}</p>${paraSigne(kS, signeActeur(S.sel, RES.vous, RES.sans, i))}<div id="fg"></div>`; }
   else { const f = FLUX.find(x => x.k === S.sel), v = flux(RES.vous)[S.sel], v0 = flux(RES.sans)[S.sel], dv = v - v0;
     h = `<h2>${f.nom}</h2><p class="quoi">${T[0]}</p><div class="mesure"><div><b>${F.fmt(v, 0)}</b><span>Md€ en ${S.vueM}, ${nomP}</span></div><div><b>${F.fmt(v0, 0)}</b><span>Md€, sans programme</span></div></div>
-      <p class="delta ${Math.abs(dv) < 2 ? '' : dv > 0 ? 'up' : 'down'}">${Math.abs(dv) < 2 ? 'Presque pas de différence' : (dv > 0 ? 'Plus gros de ' : 'Plus petit de ') + F.fmt(Math.abs(dv), 0) + ' Md€, soit ' + F.spct(dv / v0 * 100)}</p><p class="explique">${T[1]}</p>`; }
+      <p class="delta ${Math.abs(dv) < 2 ? '' : dv > 0 ? 'up' : 'down'}">${Math.abs(dv) < 2 ? 'Presque pas de différence' : (dv > 0 ? 'Plus gros de ' : 'Plus petit de ') + F.fmt(Math.abs(dv), 0) + ' Md€, soit ' + F.spct(dv / v0 * 100)}</p><p class="explique">${T[1]}</p>${paraSigne(S.sel, Math.abs(dv) < 2 || Math.abs(dv / v0) < 0.02 ? (F.SIGNES[S.sel].sens === 0 ? 'neutre' : null) : F.signe(S.sel, v, v0))}`; }
   cible.innerHTML = h + `<div class="regle"><b>Dans le modèle</b>${REGLES[S.sel]}</div>`;
   const fg = cible.querySelector('#fg, .fg');
   if (fg) { if (S.sel === 'men') F.dixiemes(fg, RES.vous.dec.map(s => s[F.A.indexOf(S.vueM)]), { hauteur: 190, euros: F.R.menages });
@@ -502,7 +524,8 @@ function resultats() {
   $('#res').innerHTML = `<h2>Résultat</h2><div class="annees" id="r-an">${[2028, 2030, 2032].map(a => `<button data-a="${a}" aria-pressed="${a === S.an}">${a}</button>`).join('')}<button class="apres" data-a="2037" aria-pressed="${S.an === 2037}">Après le mandat, 2037</button></div>${S.an === 2037 ? '<p class="apres-note">2037 : une tendance si les mesures restaient en place après le mandat, pas une prévision.</p>' : ''}
     ${S.base ? '' : '<p class="apres-note">Aucun candidat choisi : la France sans changement. Choisissez un candidat en haut de page pour voir ce que change son programme.</p>'}
     <table class="kpi"><thead><tr><th></th><th><span class="sw" style="background:var(--bleu2)"></span>${S.base ? 'Votre version' : 'Sans changement'}</th>${RES.origine ? '<th><span class="sw" style="background:#a08534"></span>' + nomBase() + ', origine</th>' : ''}${S.base ? '<th><span class="sw" style="background:var(--fr-ref)"></span>Sans programme</th>' : ''}</tr></thead><tbody>
-    ${LIGNES.map(l => `<tr><td>${l[1]}</td><td class="vous">${l[2](lit(RES.vous, l[0], t))}</td>${RES.origine ? '<td>' + l[2](lit(RES.origine, l[0], t)) + '</td>' : ''}${S.base ? '<td>' + l[2](lit(RES.sans, l[0], t)) + '</td>' : ''}</tr>`).join('')}</tbody></table>
+    ${LIGNES.map(l => `<tr><td>${l[1]}</td><td class="vous">${l[2](lit(RES.vous, l[0], t))}${S.base ? F.iconeVal(l[0], lit(RES.vous, l[0], t), l[0] === 'y' || l[0] === 'dE' ? 0 : lit(RES.sans, l[0], t)) : ''}</td>${RES.origine ? '<td>' + l[2](lit(RES.origine, l[0], t)) + '</td>' : ''}${S.base ? '<td>' + l[2](lit(RES.sans, l[0], t)) + '</td>' : ''}</tr>`).join('')}</tbody></table>
+    ${S.base ? F.legendeSignes().replace('Touchez une icône pour savoir pourquoi.', 'Les icônes comparent votre version à une France sans programme.') : ''}
     <select id="r-vue" aria-label="Courbe affichée">${[['y', 'Richesse produite, écart en %'], ['u', 'Chômage, %'], ['def', 'Déficit, % du PIB'], ['debt', 'Dette, % du PIB'], ['infl', 'Inflation, %']].map(o => `<option value="${o[0]}"${o[0] === S.vue ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>
     <div id="r-g"></div>
     ${al.length ? '<p class="alerte">' + al.map(x => x.txt.replace(/(\d)\.(\d)/g, '$1,$2')).join('<br>') + '</p>' : ''}
@@ -628,6 +651,7 @@ function coulisses() {
     <li><time>7 décembre</time><b>Raphaël Glucksmann</b>Son programme ajouté, à partir du premier livret de son programme 2027 (« Révolution écologique », 9 novembre 2026), de ses mesures de campagne, de son livre et du projet de Place publique. Il chiffre lui-même cinq mesures, dont 200 Md€ d'investissements publics sur le quinquennat et une contribution unique de 5 % sur les patrimoines de plus de 100 M€ ; le reste reçoit un ordre de grandeur, signalé comme tel.</li>
     <li><time>10 décembre</time><b>Nathalie Arthaud</b>Son programme ajouté, à partir de ses textes de 2026 (Lutte ouvrière ne publie ni programme de gouvernement ni chiffrage). Sa mesure chiffrée : aucun salaire sous 2 200 € nets. Plusieurs traductions sont des choix de la maquette, signalés dans la liste des mesures : plancher étendu aux pensions et aux allocations, interdiction des licenciements (85 % des suppressions de postes empêchées, sauf faillites), semaine de 32 heures, impôt sur les sociétés à 90 %, fin des aides aux entreprises. La réaction des marchés aux expropriations sans indemnité est comptée par défaut et signalée sur sa fiche. Deux leviers ajoutés au moteur (interdiction des licenciements, très forte hausse de l'impôt sur les sociétés), sans effet sur les autres candidats.</li>
     <li><time>10 décembre</time><b>Fabien Roussel</b>Son programme ajouté, à partir de ce qu'il a annoncé pour 2027 depuis juillet 2026 (il n'a pas encore publié de programme complet). Il chiffre lui-même plusieurs mesures, dont le SMIC à 2 200 € brut, +300 € nets pour les salaires sous 3 000 € et le point d'indice +30 % ; trois mesures de son programme de 2022 (32 heures, pension minimale, fin des exonérations de cotisations patronales) sont gardées et signalées. Deux leviers ajoutés au modèle : une hausse des salaires du privé décidée ou négociée, et des nationalisations payées en titres de dette, qui alourdissent la dette sans creuser le déficit.</li>
+    <li><time>11 décembre</time><b>Bon ou mauvais signe ?</b>Le bleu et le rouge disaient seulement si un chiffre monte ou baisse, et une dette qui grossit s'affichait dans la même couleur qu'un emploi créé. Une petite icône dit désormais si c'est un bon signe pour l'économie (plus de richesse et d'emplois, moins de chômage, de déficit, de dette et d'intérêts, une inflation plus proche de 2 %) ou un mauvais signe. Le pouvoir d'achat des dixièmes, la part des salaires, les impôts, les prestations, les importations et l'épargne n'ont pas de verdict : ils disent qui gagne et qui perd, ou décrivent un choix. Leur icône explique à quoi ils servent. Au passage, l'« effet d'ensemble » des mesures sur la dette, le déficit, le chômage et l'inflation était mal calculé (le niveau au lieu de l'écart) : il est corrigé.</li>
   </ol>
   <h2>Les choix assumés</h2>
   <table><tbody>
