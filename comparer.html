@@ -11,6 +11,55 @@
 <link rel="stylesheet" href="commun/nuit.css">
 <meta name="theme-color" content="#0B0F2B">
 <style>
+/* Première page : le désaccord des économistes, les deux curseurs et les courbes qui bougent */
+.desaccord{min-height:calc(100svh - var(--h-entete,58px));display:grid;grid-template-columns:minmax(340px,390px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px clamp(24px,3.4vw,52px);padding-top:clamp(18px,2.6vw,34px);padding-bottom:20px}
+.cv-dit h1{font:800 clamp(22px,1.72vw,27px)/1.14 var(--titre);letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance}
+.cv-dit p{margin:0 0 10px;font-size:15.5px;line-height:1.5;color:var(--encre2)}
+.cv-dit p b{color:var(--encre);font-weight:600}
+.cv{display:contents}
+.cv-regl{grid-column:1;align-self:start;display:grid;gap:18px}
+.cv-c label{display:block;font-weight:600;font-size:15.5px}
+.cv-c output{color:var(--bleu)}
+.cv-c input{width:100%;margin:4px 0 2px;cursor:grab}.cv-c input:active{cursor:grabbing}
+.cv-b{display:flex;justify-content:space-between;gap:24px;font-size:12.5px;line-height:1.35;color:var(--encre2)}
+.cv-b span{max-width:17ch}.cv-b span:last-child{text-align:right}.cv-b b{display:block;color:var(--encre);font-size:13.5px}
+.cv-c:nth-child(2) .cv-b span{max-width:24ch}
+.cv-zero{justify-self:start;min-height:40px;border:1px solid var(--trait);border-radius:999px;background:none;color:var(--encre);padding:0 16px;font-size:14px;font-weight:600;cursor:pointer}
+.cv-zero:hover{border-color:var(--bleu);color:var(--bleu)}.cv-zero:disabled{visibility:hidden}
+.cv-graphe{grid-column:2;grid-row:1/span 2;display:flex;flex-direction:column;min-width:0}
+.cv-titre{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 18px;margin:10px 0 4px;font-size:14.5px;color:var(--encre2)}.cv-titre b{color:var(--encre)}
+.cv-zone{position:relative;flex:1 1 auto;min-height:360px;touch-action:pan-y}
+.cv-zone svg{position:absolute;inset:0;display:block;overflow:visible}
+.cv-g{stroke:var(--fr-grid)}.cv-ref{fill:none;stroke:var(--fr-pt);stroke-width:1.5;stroke-dasharray:5 4}.cv-cur{stroke:var(--fr-axe)}
+.cv-t{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.cv-pt{stroke:var(--fond);stroke-width:2}
+.cv-fil{fill:none;stroke-width:1}
+.cv-s{transition:opacity .15s}.vif .cv-s:not(.on){opacity:.16}.cv-s.on .cv-t{stroke-width:3.5}
+.cv-bande{fill-opacity:.2;stroke-opacity:.55;stroke-dasharray:2 3}
+.cv-ext{font-size:12.5px;font-weight:700;fill:var(--encre);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+.cv-l{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;height:20px;padding:0 4px;border:0;border-radius:6px;background:none;color:var(--encre);font-size:13px;line-height:1;white-space:nowrap;cursor:pointer}
+.cv-l i{width:9px;height:9px;border-radius:50%;flex:none}.cv-l b{font-weight:700;font-variant-numeric:tabular-nums}
+.vif .cv-l:not(.on){color:#6E75A8}.cv-l.on{background:var(--surface2)}
+.cv-leg{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.cv-leg i{width:24px;border-top:2px dashed var(--fr-pt)}
+.cv-lu{min-height:4.6em;margin:8px 0 0;font-size:14.5px;line-height:1.5;color:var(--encre2);max-width:92ch}.cv-lu b{color:var(--encre);font-weight:600}
+@media (max-width:980px){
+  .desaccord{display:block;min-height:0}.cv-regl{margin:20px 0 18px}.cv-dit h1{font-size:clamp(24px,6.9vw,38px)}.cv-dit p{max-width:62ch}
+  .cv-zone{height:350px;min-height:0}.cv-lu{min-height:7.6em}
+  /* les curseurs restent collés en haut pendant qu'on regarde les courbes */
+  .cv-regl{position:sticky;top:var(--h-vu,0px);z-index:5;gap:8px;margin:14px calc(-1*clamp(16px,4vw,40px)) 10px;padding:10px clamp(16px,4vw,40px) 12px;background:var(--fond);border-bottom:1px solid var(--trait);transition:top .2s}
+}
+@media (max-width:600px){
+  .cv-c label{font-size:14.5px}.cv-c input{margin:2px 0 0}.cv-c:nth-child(1) .cv-b span{font-size:0;max-width:none;white-space:nowrap}.cv-c:nth-child(1) .cv-b{align-items:center;min-height:32px}.cv-b{font-size:11.5px}
+  .cv-zone{height:320px}.cv-lu{min-height:9.2em}
+  .cv-zero{position:absolute;left:50%;top:60px;transform:translateX(-50%);min-height:32px;font-size:13px;padding:0 14px;background:var(--surface)}
+}
+@media (min-width:981px) and (max-height:960px){.desaccord{padding-top:24px;gap:14px clamp(24px,3.4vw,52px)}.cv-regl{gap:12px}}
+/* écran bas : tout tient dans la première page */
+@media (min-width:981px) and (max-height:830px){.desaccord{gap:10px clamp(24px,3.4vw,52px);padding-top:14px;padding-bottom:6px}.cv-dit h1{font-size:23px;margin-bottom:9px}.cv-dit p{font-size:14px;line-height:1.42;margin-bottom:7px}.cv-regl{gap:8px}.cv-c label{font-size:14.5px}.cv-c input{margin:0}.cv-b{font-size:12px}.cv-b b{font-size:13px}.cv-zero{min-height:34px}.cv-zone{min-height:280px}}
+@media (max-width:600px){.cv-ind{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*clamp(16px,4vw,40px))}.cv-ind button{flex:none}.cv-l{font-size:11.5px;gap:4px;padding:0 2px}.cv-ind button{padding-left:11px!important;padding-right:11px!important;font-size:13.5px}}
+.suite-q{padding-top:clamp(34px,5vw,64px);padding-bottom:26px}
+.suite-q h2{font:800 clamp(28px,3.6vw,44px)/1.1 var(--titre);letter-spacing:-.03em;margin:0 0 10px}
+.suite-q>p{color:var(--encre2);max-width:66ch;margin:0 0 4px}
+.rappel{font-size:14.5px;color:var(--encre2);margin:14px 0 0}.rappel b{color:var(--encre);font-weight:600}
 .annees{display:inline-flex;gap:4px;margin-top:18px;background:#fff;padding:4px;border:1px solid var(--trait)}
 .annees button{border:0;background:none;padding:6px 14px;cursor:pointer;font-weight:700}
 .annees button[aria-pressed=true]{background:var(--encre);color:#fff}
@@ -83,9 +132,20 @@ td.retrait button,thead th.retrait{opacity:.5}
 </style>
 </head>
 <body data-page="comparer">
-<header class="titre-page wrap">
-  <h1>Comparer les programmes</h1>
-  <p>Partez de ce qui compte pour vous. Pour chaque question, tous les candidats sont placés sur la même échelle, avec leur fourchette et leur trajectoire de 2027 à 2032. Aucun ne répond le mieux à toutes : le tableau des compromis, plus bas, montre ce que chacun gagne et ce qu'il cède.</p>
+<section class="desaccord wrap">
+  <div class="cv-dit">
+    <h1>Les économistes ne sont pas d'accord entre eux.</h1>
+    <p>Pour les uns, l'économie dépend surtout de <b>ce que le pays peut produire</b>. Pour les autres, de <b>ce que les gens et l'État dépensent</b>. Un même programme peut enrichir la France pour les uns et l'appauvrir pour les autres.</p>
+    <p>Et dans les politiques publiques, <b>rien ne se passe jamais comme les décideurs l'ont prévu</b> : un impôt rapporte moins, une économie se perd en route, un chantier coûte plus cher.</p>
+    <p>Ce site ne tranche pas. Bougez les deux curseurs et regardez les courbes.</p>
+  </div>
+  <div class="cv" id="cv"></div>
+</section>
+
+<header class="suite-q wrap">
+  <h2>Question par question</h2>
+  <p>Partez de ce qui compte pour vous. Aucun programme ne répond le mieux à toutes les questions : le tableau des compromis, plus bas, montre ce que chacun gagne et ce qu'il cède.</p>
+  <p class="rappel">Tout ce qui suit est calculé avec vos réglages : <b id="rappel"></b>. <a href="#cv-l" id="changer">Les changer</a></p>
   <div><span class="annees" id="annees" role="group" aria-label="Année lue"></span><span class="annees-l">année lue dans le classement et le tableau</span><label class="apres-c"><input type="checkbox" id="apres"> Voir après le mandat (2037)</label>
   <p class="apres-n" id="apres-n" hidden>2037 : ce que donneraient les programmes si leurs mesures restaient en place cinq ans après le mandat. Une tendance, pas une prévision : la fourchette s'élargit et une autre majorité pourrait tout changer.</p></div>
 </header>
@@ -121,6 +181,8 @@ td.retrait button,thead th.retrait{opacity:.5}
 <script src="commun/portraits.js"></script>
 <script src="commun/site.js"></script>
 <script src="commun/frise.js"></script>
+<script src="commun/curseurs.js"></script>
+<script src="commun/courbes-vivantes.js"></script>
 <script>
 {
 const F = FR, $ = s => document.querySelector(s);
@@ -140,7 +202,9 @@ const Q = [
 const QQ = {}; Q.forEach(x => QQ[x.id] = x);
 const ids = F.CANDIDATS.map(c => c.id);
 const nom = i => F.nomComplet(i);
-const serieQ = (x, i) => x.grp ? (i === 'ref' ? F.A.map(() => 0) : F.prog(i).central.grp[x.k]) : (i === 'ref' && x.ecart ? F.A.map(() => 0) : F.serie(i, x.k));
+// toute la page suit les deux curseurs : séries interpolées, fourchette complète (toutes les combinaisons)
+const serieQ = (x, i) => i !== 'ref' ? VIVANT.serie(i, x.k) : x.grp || x.ecart ? F.A.map(() => 0) : F.serie('ref', x.k);
+const bandeQ = (x, i) => VIVANT.bande(i, x.k)[F.A.indexOf(an)];
 const v = (x, i, a) => serieQ(x, i)[F.A.indexOf(a || an)];
 const refV = x => v(x, 'ref');
 const dec = x => x.k === 'dE' ? 0 : (x.dec === undefined ? 1 : x.dec);
@@ -156,31 +220,31 @@ $('#questions').innerHTML = Q.map(x => `<li><button data-q="${x.id}">${x.titre}<
 $('#questions').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; tout(); };
 
 function reponse() {
-  const x = QQ[q], items = ids.map(i => { const b = F.bande(i, x.k, an); return { id: i, nom: nom(i), v: v(x, i), lo: b[0], hi: b[1] }; });
+  const x = QQ[q], items = ids.map(i => { const b = bandeQ(x, i); return { id: i, nom: nom(i), v: v(x, i), lo: b[0], hi: b[1] }; });
   if (!alpha) items.sort((a, b) => (x.dir || 1) * (b.v - a.v));
   const best = meilleur(x);
   let ctr;
   if (best) {
     let pire = null; Q.filter(y => y.dir && y.id !== x.id && y.id !== 'aises').forEach(y => { const r = rang(y, best); if (!pire || r > pire.r) pire = { y, r }; });
-    const b = F.bande(best, x.k, an);
-    ctr = `<div><h3>En tête en ${an}${an === 2037 ? ' (tendance)' : ''} : ${nom(best)}</h3><p>${fv(x, v(x, best))}, avec une fourchette de ${fv(x, b[0])} à ${fv(x, b[1])}.</p></div>
+    const b = bandeQ(x, best);
+    ctr = `<div><h3>En tête en ${an}${an === 2037 ? ' (tendance)' : ''} : ${nom(best)}</h3><p>${fv(x, v(x, best))} avec vos réglages. Sa fourchette complète va de ${fv(x, b[0])} à ${fv(x, b[1])}.</p></div>
       <div><h3>En contrepartie</h3><p>${pire.r >= 2 ? `Sur « ${pire.y.court.toLowerCase()} », ce programme se classe ${pire.r + 1}<sup>e</sup> sur ${ids.length} : ${fv(pire.y, v(pire.y, best))}.` : 'Ce programme se classe dans les deux premiers sur toutes les autres questions.'}</p></div>`;
   } else ctr = `<div><h3>Pas de classement</h3><p>Cette question n'a pas de bonne réponse en soi : elle décrit un choix. Comparez chaque programme à la France sans changement (${fv(x, refV(x))}).</p></div>`;
   const vdQ = F.estNeutre(x.k) ? `<p class="vd-q">${F.icone(x.k, 'neutre')}Pas de verdict pour l'économie : ${x.grp ? "cette question dit qui gagne et qui perd." : "c'est un choix de partage."}</p>` : '';
   $('#reponse').innerHTML = `<h2>${x.titre}</h2><p class="def">${x.def}</p>${vdQ}
     <h3 class="sec">En ${an}</h3>
-    <div class="tri"><div class="lecture"><span><i class="pt"></i>résultat central</span><span><i class="bd"></i>fourchette</span><span><i class="rf"></i>France sans changement</span></div>
+    <div class="tri"><div class="lecture"><span><i class="pt"></i>avec vos réglages</span><span><i class="bd"></i>fourchette complète, tous réglages confondus</span><span><i class="rf"></i>France sans changement</span></div>
     <button id="alpha">${alpha ? 'Classer par résultat' : 'Ordre alphabétique'}</button></div>
     <div id="g-an"></div>
     <h3 class="sec">De 2027 à ${an === 2037 ? '2037' : '2032'}</h3><p class="sec-l">${choisi ? 'En couleur, la trajectoire de <b>' + nom(choisi) + '</b> et sa fourchette ; les autres candidats en gris.' : 'Choisissez un candidat en haut de page, ou touchez une ligne du classement, pour suivre sa trajectoire et sa fourchette.'}</p>
     <div id="g-tr"></div>
     <div class="verdict">${ctr}</div><div id="detail"></div>`;
-  F.fourchettes($('#g-an'), items, { ref: refV(x), unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), signe: !!x.signe || x.k === 'dE', focus: choisi, ligne: 40, clic: i => FRISE.choisir(i) });
+  F.fourchettes($('#g-an'), items, { ref: refV(x), unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), signe: !!x.signe || x.k === 'dE', focus: choisi, ligne: 40, libelle: 'Avec vos réglages', clic: i => FRISE.choisir(i) });
   // trajectoires : tous les candidats en gris, celui qu'on suit en bleu avec sa fourchette
   const series = ids.filter(i => i !== choisi).map(i => ({ nom: F.QUI[i].nom, data: serieQ(x, i), role: 'autre' }));
   if (choisi) series.push({ nom: F.QUI[choisi].nom, data: serieQ(x, choisi), role: 'focus' });
   series.push({ nom: 'Sans changement', data: serieQ(x, 'ref'), role: 'ref' });
-  F.courbes($('#g-tr'), { series, bande: choisi ? F.prog(choisi).bande[x.k] : null, de: 2027, a: an === 2037 ? 2037 : 2032, unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), hauteur: 280, zero: !!x.ecart, signe: !!x.ecart });
+  F.courbes($('#g-tr'), { series, bande: choisi ? VIVANT.bande(choisi, x.k) : null, de: 2027, a: an === 2037 ? 2037 : 2032, unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), hauteur: 280, zero: !!x.ecart, signe: !!x.ecart });
   $('#alpha').onclick = () => { alpha = !alpha; reponse(); };
   if (choisi) detail();
 }
@@ -191,7 +255,7 @@ function detail() {
   const ic = d => { const vd = F.signeSens(k, d); return vd === 'neutre' ? '' : F.icone(k, vd); };
   $('#detail').innerHTML = `<div class="detail"><h3>Pourquoi ${nom(choisi)} arrive là en ${an}</h3>
     ${r.hausse.length ? '<p><b>' + P.haut + '</b>' + ic(1) + '</p><ul>' + li(r.hausse) + '</ul>' : ''}${r.baisse.length ? '<p><b>' + P.bas + '</b>' + ic(-1) + '</p><ul>' + li(r.baisse) + '</ul>' : ''}
-    <p class="ast">Chaque mesure est retirée à tour de rôle du programme ; la différence est son apport. <a href="${FRISE.lien('expliquer.html', choisi)}#programme">Modifier ce programme</a></p></div>`;
+    <p class="ast">Chaque mesure est retirée à tour de rôle du programme ; la différence est son apport, calculé avec les deux curseurs au milieu. <a href="${FRISE.lien('expliquer.html', choisi)}#programme">Modifier ce programme</a></p></div>`;
 }
 function tableau() {
   const cl = i => choisi ? (i === choisi ? ' choisi' : ' retrait') : '';
@@ -203,10 +267,18 @@ function tableau() {
       return `<td class="${i === best ? 'tete' : ''}${cl(i)}"><button data-q="${x.id}" data-i="${i}" aria-label="${x.court}, ${nom(i)} : ${fv(x, v(x, i))}${vd ? ', ' + F.VERDICTS[vd].toLowerCase() : ''}">${fv(x, v(x, i))}${F.icone(x.k, vd, { span: true })}</button></td>`; }).join('') + `<td class="ref">${fv(x, refV(x))}</td></tr>`; });
   $('#tableau').innerHTML = h + '</tbody>';
 }
-$('#tableau').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; if (b.dataset.i !== choisi) FRISE.choisir(b.dataset.i, { silence: true }); choisi = b.dataset.i; tout(); $('#reponse').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-function tout() { document.querySelectorAll('#questions button').forEach(b => b.setAttribute('aria-current', b.dataset.q === q)); reponse(); tableau(); $('#l-prog').href = FRISE.lien('expliquer.html', choisi) + '#programme'; $('#l-prog').textContent = choisi ? 'Changer le programme de ' + F.QUI[choisi].nom : 'Changer un programme'; }
+$('#tableau').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; if (b.dataset.i !== choisi) FRISE.choisir(b.dataset.i, { silence: true }); choisi = b.dataset.i; tout(); VIVANT.marquer(); $('#reponse').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+function tout() { $('#rappel').textContent = VIVANT.reglages(); document.querySelectorAll('#questions button').forEach(b => b.setAttribute('aria-current', b.dataset.q === q)); reponse(); tableau(); $('#l-prog').href = FRISE.lien('expliquer.html', choisi) + '#programme'; $('#l-prog').textContent = choisi ? 'Changer le programme de ' + F.QUI[choisi].nom : 'Changer un programme'; }
 $('#leg-t').innerHTML = F.legendeSignes();
-FRISE.quandChange(id => { choisi = id; tout(); });
+FRISE.quandChange(id => { choisi = id; tout(); VIVANT.marquer(); });
+$('#changer').onclick = e => { e.preventDefault(); $('.desaccord').scrollIntoView({ behavior: 'smooth' }); $('#cv-l').focus({ preventScroll: true }); };
+VIVANT.monter($('#cv'), { choisi: () => choisi, choisir: id => FRISE.choisir(id), change: tout, indicateurs: [
+  { k: 'y', bouton: 'Richesse', titre: 'Richesse produite (PIB)', sous: ": écart avec une France où rien ne change, en %", ecart: true, dec: 1 },
+  { k: 'dE', bouton: 'Emplois', titre: 'Emplois', sous: ": en plus ou en moins qu'une France où rien ne change", ecart: true, dec: 0 },
+  { k: 'bas10', bouton: 'Plus modestes', titre: "Pouvoir d'achat des 10 % les plus modestes", sous: ': écart avec une France où rien ne change, en %', ecart: true, dec: 1 },
+  { k: 'def', bouton: 'Déficit', titre: 'Déficit public', sous: ': en % du PIB (plus la courbe est haute, plus il se creuse)', dec: 1 },
+  { k: 'debt', bouton: 'Dette', titre: 'Dette publique', sous: ': en % du PIB', dec: 0 }
+] });
 tout();
 }
 </script>

@@ -269,7 +269,7 @@ function fourchettes(el, items, o) {
       if (it.lo !== undefined) sv('line', { x1: X(it.lo), x2: X(it.hi), y1: y, y2: y, stroke: col, 'stroke-width': f ? 6 : 4, 'stroke-linecap': 'round', opacity: 0.28 }, g);
       sv('circle', { cx: X(it.v), cy: y, r: f ? 7 : 5.5, fill: col, stroke: css(el, '--fr-surface', '#fff'), 'stroke-width': 2 }, g);
       const hit = sv('rect', { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: 'transparent' }, g);
-      const tx = '<b>' + it.nom + '</b><div><span>Résultat central</span><span>' + (o.signe ? sgn : fmt)(it.v, dec) + NB + (o.unite || '') + '</span></div>' + (it.lo !== undefined ? '<div class="fr-tip-n"><span>Fourchette</span><span>' + fmt(it.lo, dec) + ' à ' + fmt(it.hi, dec) + '</span></div>' : '') + (o.ref !== undefined ? '<div class="fr-tip-n"><span>Sans changement</span><span>' + fmt(o.ref, dec) + '</span></div>' : '');
+      const tx = '<b>' + it.nom + '</b><div><span>' + (o.libelle || 'Résultat central') + '</span><span>' + (o.signe ? sgn : fmt)(it.v, dec) + NB + (o.unite || '') + '</span></div>' + (it.lo !== undefined ? '<div class="fr-tip-n"><span>Fourchette</span><span>' + fmt(it.lo, dec) + ' à ' + fmt(it.hi, dec) + '</span></div>' : '') + (o.ref !== undefined ? '<div class="fr-tip-n"><span>Sans changement</span><span>' + fmt(o.ref, dec) + '</span></div>' : '');
       ['pointermove', 'pointerdown'].forEach(e => hit.addEventListener(e, ev => bulle(tx, ev.clientX, ev.clientY))); hit.addEventListener('pointerleave', () => bulle(null));
       if (o.clic) { hit.style.cursor = 'pointer'; hit.addEventListener('click', () => o.clic(it.id)); }
     });
