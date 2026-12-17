@@ -294,7 +294,7 @@ $('#changer').onclick = e => { e.preventDefault(); $('.desaccord').scrollIntoVie
 VIVANT.monter($('#cv'), { choisi: () => choisi, choisir: id => FRISE.choisir(id), change: () => { tout(); preciser(); }, indicateurs: [
   { k: 'y', bouton: 'Richesse', titre: 'Richesse produite (PIB)', sous: ": écart avec une France où rien ne change, en %", ecart: true, dec: 1 },
   { k: 'dE', bouton: 'Emplois', titre: 'Emplois', sous: ": en plus ou en moins qu'une France où rien ne change", ecart: true, dec: 0 },
-  { k: 'bas10', bouton: 'Plus modestes', titre: "Pouvoir d'achat des 10 % les plus modestes", sous: ': écart avec une France où rien ne change, en %', ecart: true, dec: 1 },
+  { k: 'infl', bouton: 'Inflation', titre: 'Inflation', sous: ': hausse des prix sur un an, en %', dec: 1 },
   { k: 'def', bouton: 'Déficit', titre: 'Déficit public', sous: ': en % du PIB (plus la courbe est haute, plus il se creuse)', dec: 1 },
   { k: 'debt', bouton: 'Dette', titre: 'Dette publique', sous: ': en % du PIB', dec: 0 }
 ] });
