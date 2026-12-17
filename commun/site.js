@@ -22,7 +22,7 @@ hauteur(); window.addEventListener('resize', hauteur); if (document.fonts) docum
 if (window.ResizeObserver) new ResizeObserver(hauteur).observe(h);
 const f = document.createElement('footer'); f.className = 'pied-site';
 f.innerHTML = '<div class="wrap"><div><p>Les programmes sont saisis par extrapolation à partir de ce que les candidats ont publié : ce ne sont pas des chiffrages officiels. Tous les résultats sont des projections, comparées à une France où rien ne change (budget 2027 prolongé).</p>' +
-  '<p>Par défaut, pour ne pas prendre parti, le modèle donne autant de poids à l\'offre qu\'à la demande et considère que chaque mesure coûte et rapporte autant qu\'annoncé : ces deux réglages se changent sur la page <a href="comparer.html">Comparer</a>.</p>' +
+  '<p>Par défaut, pour ne pas prendre parti, le modèle donne autant de poids à l\'offre qu\'à la demande et considère que chaque mesure coûte et rapporte autant qu\'annoncé : ces deux réglages se changent sur la page <a href="comparer.html" style="display:inline">Comparer</a>.</p>' +
   '<p>Construit par un journaliste économique avec Claude, l\'intelligence artificielle d\'Anthropic. <a href="expliquer.html#coulisses">Comment on l\'a construit</a></p></div>' +
   '<div><p><a href="https://ctronchon-prog.github.io/Simulateur-economie-France-/">Le simulateur complet</a></p><p><a href="https://ctronchon-prog.github.io/Simulateur-economie-France-/methode.html">Méthode et sources</a></p><p>Candidats dans l\'ordre alphabétique.</p></div></div>';
 document.body.appendChild(f);
