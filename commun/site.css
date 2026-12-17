@@ -65,6 +65,13 @@ html.entete-cachee .site{transform:translateY(calc(-100% - 2px))}
 .frise-aide{margin:0 0 0 auto;font-size:13.5px;color:var(--encre2);text-align:right}
 .frise-aide b{color:var(--encre)}
 @media (max-width:900px){.frise-aide{display:none}}
+/* Rappel des réglages gardés depuis « Comparer » */
+.frise-regl{background:#1E2558;color:var(--encre);font-size:14px;line-height:1.35}
+.site .frise-regl .wrap{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px 20px;min-height:0;padding-top:4px;padding-bottom:4px}
+.frise-regl p{margin:0}.frise-regl b{color:var(--bleu);font-weight:600}.frise-regl span{display:flex;flex:none;align-items:center;gap:18px}
+.frise-regl a,.frise-regl button{display:inline-flex;align-items:center;min-height:40px;padding:0;border:0;background:none;color:var(--encre);font:600 14px/1 var(--texte);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.frise-regl a:hover,.frise-regl button:hover{color:var(--bleu)}
+@media (max-width:700px){.frise-regl{font-size:13px}.frise-regl span{flex-direction:column;align-items:flex-end;gap:0}.frise-regl a,.frise-regl button{font-size:13px;min-height:32px;white-space:nowrap}}
 /* Sur téléphone : neuf boutons sur la largeur de l'écran, « Sans changement » réduit à son pictogramme */
 @media (max-width:600px){
   .site .frise .wrap{padding-top:7px;padding-bottom:20px}

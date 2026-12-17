@@ -138,6 +138,7 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--bleu2)}
 </section>
 
 <script src="commun/resultats.js"></script>
+<script src="commun/reglages.js"></script>
 <script src="commun/france.js"></script>
 <script src="commun/portraits.js"></script>
 <script src="commun/site.js"></script>
@@ -186,16 +187,17 @@ const phrase = d => d === 0 ? 'parmi les 10 % des Français les plus modestes' :
 function ticket(id) {
   const d = dixieme(), k = 'd' + (d + 1), an = st.rev * 12, c = F.QUI[id];
   const tot = F.val(id, 'dec.' + d, a), b = F.bande(id, k, a);
-  const r = F.raisons(id, k, a, 30).toutes, montrees = r.slice(0, 6), reste = r.slice(6);
+  const pret = F.pret(id), r = F.raisons(id, k, a, 30).toutes, montrees = r.slice(0, 6), reste = r.slice(6);
   const eur = v => an * v / 100, arr = v => Math.round(eur(v) / 10) * 10;
   const ligne = (nom, v, cls) => `<li class="${cls || ''}${arr(v) < 0 ? ' moins' : ''}"><span>${nom}</span><span class="m">${F.seuros(eur(v))}</span></li>`;
   let h = `<div class="en-tete"><div class="mini">${F.portrait(id)}</div><small>La France de</small><b>${(c.prenom + ' ' + c.nom).toUpperCase()}</b><small>Ticket 2032 · votre foyer · ${d + 1}${d ? 'e' : 'er'} dixième</small></div><ul>`;
   montrees.forEach(m => h += ligne(F.court(m.nom, 48), m.v));
-  const vReste = reste.reduce((s, m) => s + m.v, 0) + F.prog(id).interactions[a][F.R.cles.indexOf(k)];
+  if (!pret) h += '<li class="autre"><span>Détail par mesure : calcul en cours avec vos réglages…</span></li>';
+  const vReste = pret ? reste.reduce((s, m) => s + m.v, 0) + F.prog(id).interactions[a][F.R.cles.indexOf(k)] : 0;
   if (Math.abs(arr(vReste)) >= 10) h += ligne(pluriel(reste.length, 'autre mesure', 'autres mesures') + " et effets d'ensemble", vReste, 'autre');
   h += `</ul><div class="total"><b>TOTAL PAR AN</b><span class="m${arr(tot) < 0 ? ' moins' : ''}">${F.seuros(eur(tot))}</span></div>
     <div class="mois">soit ${F.seuros(eur(tot) / 12)} par mois</div>
-    <div class="fin">Fourchette : de ${F.seuros(eur(b[0]))} à ${F.seuros(eur(b[1]))} par an, selon le rendement des mesures et la lecture du long terme.</div>
+    <div class="fin">Fourchette : de ${F.seuros(eur(b[0]))} à ${F.seuros(eur(b[1]))} par an, cas extrêmes compris.</div>
     <button class="plus" type="button">Voir le pays de ce ticket</button>`;
   return h;
 }
@@ -216,6 +218,14 @@ $('#tickets').addEventListener('click', e => { const t = e.target.closest('.tick
 FRISE.quandChange(id => { ouvert = id; ouvrir(true); });
 $('#tickets').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.ticket')) e.target.closest('.ticket').click(); });
 
+// Réglages gardés : les tickets s'affichent avec leur total, puis le détail arrive candidat par candidat (celui qu'on regarde d'abord)
+let tour = 0;
+async function details() {
+  const n = ++tour, file = F.CANDIDATS.map(c => c.id).sort((x, y) => (y === ouvert) - (x === ouvert));
+  for (const id of file) { if (F.pret(id)) continue; if (!await F.preparer(id) || n !== tour) return;
+    const t = $('#tickets .ticket[data-id="' + id + '"]'); if (t) t.innerHTML = ticket(id); if (id === ouvert) pays(); }
+}
+REGLAGES.quandChange(() => { F.regler(REGLAGES.l, REGLAGES.e); tickets(); details(); });
 function pays() {
   const id = ouvert, d = dixieme(), k = 'd' + (d + 1), vr = kk => F.val('ref', kk, a);
   $('#l-fiche').hidden = !id;
@@ -233,15 +243,15 @@ function pays() {
   const cases = [[F.spct(v('y')), "de richesse produite par rapport à une France sans changement"], [F.pct(v('u')), 'de chômage (' + F.pct(vr('u')) + ' sans changement)'],
     [F.pct(v('infl')), "d'inflation en 2032 (" + F.pct(vr('infl')) + ')'], [F.pct(v('debt'), 0), 'de dette publique (' + F.pct(vr('debt'), 0) + ')']];
   $('#pays-grille').innerHTML = cases.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  const r = F.raisons(id, k, a, 2), P = F.POURQUOI[k];
+  const r = F.raisons(id, k, a, 2), P = F.POURQUOI[k], att = !F.pret(id);
   const lst = l => l.map(m => '<b>' + F.court(m.nom, 70) + '</b> (' + F.fmtApport(k, m.v) + ')').join(', ');
-  $('#pays-pourquoi').innerHTML = `<div><h3>Pourquoi votre ticket ressemble à ça</h3>
+  $('#pays-pourquoi').innerHTML = `<div><h3>Pourquoi votre ticket ressemble à ça</h3>${att ? '<p>Calcul en cours avec vos réglages…</p>' : ''}
     ${r.hausse.length ? '<p>' + P.haut + ' : ' + lst(r.hausse) + '.</p>' : ''}${r.baisse.length ? '<p>' + P.bas + ' : ' + lst(r.baisse) + '.</p>' : ''}</div>
     <div><h3>Et pour tout le monde</h3><p>${F.resume(id, a).slice(1).map(p => p.t).join(' ')}</p></div>`;
   $('#l-fiche').href = FRISE.lien('index.html', id);
   $('#l-prog').href = FRISE.lien('expliquer.html', id) + '#programme'; $('#l-prog').textContent = 'Changer ce programme';
 }
-maj();
+maj(); details();
 }
 </script>
 </body>

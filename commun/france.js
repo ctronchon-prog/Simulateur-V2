@@ -24,7 +24,24 @@ const TOUS = CANDIDATS.concat(REPERES);
 const QUI = {}; TOUS.forEach(c => QUI[c.id] = c);
 QUI.ref = { id: 'ref', prenom: '', nom: 'Sans changement', parti: 'Budget 2027 prolongé à politique inchangée', ini: '=' };
 const nomComplet = id => { const c = QUI[id]; return c.prenom ? c.prenom + ' ' + c.nom : c.nom; };
-const prog = id => R.programmes.find(p => p.id === id);
+// Réglages du visiteur : au milieu (null), les résultats précalculés ; sinon le moteur (commun/calcul.js) les refait, programme par programme
+let regl = window.REGLAGES && REGLAGES.actif && window.CALCUL ? { l: REGLAGES.l, e: REGLAGES.e } : null, refaits = {};
+const brut = id => R.programmes.find(p => p.id === id);
+const prog = id => { const p = brut(id); if (!regl || !p) return p;
+  return refaits[id] || (refaits[id] = Object.assign({}, p, { central: CALCUL.pack(CALCUL.simuler(source(id).measures, regl.l, regl.e)), mesures: [], interactions: null, attente: true })); };
+const source = id => CALCUL.programmes().find(p => p.id === id);
+function regler(l, e) { const n = l === 0.5 && e === 0 ? null : { l, e }; if (JSON.stringify(n) === JSON.stringify(regl)) return; regl = n; refaits = {}; }
+// L'apport de chaque mesure demande un calcul par mesure : fait par petits morceaux, sans figer la page. Rend faux si les réglages ont changé entre-temps.
+const pret = id => !prog(id).attente;
+const enCours = {};
+function preparer(id) {
+  const q = prog(id), moi = regl; if (!q.attente) return Promise.resolve(true);
+  if (enCours[id] && enCours[id].moi === moi) return enCours[id].p;
+  const it = CALCUL.apports(source(id), moi.l, moi.e);
+  const p = new Promise(ok => { const pas = () => { if (regl !== moi) return ok(false); const t0 = performance.now(); let x; do x = it.next(); while (!x.done && performance.now() - t0 < 14);
+    if (!x.done) return setTimeout(pas, 0); Object.assign(q, x.value, { attente: false }); ok(true); }; setTimeout(pas, 0); });
+  enCours[id] = { moi, p }; return p;
+}
 const serie = (id, k) => { const o = id === 'ref' ? R.reference : prog(id).central; return k.indexOf('.') < 0 ? o[k] : k.split('.').reduce((x, y) => x[y], o); };
 const val = (id, k, a) => serie(id, k)[ti(a)];
 const cle = k => R.cles.indexOf(k);
@@ -53,7 +70,7 @@ const md = x => fmt(x, 0) + NB + 'Md€';
 function apports(id, k, a) {
   const p = prog(id), j = cle(k), aa = R.anneesApport.indexOf(a) >= 0 ? a : 2032;
   return { liste: p.mesures.map(m => ({ nom: m.nom, rubrique: m.rubrique, src: m.src, debut: m.debut, v: m.apport[aa][j] })),
-    ensemble: p.interactions[aa][j], total: /^d\d+$/.test(k) ? val(id, 'dec.' + (+k.slice(1) - 1), aa) : null };
+    ensemble: p.interactions ? p.interactions[aa][j] : 0, total: /^d\d+$/.test(k) ? val(id, 'dec.' + (+k.slice(1) - 1), aa) : null };
 }
 function raisons(id, k, a, n) {
   const ap = apports(id, k, a); n = n || 3;
@@ -100,7 +117,7 @@ function resume(id, a) {
   const by = bande(id, 'y', a);
   const ph = [];
   ph.push({ k: 'y', t: 'En ' + a + ', la France produirait ' + ecartPib(y) + '.',
-    f: 'Fourchette : de ' + spct(by[0]) + ' à ' + spct(by[1]) + ' selon le rendement des mesures et la lecture du long terme.' });
+    f: 'Fourchette : de ' + spct(by[0]) + ' à ' + spct(by[1]) + ', cas extrêmes compris.' });
   ph.push({ k: 'u', t: 'Le chômage serait de ' + pct(u) + ' (' + pct(uR) + ' sans changement)' + (Math.abs(dE) < 50 ? " et le nombre d'emplois presque inchangé." : " ; la France compterait " + milliers(dE) + ' emplois ' + (dE >= 0 ? 'de plus' : 'de moins') + '.') });
   ph.push({ k: 'def', t: 'Le déficit public atteindrait ' + pct(def) + ' du PIB (' + pct(defR) + ' sans changement) et la dette ' + pct(det, 0) + ' (' + pct(detR, 0) + ').' });
   const sens = x => Math.abs(x) < 0.3 ? 'resterait à peu près stable' : (x > 0 ? 'progresserait de ' : 'reculerait de ') + (Math.abs(x) < 0.3 ? '' : pct(Math.abs(x)));
@@ -127,7 +144,8 @@ const GLOSSAIRE = {
   dette: ['Dette publique', "Tout ce que les administrations doivent, rapporté à la richesse produite en un an. 130 % : la dette vaut 1,3 année de PIB."],
   pa: ["Pouvoir d'achat", "Ce que les revenus d'un ménage permettent d'acheter, une fois les prix pris en compte. Ici, l'écart avec le scénario sans changement."],
   dixieme: ['Dixième', "On range les ménages du plus modeste au plus aisé, puis on les coupe en dix groupes de même taille. Le premier dixième réunit les 10 % les plus modestes."],
-  fourchette: ['Fourchette', "Le modèle ne sait pas tout : une mesure peut rapporter plus ou moins que prévu, et l'économie peut suivre l'offre ou la demande à long terme. La fourchette va du résultat le plus bas au plus haut de ces cinq calculs."],
+  fourchette: ['Fourchette', "Le modèle ne sait pas tout : une mesure peut rapporter plus ou moins que prévu, et l'économie peut réagir à l'offre ou à la demande. Chaque programme est calculé pour 45 réglages, qui croisent les deux. La fourchette va du résultat le plus bas au plus haut : à ses deux bouts, tout va dans le même sens. Ce sont des cas extrêmes, pas les plus probables."],
+  prudence: ['Pourquoi ce curseur descend plus qu\'il ne monte', "Il va de −25 % à +10 % pour les recettes et les économies, de +15 % à −5 % pour les coûts. Il part du principe que les annonces des candidats sont plus souvent optimistes que prudentes. C'est un choix du simulateur, le même pour tous."],
   multiplicateur: ['Multiplicateur', "Quand l'État dépense 1 € de plus, l'activité augmente de plus ou moins 1 € selon que cet argent circule (salaires, achats) ou fuit (épargne, importations)."],
   marge: ['Taux de marge', "La part de la valeur ajoutée des entreprises qui leur reste une fois payés les salaires et les impôts sur la production."],
   salaires: ['Part des salaires', "La part de la richesse produite par les entreprises qui revient aux salariés."],
@@ -269,7 +287,7 @@ function fourchettes(el, items, o) {
       if (it.lo !== undefined) sv('line', { x1: X(it.lo), x2: X(it.hi), y1: y, y2: y, stroke: col, 'stroke-width': f ? 6 : 4, 'stroke-linecap': 'round', opacity: 0.28 }, g);
       sv('circle', { cx: X(it.v), cy: y, r: f ? 7 : 5.5, fill: col, stroke: css(el, '--fr-surface', '#fff'), 'stroke-width': 2 }, g);
       const hit = sv('rect', { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: 'transparent' }, g);
-      const tx = '<b>' + it.nom + '</b><div><span>' + (o.libelle || 'Résultat central') + '</span><span>' + (o.signe ? sgn : fmt)(it.v, dec) + NB + (o.unite || '') + '</span></div>' + (it.lo !== undefined ? '<div class="fr-tip-n"><span>Fourchette</span><span>' + fmt(it.lo, dec) + ' à ' + fmt(it.hi, dec) + '</span></div>' : '') + (o.ref !== undefined ? '<div class="fr-tip-n"><span>Sans changement</span><span>' + fmt(o.ref, dec) + '</span></div>' : '');
+      const tx = '<b>' + it.nom + '</b><div><span>' + (o.libelle || (regl ? 'Avec vos réglages' : 'Résultat central')) + '</span><span>' + (o.signe ? sgn : fmt)(it.v, dec) + NB + (o.unite || '') + '</span></div>' + (it.lo !== undefined ? '<div class="fr-tip-n"><span>Fourchette</span><span>' + fmt(it.lo, dec) + ' à ' + fmt(it.hi, dec) + '</span></div>' : '') + (o.ref !== undefined ? '<div class="fr-tip-n"><span>Sans changement</span><span>' + fmt(o.ref, dec) + '</span></div>' : '');
       ['pointermove', 'pointerdown'].forEach(e => hit.addEventListener(e, ev => bulle(tx, ev.clientX, ev.clientY))); hit.addEventListener('pointerleave', () => bulle(null));
       if (o.clic) { hit.style.cursor = 'pointer'; hit.addEventListener('click', () => o.clic(it.id)); }
     });
@@ -292,7 +310,7 @@ const AVERTISSEMENTS = {
 };
 function avertissement(id, a) {
   const w = AVERTISSEMENTS[id]; if (!w) return null;
-  const m = prog(id).mesures.find(x => x.nom.indexOf(w.mesure) === 0); if (!m) return { texte: w.texte };
+  const m = pret(id) && prog(id).mesures.find(x => x.nom.indexOf(w.mesure) === 0); if (!m) return { texte: w.texte };
   const ap = m.apport[a], sans = k => val(id, k, a) - ap[cle(k)];
   return { texte: w.texte, sans: { y: sans('y'), debt: sans('debt'), u: sans('u') } };
 }
@@ -371,7 +389,7 @@ document.head.appendChild(vdSt);
 
 const SEC_COURT = { indus: 'Autre industrie', aero: 'Aéronautique', energie: 'Énergie, eau', transp: 'Transports', hr: 'Hôtels, restaurants', tech: 'Numérique', finimmo: 'Finance, immobilier', servent: 'Services aux entreprises', nonmar: 'Services publics', autres: 'Autres services' };
 const secNom = s => SEC_COURT[s.id] || s.nom;
-window.FR = { SEC_COURT, secNom, R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, serie, val, bande, groupe, apports, raisons, court, resume, titre,
+window.FR = { SEC_COURT, secNom, R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, regler, pret, preparer, serie, val, bande, groupe, apports, raisons, court, resume, titre,
   fmt, sgn, pct, spct, milliers, euros, seuros, md, NB, GLOSSAIRE, POURQUOI, fmtApport, SEUILS, dixiemeDe, uc, courbes, dixiemes, fourchettes, bulle, avertissement,
   SIGNES, VERDICTS, GLYPHE, legendeSignes, estNeutre, signe, signeSens, icone, iconeVal, texteSigne };
 })();

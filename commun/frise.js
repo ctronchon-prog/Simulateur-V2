@@ -46,14 +46,26 @@ fr.innerHTML = '<div class="wrap"><div class="frise-rang" role="group" aria-labe
   '</div><p class="frise-aide" aria-live="polite"></p></div>';
 entete.appendChild(fr);
 
+// Rappel des réglages gardés depuis « Comparer » : toujours dire que les chiffres ne sont pas ceux du milieu
+const G = window.REGLAGES, rp = document.createElement('div'); rp.className = 'frise-regl'; rp.hidden = true;
+if (G && page !== 'comparer') fr.appendChild(rp);
+function rappel() {
+  if (!G || page === 'comparer') return;
+  rp.hidden = !G.actif; if (rp.hidden) { rp.innerHTML = ''; return; }
+  rp.innerHTML = `<div class="wrap"><p>Vos réglages : l'économie réagit <b>${G.motL(G.l)}</b>, les mesures marchent <b>${G.motE(G.e)}</b>.</p><span><a href="${choisi && !neutre ? 'comparer.html?c=' + SLUG[choisi] : 'comparer.html'}">Changer</a><button type="button">Revenir au milieu</button></span></div>`;
+  rp.querySelector('button').onclick = ev => { ev.stopPropagation(); G.oublier(); }; // la frise écoute aussi les clics : ce bouton n'est pas un candidat
+}
+if (G) G.quandChange(() => { rappel(); if (window.SITE && SITE.hauteur) SITE.hauteur(); });
+
 function peindre() {
-  fr.querySelectorAll('button').forEach(b => {
+  fr.querySelectorAll('.frise-rang button').forEach(b => {
     const id = b.dataset.id || null, on = !neutre && id === choisi;
     b.setAttribute('aria-pressed', on);
     b.classList.toggle('modifie', !!(id && marques[id]));
   });
   fr.classList.toggle('avec-choix', !!choisi && !neutre);
   const c = choisi && F.QUI[choisi];
+  rappel();
   fr.querySelector('.frise-aide').innerHTML = neutre ? 'Votre programme, sur une page blanche'
     : c ? `La France de <b>${c.prenom} ${c.nom}</b>${marques[choisi] ? ', programme modifié' : ''}` : 'Choisissez un candidat';
 }

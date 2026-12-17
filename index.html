@@ -147,6 +147,7 @@
 </section>
 
 <script src="commun/resultats.js"></script>
+<script src="commun/reglages.js"></script>
 <script src="commun/france.js"></script>
 <script src="commun/portraits.js"></script>
 <script src="commun/site.js"></script>
@@ -169,6 +170,7 @@ function route() {
   if (id !== choisi) { choisi = id; rendre(); window.scrollTo(0, 0); }
 }
 window.addEventListener('hashchange', route);
+REGLAGES.quandChange(() => { F.regler(REGLAGES.l, REGLAGES.e); if (choisi) rendre(); });
 FRISE.quandChange(id => { if (!id) { route(); window.scrollTo(0, 0); } }); // « Sans changement » : retour aux portraits
 
 function rendre() {
@@ -178,13 +180,14 @@ function rendre() {
   const av = F.avertissement(choisi, 2032), ea = $('#f-avert'); ea.hidden = !av;
   if (av) ea.innerHTML = '<b>Hypothèse forte</b>' + av.texte + (av.sans ? ' Sans elle, en 2032 : richesse produite ' + F.spct(av.sans.y) + ', chômage ' + F.pct(av.sans.u) + ', dette ' + F.pct(av.sans.debt, 0) + '. Pour la retirer, décochez-la dans <a href="' + lien('expliquer.html', choisi) + '#programme">Changer le programme</a>.' : '');
   faits(); boutonsK(); pourquoi(); onglets(); montrer();
+  if (!F.pret(choisi)) { const id = choisi; F.preparer(id).then(ok => { if (ok && id === choisi) rendre(); }); } // réglages gardés : l'apport des mesures arrive juste après
   $('#p-expl').href = lien('expliquer.html', choisi) + '#machine';
   ['pour-vous', 'comparer'].forEach(p => { const a = document.querySelector('.porte[href^="' + p + '"]'); if (a) a.href = lien(p + '.html', choisi); });
 }
 function faits() {
   const id = choisi, a = 2032, y = F.val(id, 'y', a), by = F.bande(id, 'y', a), ph = F.resume(id, a), b10 = F.groupe(id, 'bas10', a);
   const L = [
-    [F.spct(y), 'richesse produite', ph[0].t, 'Fourchette : ' + F.spct(by[0]) + ' à ' + F.spct(by[1]) + ', selon le rendement des mesures et la lecture du long terme.', 'pib', F.iconeVal('y', y)],
+    [F.spct(y), 'richesse produite', ph[0].t, 'Fourchette : ' + F.spct(by[0]) + ' à ' + F.spct(by[1]) + ', cas extrêmes compris.', 'pib', F.iconeVal('y', y)],
     [F.pct(F.val(id, 'u', a)), 'chômage', ph[1].t, '', 'chomage', F.iconeVal('u', F.val(id, 'u', a), F.val('ref', 'u', a))],
     [F.pct(F.val(id, 'debt', a), 0), 'dette publique', ph[2].t, '', 'dette', F.iconeVal('debt', F.val(id, 'debt', a), F.val('ref', 'debt', a))],
     [F.spct(b10), '10 % les plus modestes', ph[3].t, '', 'pa', F.icone('bas10', 'neutre')]
@@ -197,6 +200,7 @@ function boutonsK() {
   $('#f-k').onclick = e => { const b = e.target.closest('button'); if (!b) return; kPourquoi = b.dataset.k; boutonsK(); pourquoi(); };
 }
 function pourquoi() {
+  if (!F.pret(choisi)) { $('#f-raisons').innerHTML = '<p class="ensemble">Calcul en cours avec vos réglages…</p>'; return; }
   const r = F.raisons(choisi, kPourquoi, 2032, 3), P = F.POURQUOI[kPourquoi];
   const max = Math.max.apply(null, r.hausse.concat(r.baisse).map(m => Math.abs(m.v)).concat([1e-6]));
   const lig = (m, col) => `<div class="raison"><span>${F.court(m.nom, 80)}</span><span class="v">${F.fmtApport(kPourquoi, m.v)}</span><span class="barre"><i style="width:${Math.abs(m.v) / max * 100}%;background:${col}"></i></span></div>`;
@@ -215,7 +219,7 @@ function onglets() {
 }
 function montrer() {
   const id = choisi, a = 2032, el = $('#capsule'), t = F.A.indexOf(a), R = F.R, nomC = F.QUI[id].nom;
-  const top = (k, n) => { const r = F.raisons(id, k, a, n || 2); return r.hausse.concat(r.baisse).sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, n || 2).map(m => F.court(m.nom, 60) + ' (' + F.fmtApport(k, m.v) + ')').join(' ; '); };
+  const top = (k, n) => { if (!F.pret(id)) return 'calcul en cours…'; const r = F.raisons(id, k, a, n || 2); return r.hausse.concat(r.baisse).sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, n || 2).map(m => F.court(m.nom, 60) + ' (' + F.fmtApport(k, m.v) + ')').join(' ; '); };
   const ref = k => F.serie('ref', k), s = k => F.serie(id, k);
   if (capsule === 'niveau') {
     const dec = s('dec').map(x => x[t]), b10 = F.groupe(id, 'bas10', a), h10 = F.groupe(id, 'haut10', a), b50 = F.groupe(id, 'bas50', a);
@@ -261,7 +265,7 @@ function montrer() {
     el.innerHTML = `<div><div class="graphe"><h5>Richesse produite, écart en % avec une France sans changement${F.iconeVal('y', s('y')[t])}</h5><div id="g1"></div></div></div>
       <div class="txt"><h4>Et après 2032 ?</h4>
       <p>Au-delà du mandat, personne ne sait vraiment. Le modèle propose deux lectures : une économie tirée par l'offre (ce que les entreprises peuvent produire) et une économie tirée par la demande (ce que les ménages, l'État et l'étranger achètent).</p>
-      <p>La zone colorée montre l'écart entre ces lectures et le rendement plus ou moins bon des mesures. Après 2032, le graphique passe en pointillés : c'est une tendance, calculée comme si les mesures restaient en place, pas une prévision. En 2037, la <span class="mot" data-g="fourchette" tabindex="0">fourchette</span> irait de <b>${F.spct(b[F.A.indexOf(2037)][0])}</b> à <b>${F.spct(b[F.A.indexOf(2037)][1])}</b>.</p>
+      <p>La zone colorée croise ces lectures avec des mesures qui marchent plus ou moins bien : à ses deux bords, tout va dans le même sens. Après 2032, le graphique passe en pointillés : c'est une tendance, calculée comme si les mesures restaient en place, pas une prévision. En 2037, la <span class="mot" data-g="fourchette" tabindex="0">fourchette</span> irait de <b>${F.spct(b[F.A.indexOf(2037)][0])}</b> à <b>${F.spct(b[F.A.indexOf(2037)][1])}</b>.</p>
       <p><a class="suite" href="${lien('expliquer.html', id)}#machine">Comprendre comment le modèle calcule</a></p></div>`;
     F.courbes($('#g1'), { series: [{ nom: nomC, data: s('y'), role: 'focus' }, { nom: 'Sans changement', data: ref('y'), role: 'ref' }], bande: b, unite: '%', hauteur: 280, zero: true, signe: true });
   }

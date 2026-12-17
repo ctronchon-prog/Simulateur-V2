@@ -3,6 +3,8 @@
 
    VIVANT.serie(id, k)     série 2026-2037 d'un indicateur aux réglages en cours
    VIVANT.bande(id, k)     [minimum, maximum] de chaque année, toutes combinaisons confondues : la fourchette complète
+   VIVANT.figer()          prend les résultats exacts du moteur ; VIVANT.juste() : ils correspondent aux réglages en cours
+   VIVANT.etat()           { l, e } : les réglages en cours
    VIVANT.reglages()       phrase qui décrit les réglages en cours
    VIVANT.monter(el, o)    construit curseurs et graphique ; o.indicateurs, o.choisi(), o.choisir(id), o.change()
    VIVANT.marquer()        redessine quand le candidat choisi dans la frise change */
@@ -13,10 +15,16 @@ const GRP = { bas10: 1, bas50: 1, haut10: 1 };
 /* Une couleur par candidat. Choisies pour se distinguer entre elles sur fond nuit et pour ne rappeler aucun parti
    (pas de rouge à gauche, pas de bleu à droite) ; le nom est toujours écrit au bout de la courbe. */
 const COULEURS = { arthaud: '#7680F5', glucksmann: '#FDE16B', rn: '#85C83F', lisnard: '#C94FB2', lfi: '#D07A10', philippe: '#4F9D70', roussel: '#CFD6FF', villepin: '#EE9AA6' };
-const etat = { l: 0.5, e: 0 }; // lecture : 0 offre, 1 demande ; efficacité : −1 décevante, 0 comme annoncé, +1 meilleure
+const etat = { l: REGLAGES.l, e: REGLAGES.e }; // lecture : 0 offre, 1 demande ; efficacité : −1 décevante, 0 comme annoncé, +1 meilleure
 
 const depart = (id, k) => GRP[k] ? 0 : F.serie('ref', k)[0];
+// Pendant que le curseur bouge, on interpole ; une fois arrêté, la page fait refaire les calculs (F.regler) puis figer() prend
+// leurs résultats, pour que « Comparer » donne exactement les mêmes chiffres que les autres pages.
+let exact = null;
+const juste = () => !!exact && exact.l === etat.l && exact.e === etat.e;
+function figer() { exact = { l: etat.l, e: etat.e, p: {} }; Object.keys(C.p).forEach(id => { exact.p[id] = {}; Object.keys(C.p[id]).forEach(k => exact.p[id][k] = F.serie(id, GRP[k] ? 'grp.' + k : k)); }); }
 function serie(id, k) {
+  if (juste()) return exact.p[id][k];
   const g = C.p[id][k], p = etat.l * (NL - 1), q = (etat.e + 1) / 2 * (NE - 1), i = Math.min(NL - 2, Math.floor(p)), j = Math.min(NE - 2, Math.floor(q)), u = p - i, v = q - j;
   const c = (y, x, t) => g[(y * NL + x) * NA + t];
   return A.map((a, n) => { const t = n - I0; return t < 0 ? depart(id, k) : (1 - v) * ((1 - u) * c(j, i, t) + u * c(j, i + 1, t)) + v * ((1 - u) * c(j + 1, i, t) + u * c(j + 1, i + 1, t)); });
@@ -33,8 +41,7 @@ function etendue(id, k) {
 }
 const bande = (id, k) => etendue(id, k).map(x => [x.lo, x.hi]);
 
-const motL = l => l < 0.08 ? "à l'offre" : l < 0.42 ? "plutôt à l'offre" : l <= 0.58 ? "autant à l'offre qu'à la demande" : l <= 0.92 ? 'plutôt à la demande' : 'à la demande';
-const motE = e => e < -0.9 ? 'beaucoup moins bien que prévu' : e < -0.04 ? 'moins bien que prévu' : e <= 0.04 ? 'comme annoncé' : e <= 0.9 ? 'un peu mieux que prévu' : 'mieux que prévu';
+const { motL, motE } = window.REGLAGES;
 const reglages = () => `l'économie réagit ${motL(etat.l)}, les mesures marchent ${motE(etat.e)}`;
 const combi = c => { const l = C.lectures[c % NL], e = C.efficacites[Math.floor(c / NL)]; return `l'économie réagit ${motL(l)} et les mesures marchent ${motE(e)}`; };
 
@@ -51,11 +58,12 @@ function monter(el, o) {
       <div class="cv-c"><label for="cv-l">L'économie réagit <output id="cv-lo" for="cv-l"></output></label>
         <input type="range" id="cv-l" min="0" max="100" value="50">
         <div class="cv-b" aria-hidden="true"><span><b>L'offre</b>ce que le pays peut produire</span><span><b>La demande</b>ce que les gens et l'État dépensent</span></div></div>
-      <div class="cv-c"><label for="cv-e">Les mesures marchent <output id="cv-eo" for="cv-e"></output></label>
+      <div class="cv-c"><label for="cv-e">Les mesures marchent <output id="cv-eo" for="cv-e"></output></label><span class="mot cv-i" data-g="prudence" tabindex="0" role="button" aria-label="Pourquoi ce curseur descend plus qu'il ne monte">i</span>
         <input type="range" id="cv-e" min="-100" max="100" value="0">
         <div class="cv-b" aria-hidden="true"><span><b>Moins bien</b>recettes et économies −25 %, coûts +15 %</span><span><b>Mieux</b>recettes et économies +10 %, coûts −5 %</span></div></div>
       <button type="button" class="cv-zero" id="cv-0">Remettre au milieu</button>
     </div>
+    <label class="cv-garder"><input type="checkbox" id="cv-g"${REGLAGES.garde ? ' checked' : ''}><span>Conserver ces réglages pour tout le site<small id="cv-gn"></small></span></label>
     <div class="cv-graphe">
       <div class="chips cv-ind" role="group" aria-label="Ce que montrent les courbes">${o.indicateurs.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${!i}">${x.bouton}</button>`).join('')}</div>
       <p class="cv-titre"></p>
@@ -132,16 +140,19 @@ function monter(el, o) {
   function titre() { $('.cv-titre').innerHTML = `<span><b>${ind.titre}</b> ${ind.sous}</span><span class="cv-leg"><i></i>si rien ne change</span>`; }
 
   let attente = null;
-  const change = () => { dessiner(); clearTimeout(attente); attente = setTimeout(() => o.change(), 160); };
+  const change = () => { dessiner(); clearTimeout(attente); attente = setTimeout(() => { if (ig.checked) REGLAGES.garder(etat.l, etat.e); o.change(); }, 160); };
+  // la case : les autres pages suivent les réglages, et les changements faits ensuite ici
+  const ig = $('#cv-g'), noteG = () => { $('#cv-gn').textContent = ig.checked ? 'Les autres pages suivent vos curseurs.' : "Sinon, les autres pages restent au milieu."; };
+  ig.addEventListener('change', () => { if (ig.checked) REGLAGES.garder(etat.l, etat.e); else REGLAGES.oublier(); noteG(); }); noteG();
   const aimant = (v, c, d) => Math.abs(v - c) <= d ? c : v; // le milieu retient un peu le curseur
   il.addEventListener('input', () => { etat.l = aimant(+il.value, 50, 2) / 100; change(); });
   ie.addEventListener('input', () => { etat.e = aimant(+ie.value, 0, 4) / 100; change(); });
   $('#cv-0').addEventListener('click', () => { const a = Object.assign({}, etat), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 420;
     const va = t => { const p = dur ? Math.min(1, Math.max(0, t - t0) / dur) : 1, f = 1 - Math.pow(1 - p, 3); etat.l = p === 1 ? 0.5 : a.l + (0.5 - a.l) * f; etat.e = p === 1 ? 0 : a.e * (1 - f); change(); if (p < 1) requestAnimationFrame(va); }; requestAnimationFrame(va); il.focus(); });
   $('.cv-ind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ind = o.indicateurs[+b.dataset.i]; el.querySelectorAll('.cv-ind button').forEach(x => x.setAttribute('aria-pressed', x === b)); titre(); construire(); });
-  redessiner = teinter;
+  redessiner = dessiner;
   titre(); construire();
   if (window.ResizeObserver) { let w = zone.clientWidth, h = zone.clientHeight; new ResizeObserver(() => { if (Math.abs(zone.clientWidth - w) > 2 || Math.abs(zone.clientHeight - h) > 2) { w = zone.clientWidth; h = zone.clientHeight; construire(); } }).observe(zone); }
 }
-window.VIVANT = { serie, bande, reglages, monter, marquer: () => redessiner(), COULEURS };
+window.VIVANT = { serie, bande, reglages, juste, figer: () => { figer(); redessiner(); }, etat: () => ({ l: etat.l, e: etat.e }), monter, marquer: () => redessiner(), COULEURS };
 })();
