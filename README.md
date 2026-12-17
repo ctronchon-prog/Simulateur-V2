@@ -10,8 +10,8 @@ Version grand public du simulateur de l'économie française : la France que des
 | Page | Rôle |
 |---|---|
 | `index.html` | La France de… : galerie de portraits en plein écran, puis la fiche 2032 du candidat (quatre chiffres, pourquoi, cinq capsules), avec les miniatures en haut |
-| `pour-vous.html` | Ce que ça change pour vous : le foyer, sa place parmi les Français, un ticket de caisse par candidat |
 | `comparer.html` | Comparer les programmes : question par question, l'échelle en 2032, les trajectoires 2027-2032, le tableau des compromis |
+| `pour-vous.html` | Ce que ça change pour vous : le foyer, sa place parmi les Français, un ticket de caisse par candidat |
 | `expliquer.html` | Comment expliquer ces résultats : la machine (circuit de flux et rouages), changer le programme ou créer le sien, economic fiction, comment on l'a construit |
 
 Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
