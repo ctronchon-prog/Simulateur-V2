@@ -7,7 +7,7 @@ const SLUGS = Object.keys(CANDIDATS);
 
 for (const [nom, taille] of [['ordinateur', ORDINATEUR], ['téléphone', TELEPHONE]])
   test('toutes les pages, sans candidat et avec chacun des huit, sur ' + nom, async () => {
-    const vues = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'expliquer.html#programme', 'expliquer.html#fiction', 'expliquer.html#coulisses'].map(u => [u, null]);
+    const vues = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'expliquer.html#programme', 'expliquer.html#fiction', 'expliquer.html#coulisses', 'mentions.html'].map(u => [u, null]);
     SLUGS.forEach(c => vues.push(['index.html#' + c, c], ['comparer.html?c=' + c, c], ['pour-vous.html?c=' + c, c], ['expliquer.html?c=' + c, c], ['expliquer.html?c=' + c + '#programme', c]));
     await enParallele(vues, async ([u, c]) => {
       const p = await site.page(u, { taille }), t = await texte(p, 'body');
@@ -118,4 +118,9 @@ test('même chiffre partout : « Comparer », la fiche et « Expliquer » affich
     assert.equal(f[0], T['Richesse'], c); assert.equal(f[2], T['Dette'], c); assert.equal(f[3], T['10 % les plus modestes'], c);
     for (const p of [cmp, exp, fiche]) await p.fermer();
   }, 3);
+});
+
+test('mentions légales : accessibles depuis le pied de chaque page, avec l\'hébergeur', async () => {
+  for (const u of ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html']) { const p = await site.page(u); assert.equal(await p.locator('.pied-site a[href="mentions.html"]').count(), 1, u); await p.fermer(); }
+  const p = await site.page('mentions.html'), t = await texte(p, 'main'); assert.match(t, /GitHub, Inc\./); assert.match(t, /édité/); assert.deepEqual(p.erreurs, []);
 });

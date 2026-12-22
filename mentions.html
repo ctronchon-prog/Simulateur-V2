@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" class="t-neuf t-nuit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{site} · Mentions légales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun/site.css?v=daeae609">
+<link rel="stylesheet" href="commun/nuit.css?v=daeae609">
+<meta name="theme-color" content="#0B0F2B">
+<style>
+.mentions{max-width:760px;padding-bottom:60px}
+.mentions h2{font:800 24px/1.15 var(--titre);margin:32px 0 8px}
+.mentions p{font-size:16.5px;line-height:1.62;margin:0 0 10px}
+</style>
+</head>
+<body data-page="mentions">
+<header class="titre-page wrap">
+  <h1>Mentions légales</h1>
+</header>
+<main class="wrap"><div class="mentions">
+  <h2>Qui publie ce site</h2>
+  <p id="editeur">Ce site est édité à titre personnel et non professionnel, par un particulier. Il ne rapporte pas d'argent.</p>
+  <p id="contact" hidden></p>
+  <h2>Qui l'héberge</h2>
+  <p>GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Contact : <a href="https://support.github.com/">support.github.com</a>.</p>
+  <h2>Vos données</h2>
+  <p>Le revenu et la composition du foyer que vous indiquez restent dans votre navigateur : ils ne sont ni envoyés ni gardés.</p>
+  <p>Le candidat choisi et vos réglages sont retenus par votre navigateur le temps de votre visite, puis oubliés quand vous fermez l'onglet.</p>
+  <p>Le site n'utilise ni cookie, ni publicité, ni mesure d'audience. Comme tout hébergeur, GitHub reçoit l'adresse internet (IP) de votre appareil quand vous ouvrez une page.</p>
+  <h2>D'où viennent les chiffres</h2>
+  <p>Les programmes sont saisis par extrapolation à partir de ce que les candidats ont publié : ce ne sont pas des chiffrages officiels. <a href="expliquer.html#coulisses">Comment on l'a construit</a></p>
+</div></main>
+<script src="commun/site.js?v=daeae609"></script>
+<script>
+// À remplir pour publier à son nom : le directeur de la publication et une adresse de contact créée exprès (pas une adresse personnelle).
+// Tant que NOM est vide, la page dit seulement que l'éditeur est un particulier.
+const NOM = '', CONTACT = '';
+if (NOM) document.getElementById('editeur').textContent = "Ce site est édité par " + NOM + ", directeur de la publication, à titre personnel et non professionnel. Il ne rapporte pas d'argent.";
+if (CONTACT) { const p = document.getElementById('contact'), a = document.createElement('a'); a.href = 'mailto:' + CONTACT; a.textContent = CONTACT; p.append("Signaler une erreur ou demander un droit de réponse : ", a, "."); p.hidden = false; }
+</script>
+</body>
+</html>

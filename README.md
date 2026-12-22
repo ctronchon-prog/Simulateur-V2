@@ -13,6 +13,7 @@ Version grand public du simulateur de l'économie française : la France que des
 | `comparer.html` | Comparer les programmes : question par question, l'échelle en 2032, les trajectoires 2027-2032, le tableau des compromis |
 | `pour-vous.html` | Ce que ça change pour vous : le foyer, sa place parmi les Français, un ticket de caisse par candidat |
 | `expliquer.html` | Comment expliquer ces résultats : la machine (circuit de flux et rouages), changer le programme ou créer le sien, economic fiction, comment on l'a construit |
+| `mentions.html` | Mentions légales : éditeur, hébergeur, données. Le nom et l'adresse de contact se remplissent en bas du fichier (`NOM`, `CONTACT`) |
 
 Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 

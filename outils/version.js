@@ -1,12 +1,12 @@
 /* Numéro de version des fichiers de commun/, écrit dans les adresses des pages : commun/site.js?v=1a2b3c4d.
    GitHub Pages laisse le navigateur garder un fichier 10 minutes : sans ce numéro, un visiteur déjà venu peut mélanger
    une nouvelle page et d'anciens scripts. Le numéro est calculé sur le contenu : il change dès qu'un fichier change.
-     node outils/version.js              écrit le numéro dans les quatre pages (à lancer avant chaque mise en ligne)
+     node outils/version.js              écrit le numéro dans les pages (à lancer avant chaque mise en ligne)
      node outils/version.js --verifier   contrôle seulement
    Les scripts chargés en cours de route reprennent le numéro de la page (REGLAGES.version, dans commun/reglages.js). */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const RACINE = path.join(__dirname, '..'), C = path.join(RACINE, 'commun'), PAGES = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html'];
+const RACINE = path.join(__dirname, '..'), C = path.join(RACINE, 'commun'), PAGES = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'mentions.html'];
 function version() {
   const h = crypto.createHash('sha256');
   fs.readdirSync(C).filter(f => /\.(js|css)$/.test(f)).sort().forEach(f => h.update(f + '\n').update(fs.readFileSync(path.join(C, f), 'utf8').replace(/\r\n/g, '\n')));
