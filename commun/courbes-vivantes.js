@@ -56,14 +56,14 @@ function monter(el, o) {
   const vif = () => survol || o.choisi();
   el.innerHTML = `<div class="cv-regl">
       <div class="cv-c"><label for="cv-l">L'économie réagit <output id="cv-lo" for="cv-l"></output></label>
-        <input type="range" id="cv-l" min="0" max="100" value="50">
+        <input type="range" id="cv-l" autocomplete="off" min="0" max="100" value="50">
         <div class="cv-b" aria-hidden="true"><span><b>L'offre</b>ce que le pays peut produire</span><span><b>La demande</b>ce que les gens et l'État dépensent</span></div></div>
       <div class="cv-c"><label for="cv-e">Les mesures marchent <output id="cv-eo" for="cv-e"></output></label><span class="mot cv-i" data-g="prudence" tabindex="0" role="button" aria-label="Pourquoi ce curseur descend plus qu'il ne monte">i</span>
-        <input type="range" id="cv-e" min="-100" max="100" value="0">
+        <input type="range" id="cv-e" autocomplete="off" min="-100" max="100" value="0">
         <div class="cv-b" aria-hidden="true"><span><b>Moins bien</b>recettes et économies −25 %, coûts +15 %</span><span><b>Mieux</b>recettes et économies +10 %, coûts −5 %</span></div></div>
       <button type="button" class="cv-zero" id="cv-0">Remettre au milieu</button>
     </div>
-    <label class="cv-garder"><input type="checkbox" id="cv-g"${REGLAGES.garde ? ' checked' : ''}><span>Conserver ces réglages pour tout le site<small id="cv-gn"></small></span></label>
+    <label class="cv-garder"><input type="checkbox" id="cv-g" autocomplete="off"${REGLAGES.garde ? ' checked' : ''}><span>Conserver ces réglages pour tout le site<small id="cv-gn"></small></span></label>
     <div class="cv-graphe">
       <div class="chips cv-ind" role="group" aria-label="Ce que montrent les courbes">${o.indicateurs.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${!i}">${x.bouton}</button>`).join('')}</div>
       <p class="cv-titre"></p>

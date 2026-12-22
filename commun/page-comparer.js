@@ -110,5 +110,6 @@ VIVANT.monter($('#cv'), { choisi: () => choisi, choisir: id => FRISE.choisir(id)
   { k: 'def', bouton: 'Déficit', titre: 'Déficit public', sous: ': en % du PIB (plus la courbe est haute, plus il se creuse)', dec: 1 },
   { k: 'debt', bouton: 'Dette', titre: 'Dette publique', sous: ': en % du PIB', dec: 0 }
 ] });
-tout(); preciser();
+if (REGLAGES.actif) tout(); // en attendant le modèle ; au milieu, preciser() dessine la page tout de suite
+preciser();
 }

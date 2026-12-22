@@ -184,3 +184,14 @@ test('sécurité : le navigateur bloque le code étranger dans toutes les pages'
     await p.waitForTimeout(300); assert.equal(await p.evaluate(() => window.pirate), undefined, u); assert.ok(p.erreurs.filter(e => /Content Security Policy/i.test(e)).length >= 3, u); await p.fermer();
   }
 });
+
+test('retour arrière : les champs et les résultats restent d\'accord', async () => {
+  // no-store : la page est reconstruite au retour, comme quand le navigateur ne l'a pas gardée en mémoire
+  const sansMemoire = p => p.route('**/*.html*', async r => { const x = await r.fetch(); await r.fulfill({ response: x, headers: { ...x.headers(), 'cache-control': 'no-store' } }); });
+  const p = await site.page('pour-vous.html', { avant: sansMemoire }); await p.fill('#rev', '1500');
+  await p.goto(site.base + 'mentions.html'); await p.goBack(); await calme(p);
+  const rev = await p.inputValue('#rev'); assert.ok((await texte(p, '#place-txt')).replace(/\s/g, '').includes('avec' + rev + '€'), rev);
+  const q = await site.page('comparer.html', { avant: sansMemoire }); await q.locator('#cv-l').fill('100'); await q.waitForTimeout(400); await calme(q);
+  await q.goto(site.base + 'mentions.html'); await q.goBack(); await calme(q);
+  assert.equal(await q.inputValue('#cv-l') === '50', /autant à l'offre qu'à la demande/.test(await texte(q, '#rappel')));
+});

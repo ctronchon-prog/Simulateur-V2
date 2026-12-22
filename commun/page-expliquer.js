@@ -32,7 +32,8 @@ function calc() {
   const run = prog => E.simulate(P, B, E.buildImpulses(P, B, prog && { measures: CALCUL.doserMesures(prog.measures, S.eff) }, sh, pil, CALCUL.scenario(S.eff)), {});
   RES = { vous: run({ measures: S.mesures }), origine: ORIG[S.base] ? run(ORIG[S.base]) : null, sans: run(null) };
   ids.forEach(i => FRISE.marquer(i, i === S.base && modifs() > 0)); // marque « modifié » sur le portrait de la frise
-  S.mesure = M.mesurer(E, P); // ce que rapporte 1 € de dépense publique ou de transfert, avec les réglages en cours
+  const cle = JSON.stringify(P); // ne dépend que des réglages : inutile de mesurer de nouveau quand seul le programme change
+  if (S.mesureCle !== cle) { S.mesureCle = cle; S.mesure = M.mesurer(E, P); } // ce que rapporte 1 € de dépense publique ou de transfert, avec les réglages en cours
   if (vue === 'machine') machine(); else if (vue === 'programme' || vue === 'fiction') resultats();
   if (typeof REPERES !== 'undefined') Object.keys(REPERES).forEach(k => majRep(k, S.P[k]));
 }

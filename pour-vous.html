@@ -5,16 +5,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{site} · Ce que ça change pour vous</title>
-<link rel="stylesheet" href="commun/site.css?v=9d251df2">
-<link rel="stylesheet" href="commun/nuit.css?v=9d251df2">
+<link rel="stylesheet" href="commun/site.css?v=887a875c">
+<link rel="stylesheet" href="commun/nuit.css?v=887a875c">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=9d251df2">
-<link rel="preload" as="script" href="commun/reglages.js?v=9d251df2">
-<link rel="preload" as="script" href="commun/france.js?v=9d251df2">
-<link rel="preload" as="script" href="commun/portraits.js?v=9d251df2">
-<link rel="preload" as="script" href="commun/site.js?v=9d251df2">
-<link rel="preload" as="script" href="commun/frise.js?v=9d251df2">
-<link rel="preload" as="script" href="commun/page-pour-vous.js?v=9d251df2">
+<link rel="preload" as="script" href="commun/resultats.js?v=887a875c">
+<link rel="preload" as="script" href="commun/reglages.js?v=887a875c">
+<link rel="preload" as="script" href="commun/france.js?v=887a875c">
+<link rel="preload" as="script" href="commun/portraits.js?v=887a875c">
+<link rel="preload" as="script" href="commun/site.js?v=887a875c">
+<link rel="preload" as="script" href="commun/frise.js?v=887a875c">
+<link rel="preload" as="script" href="commun/page-pour-vous.js?v=887a875c">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 .foyer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start;padding-bottom:clamp(28px,4vw,48px)}
@@ -104,8 +104,8 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--bleu2)}
     <p class="sous">Rien n'est enregistré ni envoyé : le calcul se fait dans votre navigateur.</p>
     <div class="personas" id="personas" role="group" aria-label="Exemples de foyers"></div>
     <div class="champ"><label for="rev">Revenu net du foyer, par mois</label>
-      <span class="revenu"><input id="rev" type="number" inputmode="numeric" min="0" max="40000" step="50"> €</span>
-      <input type="range" id="rev-r" min="500" max="15000" step="50" aria-label="Revenu net du foyer">
+      <span class="revenu"><input id="rev" type="number" autocomplete="off" inputmode="numeric" min="0" max="40000" step="50"> €</span>
+      <input type="range" id="rev-r" autocomplete="off" min="500" max="15000" step="50" aria-label="Revenu net du foyer">
       <span class="aide">Tout ce qui entre chaque mois, pour tout le foyer : salaires, pensions, allocations, revenus du patrimoine, après impôt sur le revenu.</span></div>
     <div class="champ"><label>Adultes</label><span class="compteur" data-k="adultes"></span></div>
     <div class="champ"><label>Jeunes de 14 ans et plus</label><span class="compteur" data-k="ados"></span></div>
@@ -143,12 +143,12 @@ input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--bleu2)}
   </div>
 </section>
 
-<script src="commun/resultats.js?v=9d251df2"></script>
-<script src="commun/reglages.js?v=9d251df2"></script>
-<script src="commun/france.js?v=9d251df2"></script>
-<script src="commun/portraits.js?v=9d251df2"></script>
-<script src="commun/site.js?v=9d251df2"></script>
-<script src="commun/frise.js?v=9d251df2"></script>
-<script src="commun/page-pour-vous.js?v=9d251df2"></script>
+<script src="commun/resultats.js?v=887a875c"></script>
+<script src="commun/reglages.js?v=887a875c"></script>
+<script src="commun/france.js?v=887a875c"></script>
+<script src="commun/portraits.js?v=887a875c"></script>
+<script src="commun/site.js?v=887a875c"></script>
+<script src="commun/frise.js?v=887a875c"></script>
+<script src="commun/page-pour-vous.js?v=887a875c"></script>
 </body>
 </html>
