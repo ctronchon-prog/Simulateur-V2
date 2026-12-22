@@ -149,3 +149,20 @@ test('vie privée : aucune page ne contacte un autre site', async () => {
   for (const u of ['index.html#lisnard', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'mentions.html']) { const p = await site.page(u, { avant: suivre }); assert.ok(await p.evaluate(() => document.fonts.check('700 16px Inter') && document.fonts.check('800 40px Unbounded')), u); await p.fermer(); }
   assert.deepEqual(ailleurs, []);
 });
+
+test('clavier : les curseurs de « Comparer » avancent cran par cran, même autour du milieu', async () => {
+  const p = await site.page('comparer.html');
+  for (const [id, n, fin] of [['#cv-l', 5, '55'], ['#cv-e', 6, '6']]) { await p.focus(id); for (let i = 0; i < n; i++) await p.keyboard.press('ArrowRight'); assert.equal(await p.inputValue(id), fin); }
+});
+
+test('clavier : le focus reste sur le bouton utilisé, Échap ferme la feuille du téléphone', async () => {
+  const actif = p => p.evaluate(() => { const e = document.activeElement; return e.id || JSON.stringify({ ...e.dataset }); });
+  for (const [u, sel, taille] of [['index.html#melenchon', '#ong [data-c=emploi]'], ['index.html#melenchon', '#f-k [data-k=debt]'], ['comparer.html', '#alpha'], ['comparer.html', '#tableau [data-q=dette][data-i=rn]'],
+    ['expliquer.html?c=lfi', '#svg [data-k=impM]'], ['expliquer.html?c=lfi', '#svg [data-k=men]'], ['expliquer.html?c=lfi#programme', '#r-an [data-a="2028"]'], ['expliquer.html?c=lfi#programme', '#tout-off'], ['expliquer.html?c=lfi', '#mob-svg [data-k=men]', TELEPHONE]]) {
+    const p = await site.page(u, { taille }); await p.focus(sel); const av = await actif(p); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    if (!taille) assert.equal(await actif(p), av, u + ' ' + sel); assert.notEqual(await p.evaluate(() => document.activeElement.tagName), 'BODY', u + ' ' + sel); assert.deepEqual(p.erreurs, []); await p.fermer();
+  }
+  const p = await site.page('expliquer.html?c=lfi', { taille: TELEPHONE }); await p.locator('#mob-svg .fl').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  assert.ok(await p.locator('#feuille.ouverte').isVisible()); await p.keyboard.press('Escape'); assert.equal(await p.locator('#feuille.ouverte').count(), 0);
+  assert.equal(await p.evaluate(() => !!document.activeElement.closest('#mob-svg')), true, 'le focus revient au tuyau');
+});

@@ -53,7 +53,8 @@ function plan(svg, D, o = {}) {
   D.fl.forEach(f => {
     if (mont.indexOf(f.de) < 0 || mont.indexOf(f.a) < 0) return;
     const t = TR[f.k], hl = sur.indexOf(f.k) >= 0, s = o.neutre ? 0 : f.sens, col = hl ? COUL.hl : COUL[s];
-    const g = el('g', { class: 'fl' + (o.sel === f.k ? ' sel' : '') + ((o.pale || []).indexOf(f.k) >= 0 || (sur.length && !hl && o.palirAutres) ? ' pale' : ''), tabindex: o.clic ? 0 : -1, role: o.clic ? 'button' : 'presentation', 'aria-label': f.nom + ', ' + fmt(f.v) + ' milliards d\'euros' + (o.neutre ? '' : ', ' + fmtD(f)) }, svg);
+    const g = el('g', { class: 'fl' + (o.sel === f.k ? ' sel' : '') + ((o.pale || []).indexOf(f.k) >= 0 || (sur.length && !hl && o.palirAutres) ? ' pale' : ''), tabindex: o.clic ? 0 : -1, role: o.clic ? 'button' : 'presentation', 'data-k': f.k }, svg);
+    if (!etiq) g.setAttribute('aria-label', f.nom + ', ' + fmt(f.v) + ' milliards d\'euros'); // sinon, le texte affiché sert de nom
     el('path', { d: t.d, class: 'hit' }, g);
     el('path', { d: t.d, class: 'l', stroke: col, 'stroke-width': ep(f.v) * (hl ? 1.25 : 1), 'marker-end': `url(#mm-${hl ? 'h' : s > 0 ? 'b' : s < 0 ? 'r' : 'w'})` }, g);
     el('path', { d: t.d, class: 'anim', 'stroke-width': Math.max(1, ep(f.v) * 0.35) }, g);
@@ -66,7 +67,8 @@ function plan(svg, D, o = {}) {
   Object.keys(BOX).forEach(k => {
     if (mont.indexOf(k) < 0) return;
     const b = BOX[k], x = D.ind[k];
-    const g = el('g', { class: 'act' + (o.sel === k ? ' sel' : ''), tabindex: o.clic ? 0 : -1, role: o.clic ? 'button' : 'presentation', 'aria-label': ACTEURS[k].t + (o.clic ? ' : voir ce qu\'il reçoit et ce qu\'il verse' : '') }, svg);
+    const g = el('g', { class: 'act' + (o.sel === k ? ' sel' : ''), tabindex: o.clic ? 0 : -1, role: o.clic ? 'button' : 'presentation', 'data-k': k }, svg);
+    if (!etiq) g.setAttribute('aria-label', ACTEURS[k].t);
     el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, class: 'cadre' }, g);
     if (!etiq) { el('text', { x: b.x + b.w / 2, y: b.y + b.h / 2 + 9, class: 't', 'text-anchor': 'middle', style: 'font-size:24px' }, g).textContent = ACTEURS[k].c; }
     else {
@@ -91,7 +93,7 @@ function carte(svg, act, choisir) {
   const ctr = k => [POS[k][0] + POS[k][2] / 2, POS[k][1] + 15];
   LIENS.forEach(([a, b]) => { const [x1, y1] = ctr(a), [x2, y2] = ctr(b); el('line', { x1, y1, x2, y2, stroke: a === act || b === act ? COUL.hl : 'rgba(232,238,255,.25)', 'stroke-width': a === act || b === act ? 2.5 : 1.5 }, svg); });
   Object.keys(POS).forEach(k => { const [x, y, w] = POS[k], on = k === act;
-    const g = el('g', { tabindex: 0, role: 'button', 'aria-pressed': on, 'aria-label': ACTEURS[k].t, style: 'cursor:pointer' }, svg);
+    const g = el('g', { tabindex: 0, role: 'button', 'aria-pressed': on, 'aria-label': ACTEURS[k].t, 'data-k': k, style: 'cursor:pointer' }, svg);
     el('rect', { x, y, width: w, height: 30, rx: 2, fill: on ? COUL.hl : '#0B1747', stroke: on ? COUL.hl : 'rgba(232,238,255,.55)', 'stroke-width': 1.2 }, g);
     const t = el('text', { x: x + w / 2, y: y + 20, 'text-anchor': 'middle', fill: on ? '#0B1747' : '#E8EEFF', style: "font:700 15px 'Barlow Condensed',sans-serif" }, g); t.textContent = k === 'rdm' ? 'Monde' : ACTEURS[k].t;
     g.onclick = () => choisir(k); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(k); } }; });

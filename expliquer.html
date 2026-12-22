@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{site} · Comment expliquer ces résultats</title>
-<link rel="stylesheet" href="commun/site.css?v=bd10def8">
-<link rel="stylesheet" href="commun/nuit.css?v=bd10def8">
+<link rel="stylesheet" href="commun/site.css?v=144bd970">
+<link rel="stylesheet" href="commun/nuit.css?v=144bd970">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 .sous-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
@@ -42,7 +42,7 @@
 .reperes button{border:1px solid currentColor;background:none;color:inherit;padding:5px 8px;font:600 12px Inter,sans-serif;cursor:pointer;opacity:.75;white-space:nowrap}
 .reperes button[aria-pressed=true]{opacity:1;background:var(--jaune);border-color:var(--jaune);color:#0B1747}
 .var .reperes{color:var(--bleu)}
-.var .reperes button[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.var .reperes button[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:var(--sur-actif)}
 .reperes-l{display:block;font-size:12.5px}
 .segm button.apres,.annees button.apres{border-style:dashed;font-weight:500}
 .apres-note{font-size:13px;margin:8px 0 0}
@@ -250,7 +250,7 @@ details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2
     <div class="visite-boite" id="visite" hidden></div>
     <div class="plan" id="plan-m">
       <div class="mob" id="mob"></div>
-      <div class="schema"><svg id="svg" viewBox="0 0 1000 630" role="img" aria-label="Schéma des flux d'argent entre ménages, entreprises, administrations, marchés financiers et reste du monde"></svg>
+      <div class="schema"><svg id="svg" viewBox="0 0 1000 630" role="group" aria-label="Schéma des flux d'argent entre ménages, entreprises, administrations, marchés financiers et reste du monde"></svg>
         <div class="legende"><span><i style="background:var(--trait-p)"></i>flux, épaisseur selon le montant</span><span><i style="background:var(--bleu-p)"></i>plus gros qu'une France sans programme</span><span><i style="background:var(--rouge-p)"></i>plus petit</span><span><b style="color:var(--vd-bon)">✓</b> bon signe pour l'économie</span><span><b style="color:var(--vd-mauvais)">✗</b> mauvais signe</span></div>
       </div>
       <aside class="fiche" id="fiche" aria-live="polite"></aside>
@@ -264,23 +264,23 @@ details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2
   <div id="travail"></div>
   <aside class="res panneau" id="res" aria-live="polite"></aside>
 </main>
-<button type="button" class="barre-res" id="barre-res" hidden aria-label="Aller au résultat"></button>
+<button type="button" class="barre-res" id="barre-res" hidden></button>
 
 <section class="vue wrap" id="v-coulisses" hidden>
   <article class="coulisses" id="coulisses"></article>
 </section>
 
-<script src="commun/resultats.js?v=bd10def8"></script>
-<script src="commun/reglages.js?v=bd10def8"></script>
-<script src="commun/france.js?v=bd10def8"></script>
-<script src="commun/moteur.js?v=bd10def8"></script>
-<script src="commun/programmes.js?v=bd10def8"></script>
-<script src="commun/multiplicateur.js?v=bd10def8"></script>
-<script src="commun/calcul.js?v=bd10def8"></script>
-<script src="commun/machine-mobile.js?v=bd10def8"></script>
-<script src="commun/portraits.js?v=bd10def8"></script>
-<script src="commun/site.js?v=bd10def8"></script>
-<script src="commun/frise.js?v=bd10def8"></script>
+<script src="commun/resultats.js?v=144bd970"></script>
+<script src="commun/reglages.js?v=144bd970"></script>
+<script src="commun/france.js?v=144bd970"></script>
+<script src="commun/moteur.js?v=144bd970"></script>
+<script src="commun/programmes.js?v=144bd970"></script>
+<script src="commun/multiplicateur.js?v=144bd970"></script>
+<script src="commun/calcul.js?v=144bd970"></script>
+<script src="commun/machine-mobile.js?v=144bd970"></script>
+<script src="commun/portraits.js?v=144bd970"></script>
+<script src="commun/site.js?v=144bd970"></script>
+<script src="commun/frise.js?v=144bd970"></script>
 <script>
 {
 const F = FR, E = ENGINE, PG = PROGRAMMES, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
@@ -414,8 +414,9 @@ function donneesM() {
   return { fl, ind: { men: { dec: V.dec.map(s => s[i]) }, ent: { v: V.margin[i], v0: R0.margin[i] }, apu: { v: -V.def[i], v0: -R0.def[i], vd: signeActeur('apu', V, R0, i) }, mar: { v: V.oat[i], v0: R0.oat[i], vd: signeActeur('mar', V, R0, i) }, rdm: { v: V.bal[i], v0: R0.bal[i], vd: signeActeur('rdm', V, R0, i) } } };
 }
 function ouvrirFeuille(k) { S.sel = k; ficheM($('#feuille-c')); $('#feuille').classList.add('ouverte'); $('#feuille-x').focus(); }
-function fermerFeuille() { $('#feuille').classList.remove('ouverte'); }
+function fermerFeuille() { const dedans = $('#feuille').contains(document.activeElement); $('#feuille').classList.remove('ouverte'); const t = dedans && $('#mob-svg [data-k="' + S.sel + '"]'); if (t) t.focus({ preventScroll: true }); } // le focus revient au tuyau
 $('#feuille-x').onclick = fermerFeuille;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#feuille').classList.contains('ouverte')) fermerFeuille(); });
 function mobile() {
   $('#visite').hidden = !S.visite; $('#plan-m').hidden = S.visite; $('#pasapas').hidden = S.visite;
   if (S.visite) { if (!S.visiteObj) S.visiteObj = MMB.visite($('#visite'), donneesM(), { nom: nomBase, an: () => S.vueM, explorer: k => { S.visite = false; S.visiteObj = null; S.mob = k && MMB.ACTEURS[k] ? k : 'plan'; machine(); if (k && !MMB.ACTEURS[k]) ouvrirFeuille(k); $('#v-machine').scrollIntoView({ block: 'start' }); } });
@@ -424,13 +425,13 @@ function mobile() {
   const D = donneesM(), m = $('#mob');
   if (S.mob === 'plan') {
     m.innerHTML = '<p class="mob-aide">Toute la machine en un écran. En bleu, les tuyaux plus gros qu\'avec une France sans programme ; en rouge, plus petits. ✓ : bon signe pour l\'économie, ✗ : mauvais signe. Touchez un acteur pour voir ce qu\'il reçoit et ce qu\'il verse, ou un tuyau pour son explication.</p><svg id="mob-svg" role="group" aria-label="La machine France"></svg>';
-    MMB.plan($('#mob-svg'), D, { sel: S.sel, clic: k => { if (MMB.ACTEURS[k]) { S.mob = k; S.sel = k; S.mobOuvert = null; mobile(); $('#mob').scrollIntoView({ block: 'start' }); } else { mobile(); ouvrirFeuille(k); } } });
+    MMB.plan($('#mob-svg'), D, { sel: S.sel, clic: k => { if (MMB.ACTEURS[k]) { S.mob = k; S.sel = k; S.mobOuvert = null; mobile(); $('#mob-retour').focus({ preventScroll: true }); $('#mob').scrollIntoView({ block: 'start' }); } else { mobile(); ouvrirFeuille(k); } } });
   } else {
     const act = S.mob; S.sel = act;
     m.innerHTML = '<button class="mob-retour" id="mob-retour">← Toute la machine</button><svg class="mm-carte" id="mob-carte" role="group" aria-label="Choisir un acteur"></svg><div class="fiche" id="mob-fiche"></div>' + MMB.listes(D, act, S.mobOuvert, TEXTES);
     MMB.carte($('#mob-carte'), act, k => { S.mob = k; S.mobOuvert = null; mobile(); });
     ficheM($('#mob-fiche'));
-    $('#mob-retour').onclick = () => { S.mob = 'plan'; mobile(); };
+    $('#mob-retour').onclick = () => { S.mob = 'plan'; mobile(); const t = $('#mob-svg [data-k="' + act + '"]'); if (t) t.focus({ preventScroll: true }); };
     m.querySelectorAll('.mm-flux').forEach(u => u.onclick = e => { const a = e.target.closest('[data-aller]'); if (a) { S.mob = a.dataset.aller; S.mobOuvert = null; mobile(); $('#mob').scrollIntoView({ block: 'start' }); return; }
       const b = e.target.closest('[data-k]'); if (!b) return; S.mobOuvert = S.mobOuvert === b.dataset.k ? null : b.dataset.k; mobile(); });
   }
@@ -445,7 +446,7 @@ function dessiner() {
   FLUX.forEach(f => {
     const v = fp[f.k], v0 = fr[f.k], dv = v - v0, rel = v0 ? dv / v0 : 0;
     const col = Math.abs(rel) < 0.02 || Math.abs(dv) < 2 ? '#E8EEFF' : dv > 0 ? '#8FB2FF' : '#FF5A4E', mk = col === '#E8EEFF' ? 'w' : dv > 0 ? 'b' : 'r';
-    const gg = el('g', { class: 'flux' + (S.sel === f.k ? ' sel' : ''), tabindex: 0, role: 'button', 'aria-label': f.nom + ' : ' + F.fmt(v, 0) + ' milliards' }, g);
+    const gg = el('g', { class: 'flux' + (S.sel === f.k ? ' sel' : ''), tabindex: 0, role: 'button', 'data-k': f.k }, g);
     el('path', { d: f.d, class: 'l', stroke: col, 'stroke-width': ep(v), 'marker-end': 'url(#fl-' + mk + ')' }, gg);
     el('path', { d: f.d, class: 'anim', stroke: '#0B1747', 'stroke-width': Math.max(1, ep(v) * 0.35) }, gg);
     el('text', { x: f.lx, y: f.ly, 'text-anchor': f.ta }, gg).textContent = f.nom;
@@ -459,7 +460,7 @@ function dessiner() {
     gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.sel = f.k; dessiner(); ficheM(); } });
   });
   Object.keys(NOEUDS).forEach(k => {
-    const n = NOEUDS[k], gg = el('g', { class: 'noeud' + (S.sel === k ? ' sel' : ''), tabindex: 0, role: 'button', 'aria-label': n.t }, svg);
+    const n = NOEUDS[k], gg = el('g', { class: 'noeud' + (S.sel === k ? ' sel' : ''), tabindex: 0, role: 'button', 'data-k': k }, svg);
     el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, class: 'cadre' }, gg);
     el('text', { x: n.x + 14, y: n.y + 28, class: 't' }, gg).textContent = n.t;
     el('text', { x: n.x + 14, y: n.y + 47, class: 's' }, gg).textContent = n.s;

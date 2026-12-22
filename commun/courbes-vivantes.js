@@ -144,7 +144,9 @@ function monter(el, o) {
   // la case : les autres pages suivent les réglages, et les changements faits ensuite ici
   const ig = $('#cv-g'), noteG = () => { $('#cv-gn').textContent = ig.checked ? 'Les autres pages suivent vos curseurs.' : "Sinon, les autres pages restent au milieu."; };
   ig.addEventListener('change', () => { if (ig.checked) REGLAGES.garder(etat.l, etat.e); else REGLAGES.oublier(); noteG(); }); noteG();
-  const aimant = (v, c, d) => Math.abs(v - c) <= d ? c : v; // le milieu retient un peu le curseur
+  // le milieu retient un peu le curseur, à la souris ou au doigt seulement : au clavier, un cran à la fois, on n'en sortirait plus
+  let glisse = false; [il, ie].forEach(x => { ['pointerdown', 'touchstart'].forEach(t => x.addEventListener(t, () => { glisse = true; }, { passive: true })); x.addEventListener('keydown', () => { glisse = false; }); });
+  const aimant = (v, c, d) => glisse && Math.abs(v - c) <= d ? c : v;
   il.addEventListener('input', () => { etat.l = aimant(+il.value, 50, 2) / 100; change(); });
   ie.addEventListener('input', () => { etat.e = aimant(+ie.value, 0, 4) / 100; change(); });
   $('#cv-0').addEventListener('click', () => { const a = Object.assign({}, etat), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 420;

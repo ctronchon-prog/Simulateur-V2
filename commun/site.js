@@ -51,6 +51,18 @@ const typo = n => { if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^
   else if (n.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(n.nodeName)) n.childNodes.forEach(typo); };
 typo(document.body);
 new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') typo(m.target); else m.addedNodes.forEach(typo); })).observe(document.body, { childList: true, subtree: true, characterData: true });
+// Au clavier : beaucoup d'actions reconstruisent un morceau de page, et le bouton actif disparaît avec. On rend le focus à son remplaçant,
+// retrouvé dans le même bloc par ses attributs data-…, ou à défaut par sa place.
+{
+  const reperer = el => { if (el.id) return () => document.getElementById(el.id);
+    const bloc = el.parentElement && el.parentElement.closest('[id]'); if (!bloc) return null;
+    const tag = el.tagName.toLowerCase(), d = [...el.attributes].filter(a => a.name.startsWith('data-')).map(a => '[' + a.name + '="' + CSS.escape(a.value) + '"]').join(''), rang = [...bloc.querySelectorAll(tag + d)].indexOf(el), id = bloc.id;
+    return () => { const b = document.getElementById(id); return b && b.querySelectorAll(tag + d)[rang]; }; };
+  const suivre = () => { const el = document.activeElement; if (!el || !el.matches('button,select,[role=button],[role=tab],input[type=checkbox]')) return;
+    const retrouver = reperer(el); if (!retrouver) return;
+    setTimeout(() => { if (el.isConnected || (document.activeElement && document.activeElement !== document.body)) return; const n = retrouver(); if (n) n.focus({ preventScroll: true }); }, 0); };
+  ['click', 'change', 'keydown'].forEach(t => document.addEventListener(t, suivre, true));
+}
 // Lien d'évitement pour le clavier
 { const m = document.querySelector('main') || document.querySelector('.hero') || document.querySelector('section'); if (m) { if (!m.id) m.id = 'contenu'; const ev = document.createElement('a'); ev.className = 'evitement'; ev.href = '#' + m.id; ev.textContent = 'Aller au contenu'; document.body.prepend(ev); } }
 document.documentElement.dataset.page = ici;
