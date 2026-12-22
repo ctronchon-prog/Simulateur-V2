@@ -89,3 +89,12 @@ test('expliquer : le montant affiché est celui que le modèle calcule', async (
   }
   assert.deepEqual(p.erreurs, []);
 });
+
+test('réglages conservés mais modèle non chargé : la page le dit', async () => {
+  for (const u of ['index.html#philippe', 'pour-vous.html']) {
+    const p = await site.page(u, { reglages: { l: 0, e: -1 }, avant: q => q.route('**/moteur.js*', r => r.abort()) }), t = await texte(p, '.frise-regl');
+    assert.match(t, /Calcul impossible/, u); assert.doesNotMatch(t, /Vos réglages :/, u);
+    await p.unroute('**/moteur.js*'); await p.click('.frise-regl button'); await p.waitForLoadState(); await calme(p);
+    assert.match(await texte(p, '.frise-regl'), /Vos réglages\s: l'économie/, u);
+  }
+});
