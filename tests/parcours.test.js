@@ -75,3 +75,17 @@ test('expliquer : un clic juste après la saisie d\'un montant compte bien', asy
   assert.equal(await p.locator('#travail .mes input[type=checkbox]:checked').count(), 0); assert.equal(await p.locator('#travail .modif').count(), 0);
   assert.deepEqual(p.erreurs, []);
 });
+
+test('expliquer : le montant affiché est celui que le modèle calcule', async () => {
+  const p = await site.page('expliquer.html?p=vide#programme');
+  const max = await p.locator('#a-val').getAttribute('max'), nom = p.locator('#travail .mes .nom').first(), montant = p.locator('#travail .mes input[type=number]').first();
+  await p.fill('#a-val', '500'); await p.click('#a-ok');
+  assert.equal(await montant.inputValue(), max); assert.match(await nom.innerText(), new RegExp(':\\s\\+' + max + '\\s'));
+  await montant.fill('-3'); await montant.blur(); assert.match(await nom.innerText(), /:\s−3\s/); assert.match(await nom.innerText(), /supprimer/);
+  // montants d'origine au-delà de la plage du levier : on peut les réduire sans qu'ils sautent à la limite
+  for (const [c, origine, essai] of [['arthaud', '80', '70'], ['le-pen', '-19.5', '-19']]) {
+    const q = await site.page('expliquer.html?c=' + c + '#programme'), i = q.locator(`#travail .mes input[type=number][value="${origine}"]`);
+    await i.fill(essai); await i.blur(); assert.equal(await i.inputValue(), essai, c); assert.deepEqual(q.erreurs, []);
+  }
+  assert.deepEqual(p.erreurs, []);
+});

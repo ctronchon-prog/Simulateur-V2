@@ -545,6 +545,10 @@ function resultats() {
 }
 
 /* ================= Changer le programme ================= */
+// Plage d'un montant : celle du levier, élargie si le programme d'origine va plus loin (cotisations d'Arthaud, Union européenne de Le Pen)
+const plage = (l, m) => { const o = m && !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i], v = o ? o.value : 0; return { min: Math.min(l.min, v), max: Math.max(l.max, v) }; };
+const borner = (l, v, m) => { const p = plage(l, m); return Math.max(p.min, Math.min(p.max, v)); };
+const nomAjout = (l, v) => l.nom + ' : ' + (v > 0 ? '+' : '') + fmtV(v) + ' ' + l.unit; // toujours le montant calculé, pas celui qui a été tapé
 const fmtV = v => F.fmt(v, Math.abs(v) < 10 && v % 1 ? 2 : (v % 1 ? 1 : 0));
 function ongletProgramme() {
   const rubs = []; S.mesures.forEach(m => { const r = m._ajout ? 'Vos mesures' : (m._rub || 'Mesures'); if (rubs.indexOf(r) < 0) rubs.push(r); });
@@ -552,11 +556,11 @@ function ongletProgramme() {
     const lev = m.lever && E.LEV[m.lever], orig = !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i];
     const nom = m.nom || (lev ? lev.nom : 'Mesure'), modif = orig && lev && orig.value !== m.value;
     const src = m._ajout ? '' : `<span class="src ${m.src || 'e'}">${m.src === 'c' ? 'chiffré par le candidat' : m.src === 'm' ? 'effet calculé par le modèle' : 'ordre de grandeur du modèle'}</span>`;
-    const val = lev ? `<span class="val"><input type="number" data-j="${j}" value="${m.value}" step="${lev.step}" min="${lev.min}" max="${lev.max}" aria-label="Montant : ${nom}"> ${lev.unit} · ${m.start}</span>` : `<span class="val">${m.start || ''}</span>`;
+    const val = lev ? `<span class="val"><input type="number" data-j="${j}" value="${m.value}" step="${lev.step}" min="${plage(lev, m).min}" max="${plage(lev, m).max}" aria-label="Montant : ${nom}"> ${lev.unit} · ${m.start}</span>` : `<span class="val">${m.start || ''}</span>`;
     return `<div class="mes${m.off ? ' off' : ''}"><input type="checkbox" data-j="${j}" ${m.off ? '' : 'checked'} aria-label="${m.off ? 'Remettre' : 'Retirer'} : ${nom}"><span class="nom">${nom}${src}${modif ? '<span class="modif">modifiée</span>' : ''}${m._ajout ? ' <button class="suppr" data-sup="' + j + '">supprimer</button>' : ''}</span>${val}</div>`;
   };
   // montant changé : seule sa ligne est mise à jour. Reconstruire toute la liste ferait perdre le clic en cours ailleurs (case, bouton).
-  const marquerMesure = (el, m) => { const o = !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i], vu = el.querySelector('.modif'), modif = !!o && o.value !== m.value;
+  const marquerMesure = (el, m) => { if (m._ajout) el.querySelector('.nom').firstChild.nodeValue = m.nom; const o = !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i], vu = el.querySelector('.modif'), modif = !!o && o.value !== m.value;
     if (modif && !vu) el.querySelector('.nom').insertAdjacentHTML('beforeend', '<span class="modif">modifiée</span>'); else if (!modif && vu) vu.remove(); };
   const groupes = [...new Set(E.LEVERS.map(l => l.g))];
   const depart = S.base === 'vide' ? 'Vous partez d\'une page blanche. Pour repartir du programme d\'un candidat, touchez son portrait en haut de page.'
@@ -583,12 +587,12 @@ function ongletProgramme() {
   const majAide = () => { const l = E.LEV[$('#a-lev').value]; $('#a-val').min = l.min; $('#a-val').max = l.max; $('#a-val').step = l.step; if (!$('#a-val').value) $('#a-val').value = l.step >= 1 ? 10 * l.step : l.step * 4; $('#a-aide').textContent = 'Unité : ' + l.unit + '. Plage : de ' + fmtV(l.min) + ' à ' + fmtV(l.max) + ". Un montant positif augmente le levier (plus d'impôt, plus de dépense…)."; };
   $('#a-lev').onchange = () => { $('#a-val').value = ''; majAide(); }; majAide();
   $('#a-ok').onclick = () => { const l = E.LEV[$('#a-lev').value], v = +$('#a-val').value; if (!v) { $('#a-aide').textContent = 'Indiquez un montant différent de zéro.'; return; }
-    S.mesures.push({ lever: l.id, value: Math.max(l.min, Math.min(l.max, v)), start: +$('#a-deb').value, ramp: +$('#a-ramp').value, nom: l.nom + ' : ' + (v > 0 ? '+' : '') + fmtV(v) + ' ' + l.unit, _ajout: 1 }); ongletProgramme(); calc(); };
+    const retenu = borner(l, v); S.mesures.push({ lever: l.id, value: retenu, start: +$('#a-deb').value, ramp: +$('#a-ramp').value, nom: nomAjout(l, retenu), _ajout: 1 }); ongletProgramme(); calc(); };
   $('#bases').onclick = e => { if (e.target.closest('button') && S.base !== 'vide') pageBlanche(); };
   const tv = $('#travail');
   tv.onchange = e => { const j = e.target.dataset.j; if (j === undefined) return; const m = S.mesures[+j];
     if (e.target.type === 'checkbox') { m.off = !e.target.checked; e.target.closest('.mes').classList.toggle('off', m.off); }
-    else { const l = E.LEV[m.lever]; m.value = Math.max(l.min, Math.min(l.max, +e.target.value)); e.target.value = m.value; marquerMesure(e.target.closest('.mes'), m); }
+    else { const l = E.LEV[m.lever]; m.value = borner(l, +e.target.value, m); if (m._ajout) m.nom = nomAjout(l, m.value); e.target.value = m.value; marquerMesure(e.target.closest('.mes'), m); }
     calc(); };
   tv.onclick = e => { const s = e.target.dataset.sup; if (s !== undefined) { S.mesures.splice(+s, 1); ongletProgramme(); calc(); }
     if (e.target.id === 'tout-on' || e.target.id === 'tout-off') { S.mesures.forEach(m => m.off = e.target.id === 'tout-off'); ongletProgramme(); calc(); }
