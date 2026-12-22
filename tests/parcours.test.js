@@ -106,3 +106,16 @@ test('tous les fichiers de commun/ demandés portent le même numéro de version
   assert.equal(versions.size, 1, [...vus].join('\n')); assert.match([...versions][0], /^\?v=[0-9a-f]{8}$/);
   ['moteur.js', 'programmes.js', 'calcul.js'].forEach(f => assert.ok([...vus].some(x => x.startsWith(f)), f));
 });
+
+test('même chiffre partout : « Comparer », la fiche et « Expliquer » affichent les mêmes résultats en 2032', async () => {
+  const nombre = s => s.match(/[+−]?\d[\d\s]*(?:,\d+)?/)[0].replace(/\s/g, '');
+  await enParallele(SLUGS, async c => {
+    const cmp = await site.page('comparer.html?c=' + c), exp = await site.page('expliquer.html?c=' + c + '#programme'), fiche = await site.page('index.html#' + c);
+    const T = {}; for (const [k, q] of Object.entries({ 'Richesse': 'croissance', 'Déficit': 'deficit', 'Dette': 'dette', 'Inflation': 'prix', '10 % les plus modestes': 'modestes', '10 % les plus aisés': 'aises' })) T[k] = nombre(await cmp.locator(`#tableau td.choisi button[data-q=${q}]`).innerText());
+    const lignes = (await exp.locator('#res table.kpi tbody tr').allInnerTexts()).map(l => l.replace(/[\s]+/g, ' '));
+    for (const k of Object.keys(T)) { const l = lignes.find(x => x.startsWith(k)); assert.ok(l, k + ' absent d\'« Expliquer »'); assert.equal(nombre(l.slice(k.length).replace(/^[^+−\d]*/, '')), T[k], c + ', ' + k); }
+    const f = (await fiche.locator('#f-faits .chiffre').allInnerTexts()).map(nombre);
+    assert.equal(f[0], T['Richesse'], c); assert.equal(f[2], T['Dette'], c); assert.equal(f[3], T['10 % les plus modestes'], c);
+    for (const p of [cmp, exp, fiche]) await p.fermer();
+  }, 3);
+});

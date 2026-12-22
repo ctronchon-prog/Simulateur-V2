@@ -7,7 +7,12 @@
 const noeud = typeof module !== 'undefined' && module.exports;
 const E = noeud ? require('./moteur.js') : root.ENGINE, PG = noeud ? require('./programmes.js') : root.PROGRAMMES;
 const YEARS = E.YEARS, RDB = E.D.dec.rdb;
-const r2 = x => Math.round(x * 100) / 100, arr = a => Array.from(a, r2);
+// Arrondi de rangement, à d décimales, qui ne décale jamais le chiffre affiché ensuite avec moins de décimales (aff ; -1 : en dizaines).
+// Arrondir deux fois peut changer le dernier chiffre : 1,549 rangé 1,55 s'afficherait 1,6. Dans ce cas, on garde une décimale de plus.
+const affiche = (x, n) => n < 0 ? Math.round(Math.abs(x) / 10) : +Math.abs(x).toFixed(n);
+const ranger = (x, d, aff) => { for (; d < 10; d++) { const p = Math.pow(10, d), v = Math.round(x * p) / p; if (aff.every(n => affiche(v, n) === affiche(x, n))) return v; } return x; };
+const arrondi = x => Math.round(x * 100) / 100; // apport des mesures : les plus petits s'affichent avec leurs deux décimales
+const r2 = x => ranger(x, 2, [1, 0, -1]), arr = a => Array.from(a, r2);
 
 // Dixièmes regroupés, comme sur le site actuel : pondération par le revenu disponible de chaque dixième
 const GROUPES = { bas10: [0, 1], bas50: [0, 5], bas90: [0, 9], haut10: [9, 10] };
@@ -70,19 +75,19 @@ function* apports(p, l, e) {
   for (let i = 0; i < p.measures.length; i++) {
     const m = p.measures[i]; if (m.sec) rub = m.sec; // rubrique propagée
     const sans = simuler(p.measures.map((x, j) => j === i ? Object.assign({}, x, { off: true }) : x), l, e), apport = {};
-    ANNEES_APPORT.forEach((a, n) => { const v0 = vals(sans, T[n]); apport[a] = VK.map(k => r2(V1[n][k] - v0[k])); });
+    ANNEES_APPORT.forEach((a, n) => { const v0 = vals(sans, T[n]); apport[a] = VK.map(k => arrondi(V1[n][k] - v0[k])); });
     mesures.push({ nom: m.nom || (m.lever && E.LEV[m.lever] ? E.LEV[m.lever].nom : 'Mesure'), rubrique: rub, src: m.src || 'e', debut: m.start, apport });
     yield;
   }
   // écart entre l'effet total du programme (programme moins référence) et la somme des apports : les interactions.
   // Corrigé le 11 décembre 2026 : pour les variables en niveau (chômage, déficit, dette, inflation…), le total était le niveau, pas l'écart.
   const interactions = {};
-  ANNEES_APPORT.forEach((a, n) => { const v0 = vals(ref, T[n]); interactions[a] = VK.map((k, j) => r2(V1[n][k] - v0[k] - mesures.reduce((s, m) => s + m.apport[a][j], 0))); });
+  ANNEES_APPORT.forEach((a, n) => { const v0 = vals(ref, T[n]); interactions[a] = VK.map((k, j) => arrondi(V1[n][k] - v0[k] - mesures.reduce((s, m) => s + m.apport[a][j], 0))); });
   return { mesures, interactions };
 }
 
 // Arthaud, Glucksmann, Le Pen, Lisnard, Mélenchon, Philippe, Roussel, Villepin (repère Avant-garde retiré le 3 décembre 2026)
 const programmes = () => PG.exampleProgs().slice(2).filter(p => p.id !== 'avantgarde');
-const API = { GROUPES, YEARS, ANNEES_APPORT, r2, pack, vals, scenario, doserReglages, doserMesures, contexte, simuler, apports, programmes };
+const API = { GROUPES, YEARS, ANNEES_APPORT, ranger, r2, pack, vals, scenario, doserReglages, doserMesures, contexte, simuler, apports, programmes };
 if (noeud) module.exports = API; else root.CALCUL = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

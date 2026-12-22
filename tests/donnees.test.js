@@ -48,3 +48,18 @@ test('aucune valeur absente ou infinie dans les résultats', () => {
 test('le numéro de version des fichiers communs est à jour dans les quatre pages (sinon : node outils/version.js)', () => {
   assert.deepEqual(require('../outils/version.js').perimees(), []);
 });
+
+test('même chiffre partout : les résultats rangés s\'affichent comme les résultats exacts du modèle', () => {
+  const ecarts = [], aff = { dE: x => Math.round(Math.abs(x) / 10), debt: x => Math.abs(x).toFixed(0) }, un = x => Math.abs(x).toFixed(1);
+  const voir = (ou, k, rangé, exact) => { const f = aff[k] || un; if (f(rangé) !== f(exact)) ecarts.push(ou + ' ' + k + ' : ' + rangé + ' pour ' + exact); };
+  const L = CUR.lectures.length, A = CUR.annees.length, GRP = { bas10: 1, bas50: 1, haut10: 1 };
+  PROGS.forEach(p => {
+    const c = RES.programmes.find(x => x.id === p.id), R = K.simuler(p.measures, 0.5, 0), bornes = {};
+    RES.annees.forEach((a, t) => { const v = K.vals(R, t); ['y', 'u', 'def', 'debt', 'infl', 'dE', 'wsh'].forEach(k => voir(p.id + ' ' + a, k, c.central[k][t], v[k])); Object.keys(GRP).forEach(k => voir(p.id + ' ' + a, k, c.central.grp[k][t], v[k])); });
+    CUR.efficacites.forEach((e, j) => CUR.lectures.forEach((l, i) => { const S = K.simuler(p.measures, l, e);
+      CUR.annees.forEach((a, n) => { const v = K.vals(S, RES.annees.indexOf(a)); Object.keys(CUR.p[p.id]).forEach(k => { voir('curseurs ' + p.id + ' ' + a, k, CUR.p[p.id][k][(j * L + i) * A + n], v[k]);
+        const b = bornes[k + n] = bornes[k + n] || [Infinity, -Infinity]; b[0] = Math.min(b[0], v[k]); b[1] = Math.max(b[1], v[k]); }); }); }));
+    CUR.annees.forEach((a, n) => ['y', 'def', 'debt'].forEach(k => [0, 1].forEach(m => voir('fourchette ' + p.id + ' ' + a, k, c.bande[k][RES.annees.indexOf(a)][m], bornes[k + n][m]))));
+  });
+  assert.deepEqual(ecarts, []);
+});
