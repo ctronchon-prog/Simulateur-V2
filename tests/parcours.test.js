@@ -166,3 +166,13 @@ test('clavier : le focus reste sur le bouton utilisé, Échap ferme la feuille d
   assert.ok(await p.locator('#feuille.ouverte').isVisible()); await p.keyboard.press('Escape'); assert.equal(await p.locator('#feuille.ouverte').count(), 0);
   assert.equal(await p.evaluate(() => !!document.activeElement.closest('#mob-svg')), true, 'le focus revient au tuyau');
 });
+
+test('sécurité : une adresse ou une saisie piégée ne casse rien et n\'exécute rien', async () => {
+  const X = encodeURIComponent('"><img src=x onerror=window.pirate=1>'), vues = [];
+  for (const nom of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', X]) { vues.push('index.html#' + nom); for (const pg of ['comparer', 'pour-vous', 'expliquer']) vues.push(`${pg}.html?c=${nom}`, `${pg}.html?p=${nom}`); }
+  const saine = async (p, ou) => { assert.deepEqual(p.erreurs, [], ou); assert.equal(await p.evaluate(() => !!window.pirate), false, ou); assert.doesNotMatch(await texte(p, 'body'), /NaN|undefined|Infinity/, ou); await p.fermer(); };
+  await enParallele(vues, async u => saine(await site.page(u), u));
+  for (const v of ['pas du json', '{"l":"<img src=x onerror=window.pirate=1>","e":0}', '{"l":0.3}', '{"l":5,"e":0}']) await saine(await site.page('pour-vous.html', { avant: p => p.addInitScript(s => sessionStorage.setItem('crash-test-reglages', s), v) }), v);
+  for (const v of ['-500', '0', '1e9', '']) { const p = await site.page('pour-vous.html'); await p.fill('#rev', v); await saine(p, 'revenu ' + v); }
+  for (const v of ['1e12', '-1e12', '']) { const p = await site.page('expliquer.html?p=vide#programme'); await p.fill('#a-val', v); await p.click('#a-ok'); await calme(p); await saine(p, 'montant ' + v); }
+});

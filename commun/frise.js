@@ -12,8 +12,9 @@
 (function () {
 'use strict';
 const F = window.FR;
-const SLUG = { arthaud: 'arthaud', glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
-const DE_SLUG = {}; Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
+// sans prototype : une adresse comme #constructor ou ?c=__proto__ ne doit désigner aucun candidat
+const SLUG = { __proto__: null, arthaud: 'arthaud', glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
+const DE_SLUG = Object.create(null); Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
 const CLE = 'crash-test-candidat';
 const page = document.body.dataset.page || 'accueil', accueil = page === 'accueil';
 const valide = id => !!(id && F.QUI[id] && SLUG[id]);
