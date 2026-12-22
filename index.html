@@ -30,6 +30,21 @@
 .portrait .cadre svg{display:block;width:100%;height:100%}
 .portrait .nom{display:block;margin-top:12px;font:700 clamp(17px,1.6vw,21px)/1.15 var(--titre)}
 .portrait .parti{display:block;font-size:13.5px;color:var(--encre2);margin-top:2px}
+/* Les huit d'un coup d'œil : le titre à gauche et deux rangées de quatre à droite ; sur téléphone, petits portraits et noms de famille */
+html .hero .galerie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch;overflow:visible;margin:clamp(14px,2.6vh,28px) 0 0;padding:0}
+html .hero .portrait{width:auto;min-width:0;padding-bottom:12px}
+html .hero .portrait .nom{font-size:clamp(12px,1.12vw,14.5px);margin-left:10px;margin-right:8px}html .hero .portrait .parti{margin-left:10px;margin-right:8px}.hero .portrait .parti{font-size:12.5px}
+@media (min-width:900px){
+.hero>.wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:1fr auto 1fr;column-gap:clamp(28px,4vw,56px)}
+html.t-nuit .hero h1{align-self:end;font-size:clamp(40px,4.7vw,76px)}.hero .raccourcis{align-self:start}
+html .hero .galerie{grid-column:2;grid-row:1/4;margin:0}
+}
+@media (max-width:600px){
+html.t-nuit .hero h1{font-size:clamp(34px,10vw,46px)}
+html .hero .galerie{gap:10px 8px}html .hero .portrait{padding-bottom:4px}
+html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);letter-spacing:-.01em;margin:7px 1px;text-align:center}
+.hero .portrait .prenom,.hero .portrait .parti{display:none}
+}
 .raccourcis{margin-top:clamp(18px,3vh,32px);font-size:15px;color:var(--encre2)}
 .raccourcis a{margin-left:6px}
 
@@ -159,7 +174,7 @@ const F = FR, $ = s => document.querySelector(s);
 const lien = (f, id) => FRISE.lien(f, id);
 let choisi = null, kPourquoi = 'y', capsule = 'niveau', vueEnt = 'taille';
 
-$('#galerie').innerHTML = F.CANDIDATS.map(c => `<button class="portrait" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}"><span class="cadre">${F.portrait(c.id)}</span><span class="nom">${c.prenom} ${c.nom}</span><span class="parti">${c.parti}</span></button>`).join('');
+$('#galerie').innerHTML = F.CANDIDATS.map(c => `<button class="portrait" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}"><span class="cadre">${F.portrait(c.id)}</span><span class="nom"><span class="prenom">${c.prenom} </span>${c.nom}</span><span class="parti">${c.parti}</span></button>`).join('');
 $('#galerie').addEventListener('click', e => { const b = e.target.closest('.portrait'); if (b) location.hash = FRISE.slug(b.dataset.id); });
 
 // La page de garde (les portraits) n'a pas de frise ; la fiche d'un candidat l'affiche

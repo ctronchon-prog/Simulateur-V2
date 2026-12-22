@@ -28,6 +28,13 @@ test('accueil : du portrait à la fiche, les cinq capsules, puis retour aux port
   await p.goBack(); await calme(p); assert.ok(await p.locator('#hero').isVisible()); assert.deepEqual(p.erreurs, []);
 });
 
+test('accueil : les huit portraits visibles d\'un coup, sans faire défiler, avec leur nom entier', async () => {
+  for (const taille of [ORDINATEUR, { width: 1920, height: 1080 }, { width: 1024, height: 768 }, { width: 768, height: 1024 }, TELEPHONE, { width: 360, height: 640 }]) {
+    const p = await site.page('index.html', { taille }), r = await p.evaluate(() => [...document.querySelectorAll('.portrait')].map(x => { const b = x.getBoundingClientRect(), n = x.querySelector('.nom'); return b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth && n.scrollWidth <= n.clientWidth + 1; }));
+    assert.deepEqual(r, Array(8).fill(true), taille.width + ' px'); await p.fermer();
+  }
+});
+
 test('comparer : les curseurs changent les résultats, et le milieu les rétablit', async () => {
   const p = await site.page('comparer.html'), av = await texte(p, '#tableau');
   await p.locator('#cv-l').fill('100'); await p.waitForTimeout(400); await calme(p);
