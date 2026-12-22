@@ -30,6 +30,8 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 | `commun/reglages.js` | Les deux réglages du visiteur, gardés pour tout le site s'il coche la case (session de l'onglet) ; le rappel sous la frise est dans `commun/frise.js` |
 | `commun/curseurs.js` | Résultats des deux curseurs de la page « Comparer » : 9 lectures × 5 efficacités par candidat (généré, ne pas modifier) |
 | `commun/courbes-vivantes.js` | Les deux curseurs, les courbes des huit candidats et leur fourchette complète ; une couleur par candidat (`COULEURS`), sans lien avec les partis |
+| `outils/mettre-a-jour.js` | Refait tous les fichiers générés et contrôle les données |
+| `outils/calibrer-multiplicateur.js` | Regénère `commun/multiplicateur.js` |
 | `outils/precalculer.js` | Regénère `commun/resultats.js` |
 | `outils/precalculer-curseurs.js` | Regénère `commun/curseurs.js` |
 | `pistes/` | Les cinq maquettes de départ (3 décembre 2026), gardées pour mémoire |
@@ -39,11 +41,20 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 Quand le modèle ou un programme change dans le dépôt du simulateur, recopier `js/moteur.js` et `js/programmes.js` dans `commun/`, puis :
 
 ```
-node outils/precalculer.js
-node outils/precalculer-curseurs.js
+node outils/mettre-a-jour.js
 ```
 
-Le premier script lance le moteur pour la référence et chaque programme, calcule les fourchettes complètes (45 réglages : 9 lectures de l'économie × 5 efficacités des mesures) et l'apport de chaque mesure (le programme moins le programme sans cette mesure). Le second prépare les deux curseurs de « Comparer ». La page « Comment expliquer ces résultats » fait tourner le moteur en direct ; les autres aussi, quand le visiteur change les curseurs ou garde ses réglages pour tout le site.
+Cette commande refait les trois fichiers générés (`multiplicateur.js`, `resultats.js`, `curseurs.js`) et contrôle les données. Attention avant de recopier `moteur.js` : les leviers ajoutés ici le 10 décembre 2026 (voir plus haut) seraient perdus s'ils ne sont pas aussi dans le dépôt du simulateur.
+
+`precalculer.js` lance le moteur pour la référence et chaque programme, calcule les fourchettes complètes (45 réglages : 9 lectures de l'économie × 5 efficacités des mesures) et l'apport de chaque mesure (le programme moins le programme sans cette mesure). `precalculer-curseurs.js` prépare les deux curseurs de « Comparer ». La page « Comment expliquer ces résultats » fait tourner le moteur en direct ; les autres aussi, quand le visiteur change les curseurs ou garde ses réglages pour tout le site.
+
+## Tester
+
+```
+node --test tests/*.test.js
+```
+
+`tests/donnees.test.js` contrôle les données ; `tests/parcours.test.js` ouvre les pages dans un navigateur (Playwright, déjà présent dans Claude Code en ligne). Ce que le site doit respecter est écrit dans `STANDARDS.md`.
 
 ## Mettre en ligne
 

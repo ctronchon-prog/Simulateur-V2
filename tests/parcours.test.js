@@ -1,0 +1,66 @@
+/* Les parcours du visiteur, dans un vrai navigateur, sur ordinateur et sur téléphone. */
+'use strict';
+const { test, before, after } = require('node:test'), assert = require('node:assert/strict');
+const { CANDIDATS, ORDINATEUR, TELEPHONE, ouvrirSite, calme, texte, enParallele } = require('./navigateur.js');
+let site; before(async () => { site = await ouvrirSite(); }); after(async () => { if (site) await site.fermer(); });
+const SLUGS = Object.keys(CANDIDATS);
+
+for (const [nom, taille] of [['ordinateur', ORDINATEUR], ['téléphone', TELEPHONE]])
+  test('toutes les pages, sans candidat et avec chacun des huit, sur ' + nom, async () => {
+    const vues = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'expliquer.html#programme', 'expliquer.html#fiction', 'expliquer.html#coulisses'].map(u => [u, null]);
+    SLUGS.forEach(c => vues.push(['index.html#' + c, c], ['comparer.html?c=' + c, c], ['pour-vous.html?c=' + c, c], ['expliquer.html?c=' + c, c], ['expliquer.html?c=' + c + '#programme', c]));
+    await enParallele(vues, async ([u, c]) => {
+      const p = await site.page(u, { taille }), t = await texte(p, 'body');
+      assert.deepEqual(p.erreurs, [], u);
+      assert.doesNotMatch(t, /NaN|undefined|Infinity|\{site\}/, u);
+      if (c) assert.match(t, new RegExp(CANDIDATS[c], 'i'), u);
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), u + ' déborde en largeur');
+      await p.fermer();
+    });
+  });
+
+test('accueil : du portrait à la fiche, les cinq capsules, puis retour aux portraits', async () => {
+  const p = await site.page('index.html');
+  assert.equal(await p.locator('#galerie .portrait').count(), 8);
+  await p.click('#galerie .portrait[data-id=lfi]'); await calme(p);
+  assert.match(await texte(p, '#f-nom'), /Jean-Luc Mélenchon/); assert.match(p.url(), /#melenchon$/);
+  for (const c of ['comptes', 'entreprises', 'emploi', 'apres', 'niveau']) { await p.click(`#ong [data-c=${c}]`); assert.ok((await texte(p, '#capsule')).length > 100, c); }
+  await p.goBack(); await calme(p); assert.ok(await p.locator('#hero').isVisible()); assert.deepEqual(p.erreurs, []);
+});
+
+test('comparer : les curseurs changent les résultats, et le milieu les rétablit', async () => {
+  const p = await site.page('comparer.html'), av = await texte(p, '#tableau');
+  await p.locator('#cv-l').fill('100'); await p.waitForTimeout(400); await calme(p);
+  assert.match(await texte(p, '#rappel'), /réagit à la demande/); assert.notEqual(await texte(p, '#tableau'), av);
+  await p.click('#cv-0'); await p.waitForTimeout(400); await calme(p); assert.equal(await texte(p, '#tableau'), av); assert.deepEqual(p.erreurs, []);
+});
+
+test('réglages conservés : la fiche donne le même chiffre que « Comparer », puis revient au milieu', async () => {
+  const p = await site.page('comparer.html');
+  await p.locator('#cv-l').fill('0'); await p.check('#cv-g'); await p.waitForTimeout(400); await calme(p);
+  const pib = await texte(p, '#tableau button[data-q=croissance][data-i=lfi]');
+  await p.goto(site.base + 'index.html#melenchon'); await calme(p);
+  assert.ok((await texte(p, '#f-faits .chiffre')).startsWith(pib), 'PIB : ' + pib);
+  assert.ok(await p.locator('.frise-regl').isVisible());
+  await p.click('.frise-regl button'); await calme(p); assert.ok(!await p.locator('.frise-regl').isVisible());
+  assert.ok(!(await texte(p, '#f-faits .chiffre')).startsWith(pib)); assert.deepEqual(p.erreurs, []);
+});
+
+test('pour vous : un foyer type, puis un revenu et une composition choisis', async () => {
+  const p = await site.page('pour-vous.html');
+  await p.click('#personas [data-i="4"]'); assert.match(await texte(p, '#place-txt'), /950 €/);
+  await p.fill('#rev', '9000'); assert.match(await texte(p, '#place-txt'), /9 000 €.*10e dixième/);
+  await p.click('.compteur[data-k=enfants] button[aria-label=Plus]'); assert.match(await texte(p, '#place-txt'), /foyer de 2 personnes/);
+  assert.equal(await p.locator('#tickets .ticket').count(), 8); assert.deepEqual(p.erreurs, []);
+});
+
+test('expliquer : retirer une mesure, revenir au programme, composer le sien, déclencher une crise', async () => {
+  const p = await site.page('expliquer.html?c=melenchon#programme'), av = await texte(p, '#res');
+  await p.click('#tout-off'); await p.waitForTimeout(200); assert.notEqual(await texte(p, '#res'), av);
+  await p.click('#retour'); await p.waitForTimeout(200); assert.equal(await texte(p, '#res'), av);
+  await p.click('#bases button'); await p.waitForTimeout(200); await p.fill('#a-val', '2'); await p.click('#a-ok'); await p.waitForTimeout(200);
+  assert.equal(await p.locator('#travail .mes').count(), 1);
+  await p.goto(site.base + 'expliquer.html#fiction'); await calme(p); const sans = await texte(p, '#res');
+  await p.locator('#travail .choc input[type=checkbox]').first().check(); await p.waitForTimeout(300); assert.notEqual(await texte(p, '#res'), sans);
+  assert.deepEqual(p.erreurs, []);
+});
