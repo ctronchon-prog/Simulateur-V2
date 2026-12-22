@@ -44,3 +44,7 @@ test('aucune valeur absente ou infinie dans les résultats', () => {
   const vide = []; const voir = (o, ch) => { if (o === null) vide.push(ch); else if (typeof o === 'object') Object.keys(o).forEach(k => voir(o[k], ch + '.' + k)); };
   voir(RES, 'RESULTATS'); voir(CUR, 'CURSEURS'); assert.deepEqual(vide, []); // JSON écrit null à la place de NaN et de l'infini
 });
+
+test('le numéro de version des fichiers communs est à jour dans les quatre pages (sinon : node outils/version.js)', () => {
+  assert.deepEqual(require('../outils/version.js').perimees(), []);
+});

@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="commun/site.css">
-<link rel="stylesheet" href="commun/nuit.css">
+<link rel="stylesheet" href="commun/site.css?v=38d70235">
+<link rel="stylesheet" href="commun/nuit.css?v=38d70235">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 /* Première page : le désaccord des économistes, les deux curseurs et les courbes qui bougent */
@@ -179,14 +179,14 @@ td.retrait button,thead th.retrait{opacity:.5}
   </div>
 </section>
 
-<script src="commun/resultats.js"></script>
-<script src="commun/reglages.js"></script>
-<script src="commun/france.js"></script>
-<script src="commun/portraits.js"></script>
-<script src="commun/site.js"></script>
-<script src="commun/frise.js"></script>
-<script src="commun/curseurs.js"></script>
-<script src="commun/courbes-vivantes.js"></script>
+<script src="commun/resultats.js?v=38d70235"></script>
+<script src="commun/reglages.js?v=38d70235"></script>
+<script src="commun/france.js?v=38d70235"></script>
+<script src="commun/portraits.js?v=38d70235"></script>
+<script src="commun/site.js?v=38d70235"></script>
+<script src="commun/frise.js?v=38d70235"></script>
+<script src="commun/curseurs.js?v=38d70235"></script>
+<script src="commun/courbes-vivantes.js?v=38d70235"></script>
 <script>
 {
 const F = FR, $ = s => document.querySelector(s);
@@ -254,7 +254,7 @@ function reponse() {
 }
 // Pourquoi ce résultat : aux réglages du milieu, c'est précalculé ; sinon le moteur se charge et calcule l'apport de chaque mesure
 let moteur = null;
-const charger = () => moteur || (moteur = ['moteur', 'programmes', 'calcul'].reduce((p, f) => p.then(() => new Promise((ok, non) => { const s = document.createElement('script'); s.src = 'commun/' + f + '.js'; s.onload = ok; s.onerror = non; document.head.appendChild(s); })), Promise.resolve()));
+const charger = () => moteur || (moteur = ['moteur', 'programmes', 'calcul'].reduce((p, f) => p.then(() => new Promise((ok, non) => { const s = document.createElement('script'); s.src = 'commun/' + f + '.js' + REGLAGES.version; s.onload = ok; s.onerror = non; document.head.appendChild(s); })), Promise.resolve()));
 let demande = 0, echec = false;
 async function preciser() {
   const { l, e } = VIVANT.etat(), n = ++demande; echec = false;

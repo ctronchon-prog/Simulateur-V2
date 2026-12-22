@@ -98,3 +98,11 @@ test('réglages conservés mais modèle non chargé : la page le dit', async () 
     assert.match(await texte(p, '.frise-regl'), /Vos réglages\s: l'économie/, u);
   }
 });
+
+test('tous les fichiers de commun/ demandés portent le même numéro de version, même en cours de route', async () => {
+  const vus = new Set(), noter = q => q.on('request', r => { const m = r.url().match(/commun\/([^?]+\.(?:js|css))(.*)$/); if (m) vus.add(m[1] + ' ' + m[2]); });
+  for (const u of ['index.html#melenchon', 'pour-vous.html', 'comparer.html', 'expliquer.html']) await (await site.page(u, { reglages: { l: 0, e: 1 }, avant: noter })).fermer();
+  const versions = new Set([...vus].map(x => x.split(' ')[1]));
+  assert.equal(versions.size, 1, [...vus].join('\n')); assert.match([...versions][0], /^\?v=[0-9a-f]{8}$/);
+  ['moteur.js', 'programmes.js', 'calcul.js'].forEach(f => assert.ok([...vus].some(x => x.startsWith(f)), f));
+});
