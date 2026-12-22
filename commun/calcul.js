@@ -15,33 +15,29 @@ const arrondi = x => Math.round(x * 100) / 100; // apport des mesures : les plus
 const r2 = x => ranger(x, 2, [1, 0, -1]), arr = a => Array.from(a, r2);
 
 // Dixièmes regroupés, comme sur le site actuel : pondération par le revenu disponible de chaque dixième
-const GROUPES = { bas10: [0, 1], bas50: [0, 5], bas90: [0, 9], haut10: [9, 10] };
+const GROUPES = { bas10: [0, 1], bas50: [0, 5], haut10: [9, 10] };
 const grp = (R, t, g) => { let n = 0, w = 0; for (let d = g[0]; d < g[1]; d++) { n += RDB[d] * R.dec[d][t]; w += RDB[d]; } return n / w; };
-const SERIES = ['y', 'gdpG', 'gdpN', 'u', 'empK', 'dE', 'def', 'debt', 'debtMd', 'infl', 'pa', 'paLvl', 'wsh', 'margin', 'bal', 'ca',
-  'spread', 'oat', 'int', 'intPct', 'recMd', 'depMd', 'cG', 'ieG', 'xG', 'mG', 's80', 'rdbA', 'rdbR', 'dPriv', 'sfHh', 'sfFirm', 'sfRow', 'solde', 'po', 'depPct', 'cac'];
+// seulement ce que les pages lisent : ces résultats sont téléchargés par chaque visiteur
+const SERIES = ['y', 'u', 'dE', 'def', 'debt', 'infl', 'wsh', 'margin'];
 function pack(R) {
   const o = {}; SERIES.forEach(k => o[k] = arr(R[k]));
   o.dec = R.dec.map(arr);
   o.grp = {}; Object.keys(GROUPES).forEach(g => o.grp[g] = YEARS.map((_, t) => r2(grp(R, t, GROUPES[g]))));
-  o.size = {}; E.SIZES.forEach(s => o.size[s.id] = { va: arr(R.size[s.id].va), emp: arr(R.size[s.id].emp), inv: arr(R.size[s.id].inv), margin: arr(R.size[s.id].margin) });
+  o.size = {}; E.SIZES.forEach(s => o.size[s.id] = { va: arr(R.size[s.id].va), margin: arr(R.size[s.id].margin) });
   o.sec = {}; E.SECTORS.forEach(s => o.sec[s.id] = { va: arr(R.sec[s.id].va), emp: arr(R.sec[s.id].emp) });
-  o.trv = {}; E.TRANSV.forEach(s => o.trv[s.id] = { va: arr(R.trv[s.id].va), emp: arr(R.trv[s.id].emp) });
-  o.sub = {}; ['etat', 'ct', 'secu'].forEach(k => o.sub[k] = { dep: arr(R.sub[k].dep), rec: arr(R.sub[k].rec), solde: arr(R.sub[k].solde) });
-  o.recI = {}; Object.keys(R.recI).forEach(k => o.recI[k] = arr(R.recI[k]));
-  o.depN = {}; Object.keys(R.depN).forEach(k => o.depN[k] = arr(R.depN[k]));
-  o.alertes = R.alerts.map(a => a.map(x => ({ lvl: x.lvl, txt: x.txt })));
+  o.sub = {}; ['etat', 'ct', 'secu'].forEach(k => o.sub[k] = { solde: arr(R.sub[k].solde) });
   return o;
 }
 
 // Variables résumées par une fourchette et par l'apport des mesures
-const CLES = ['y', 'u', 'dE', 'def', 'debt', 'infl', 'wsh', 'margin', 'bal'];
+const CLES = ['y', 'u', 'dE', 'def', 'debt', 'infl', 'wsh'];
 const vals = (R, t) => {
   const o = {}; CLES.forEach(k => o[k] = R[k][t]);
   Object.keys(GROUPES).forEach(g => o[g] = grp(R, t, GROUPES[g]));
   for (let d = 0; d < 10; d++) o['d' + (d + 1)] = R.dec[d][t];
   return o;
 };
-const ANNEES_APPORT = [2027, 2028, 2029, 2030, 2031, 2032, 2037];
+const ANNEES_APPORT = [2030, 2032, 2037];
 
 /* ---------- Les deux réglages ---------- */
 // efficacité : les réglages du scénario pessimiste ou optimiste, dosés par e

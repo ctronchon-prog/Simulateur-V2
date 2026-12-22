@@ -131,3 +131,15 @@ test('mentions légales : accessibles depuis le pied de chaque page, avec l\'hé
   for (const u of ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html']) { const p = await site.page(u); assert.equal(await p.locator('.pied-site a[href="mentions.html"]').count(), 1, u); await p.fermer(); }
   const p = await site.page('mentions.html'), t = await texte(p, 'main'); assert.match(t, /GitHub, Inc\./); assert.match(t, /édité/); assert.deepEqual(p.erreurs, []);
 });
+
+test('comparer : chaque question, pour chaque année, a sa réponse et son explication', async () => {
+  const p = await site.page('comparer.html?c=roussel');
+  for (const an of [2030, 2032, 2037]) {
+    if (an === 2037) await p.check('#apres'); else await p.click(`#annees [data-a="${an}"]`);
+    for (const q of await p.locator('#questions button').evaluateAll(l => l.map(b => b.dataset.q))) {
+      await p.click(`#questions [data-q=${q}]`); const t = await texte(p, '#reponse');
+      assert.doesNotMatch(t, /NaN|undefined|–\s%/, q + ' ' + an); assert.match(t, new RegExp('Pourquoi Fabien Roussel arrive là en ' + an), q); assert.ok(await p.locator('#detail li').count() > 0, q + ' ' + an);
+    }
+  }
+  assert.deepEqual(p.erreurs, []);
+});

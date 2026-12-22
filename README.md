@@ -36,7 +36,6 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 | `outils/calibrer-multiplicateur.js` | Regénère `commun/multiplicateur.js` |
 | `outils/precalculer.js` | Regénère `commun/resultats.js` |
 | `outils/precalculer-curseurs.js` | Regénère `commun/curseurs.js` |
-| `pistes/` | Les cinq maquettes de départ (3 décembre 2026), gardées pour mémoire |
 
 ## Mettre à jour les résultats
 
