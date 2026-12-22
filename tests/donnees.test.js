@@ -63,3 +63,8 @@ test('même chiffre partout : les résultats rangés s\'affichent comme les rés
   });
   assert.deepEqual(ecarts, []);
 });
+
+test('les multiplicateurs annoncés dans « Comment on l\'a construit » sont ceux que le modèle mesure', () => {
+  const M = charger('multiplicateur.js', 'MULTIPLICATEUR'), m = l => M.mesurer(E, Object.assign(E.defaultParams(), { demLed: l })).depense.toFixed(2).replace('.', ',');
+  assert.ok(fs.readFileSync(path.join(RACINE, 'expliquer.html'), 'utf8').includes(`(${m(0)} en lecture offre, ${m(1)} en lecture demande)`), m(0) + ' et ' + m(1));
+});

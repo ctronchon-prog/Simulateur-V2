@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="commun/site.css?v=f47d77f6">
-<link rel="stylesheet" href="commun/nuit.css?v=f47d77f6">
+<link rel="stylesheet" href="commun/site.css?v=3885c73b">
+<link rel="stylesheet" href="commun/nuit.css?v=3885c73b">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 .sous-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
@@ -273,17 +273,17 @@ details.grp summary{cursor:pointer;font-weight:700;padding:8px 0;border-bottom:2
   <article class="coulisses" id="coulisses"></article>
 </section>
 
-<script src="commun/resultats.js?v=f47d77f6"></script>
-<script src="commun/reglages.js?v=f47d77f6"></script>
-<script src="commun/france.js?v=f47d77f6"></script>
-<script src="commun/moteur.js?v=f47d77f6"></script>
-<script src="commun/programmes.js?v=f47d77f6"></script>
-<script src="commun/multiplicateur.js?v=f47d77f6"></script>
-<script src="commun/calcul.js?v=f47d77f6"></script>
-<script src="commun/machine-mobile.js?v=f47d77f6"></script>
-<script src="commun/portraits.js?v=f47d77f6"></script>
-<script src="commun/site.js?v=f47d77f6"></script>
-<script src="commun/frise.js?v=f47d77f6"></script>
+<script src="commun/resultats.js?v=3885c73b"></script>
+<script src="commun/reglages.js?v=3885c73b"></script>
+<script src="commun/france.js?v=3885c73b"></script>
+<script src="commun/moteur.js?v=3885c73b"></script>
+<script src="commun/programmes.js?v=3885c73b"></script>
+<script src="commun/multiplicateur.js?v=3885c73b"></script>
+<script src="commun/calcul.js?v=3885c73b"></script>
+<script src="commun/machine-mobile.js?v=3885c73b"></script>
+<script src="commun/portraits.js?v=3885c73b"></script>
+<script src="commun/site.js?v=3885c73b"></script>
+<script src="commun/frise.js?v=3885c73b"></script>
 <script>
 {
 const F = FR, E = ENGINE, PG = PROGRAMMES, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
@@ -386,7 +386,7 @@ const repHTML = (k, val) => { const r = REPERES[k]; if (!r) return ''; const on 
 const majRep = (k, val, racine) => { const z = (racine || document).querySelector('[data-rk="' + k + '"]'); if (!z) return; const r = REPERES[k], on = r.find(x => Math.abs(x.v - val) < 1e-9);
   z.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', on ? Math.abs(+b.dataset.rv - on.v) < 1e-9 : false));
   const l = (racine || document).querySelector('[data-rl="' + k + '"]'); if (l) l.textContent = on ? on.src : LIBRE[k](); };
-const NOTE_P = { nrShare: "N'agit qu'en cas de crise (attaque des marchés) : sans crise, il ne change pas les résultats.", enPot: "N'agit qu'en cas de crise de l'énergie : sans crise, il ne change pas les résultats.", pessYield: "N'agit que sur le bas de la fourchette, pas sur le résultat central.", optYield: "N'agit que sur le haut de la fourchette, pas sur le résultat central." };
+const NOTE_P = { nrShare: "N'agit qu'en cas de crise (attaque des marchés) : sans crise, il ne change pas les résultats.", enPot: "N'agit qu'en cas de crise de l'énergie : sans crise, il ne change pas les résultats.", pessYield: "Quand les mesures marchent comme annoncé, n'agit que sur le bas de la fourchette. Agit sur tous les résultats si vous avez conservé, depuis « Comparer », des mesures qui marchent moins bien que prévu.", optYield: "Quand les mesures marchent comme annoncé, n'agit que sur le haut de la fourchette. Agit sur tous les résultats si vous avez conservé, depuis « Comparer », des mesures qui marchent mieux que prévu." };
 const CURS = [['mult', 'Multiplicateur de la dépense publique', "Ce que rapporte en PIB, la première année, 1 € de dépense publique en plus"], ['mpcScale', 'Propension à consommer', 'Part de chaque euro gagné que les ménages dépensent'], ['mc', 'Contenu en importations', "Part de la consommation achetée à l'étranger"], ['nairu', 'Chômage structurel (%)', "La France sans programme y converge ; son emploi, sa production et ses comptes publics suivent"], ['phil', 'Réaction des salaires au chômage (courbe de Phillips)', "Points de hausse de salaire en plus sur un an, pour chaque point de chômage sous son niveau structurel. C'est ce qui fait payer une surchauffe."], ['demLed', 'Lecture du long terme', "0 : l'offre décide · 1 : la demande décide"]];
 const fmtP = k => k === 'mult' ? F.fmt(S.mult, 2) : F.fmt(S.P[k], PRM[k].step < 1 ? 2 : 0);
 const bornes = k => k === 'mult' ? { min: M.MIN, max: M.MAX, step: 0.05 } : PRM[k];
@@ -669,7 +669,7 @@ function coulisses() {
   <h2>Les choix assumés</h2>
   <table><tbody>
     <tr><th>Famille de modèle</th><td>Néo-keynésien : la demande compte, à court terme et, dans une des deux lectures, à long terme. Les modèles néoclassiques, où l'économie revient toujours à son équilibre, ont été écartés.</td></tr>
-    <tr><th>Multiplicateur</th><td>Plutôt élevé, vu une croissance presque à l'arrêt : 1 € de dépense publique fait environ 1 € de PIB la première année au résultat central (0,77 en lecture offre, 1,29 en lecture demande). L'OFCE donne 1 à 1,3 en bas de cycle.</td></tr>
+    <tr><th>Multiplicateur</th><td>Plutôt élevé, vu une croissance presque à l'arrêt : 1 € de dépense publique fait environ 1 € de PIB la première année au résultat central (0,83 en lecture offre, 1,34 en lecture demande). L'OFCE donne 1 à 1,3 en bas de cycle.</td></tr>
     <tr><th>Courbe de Phillips</th><td>Faible (pente 0,35) : son fondement empirique est jugé fragile.</td></tr>
     <tr><th>Chiffrages</th><td>Toujours ceux du candidat quand ils existent, encadrés par un rendement plus faible (−25 %) et plus fort (+10 %). Ce que le candidat ne chiffre pas reçoit un ordre de grandeur, signalé comme tel.</td></tr>
     <tr><th>Point de comparaison</th><td>Le budget 2027 prolongé à politique inchangée. Les mesures s'appliquent à partir de juillet 2027.</td></tr>
