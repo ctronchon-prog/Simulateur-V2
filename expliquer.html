@@ -555,6 +555,9 @@ function ongletProgramme() {
     const val = lev ? `<span class="val"><input type="number" data-j="${j}" value="${m.value}" step="${lev.step}" min="${lev.min}" max="${lev.max}" aria-label="Montant : ${nom}"> ${lev.unit} · ${m.start}</span>` : `<span class="val">${m.start || ''}</span>`;
     return `<div class="mes${m.off ? ' off' : ''}"><input type="checkbox" data-j="${j}" ${m.off ? '' : 'checked'} aria-label="${m.off ? 'Remettre' : 'Retirer'} : ${nom}"><span class="nom">${nom}${src}${modif ? '<span class="modif">modifiée</span>' : ''}${m._ajout ? ' <button class="suppr" data-sup="' + j + '">supprimer</button>' : ''}</span>${val}</div>`;
   };
+  // montant changé : seule sa ligne est mise à jour. Reconstruire toute la liste ferait perdre le clic en cours ailleurs (case, bouton).
+  const marquerMesure = (el, m) => { const o = !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i], vu = el.querySelector('.modif'), modif = !!o && o.value !== m.value;
+    if (modif && !vu) el.querySelector('.nom').insertAdjacentHTML('beforeend', '<span class="modif">modifiée</span>'); else if (!modif && vu) vu.remove(); };
   const groupes = [...new Set(E.LEVERS.map(l => l.g))];
   const depart = S.base === 'vide' ? 'Vous partez d\'une page blanche. Pour repartir du programme d\'un candidat, touchez son portrait en haut de page.'
     : S.base ? 'Vous partez du programme de <b>' + F.nomComplet(S.base) + '</b>, le candidat choisi en haut de page. Touchez un autre portrait pour changer de programme.'
@@ -585,7 +588,7 @@ function ongletProgramme() {
   const tv = $('#travail');
   tv.onchange = e => { const j = e.target.dataset.j; if (j === undefined) return; const m = S.mesures[+j];
     if (e.target.type === 'checkbox') { m.off = !e.target.checked; e.target.closest('.mes').classList.toggle('off', m.off); }
-    else { const l = E.LEV[m.lever]; m.value = Math.max(l.min, Math.min(l.max, +e.target.value)); ongletProgramme(); }
+    else { const l = E.LEV[m.lever]; m.value = Math.max(l.min, Math.min(l.max, +e.target.value)); e.target.value = m.value; marquerMesure(e.target.closest('.mes'), m); }
     calc(); };
   tv.onclick = e => { const s = e.target.dataset.sup; if (s !== undefined) { S.mesures.splice(+s, 1); ongletProgramme(); calc(); }
     if (e.target.id === 'tout-on' || e.target.id === 'tout-off') { S.mesures.forEach(m => m.off = e.target.id === 'tout-off'); ongletProgramme(); calc(); }

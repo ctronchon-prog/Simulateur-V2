@@ -64,3 +64,14 @@ test('expliquer : retirer une mesure, revenir au programme, composer le sien, dÃ
   await p.locator('#travail .choc input[type=checkbox]').first().check(); await p.waitForTimeout(300); assert.notEqual(await texte(p, '#res'), sans);
   assert.deepEqual(p.erreurs, []);
 });
+
+test('expliquer : un clic juste aprÃ¨s la saisie d\'un montant compte bien', async () => {
+  const p = await site.page('expliquer.html?c=melenchon#programme'), montant = p.locator('#travail .mes input[type=number]').first(), cases = p.locator('#travail .mes input[type=checkbox]');
+  const cliquer = async l => { await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(150); };
+  const avant = await montant.inputValue();
+  await montant.fill('7'); await cliquer(cases.nth(3));
+  assert.equal(await cases.nth(3).isChecked(), false); assert.equal(await p.locator('#travail .modif').count(), 1);
+  await montant.fill(avant); await cliquer(p.locator('#tout-off'));
+  assert.equal(await p.locator('#travail .mes input[type=checkbox]:checked').count(), 0); assert.equal(await p.locator('#travail .modif').count(), 0);
+  assert.deepEqual(p.erreurs, []);
+});
