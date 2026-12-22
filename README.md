@@ -13,7 +13,7 @@ Version grand public du simulateur de l'économie française : la France que des
 | `comparer.html` | Comparer les programmes : question par question, l'échelle en 2032, les trajectoires 2027-2032, le tableau des compromis |
 | `pour-vous.html` | Ce que ça change pour vous : le foyer, sa place parmi les Français, un ticket de caisse par candidat |
 | `expliquer.html` | Comment expliquer ces résultats : la machine (circuit de flux et rouages), changer le programme ou créer le sien, economic fiction, comment on l'a construit |
-| `mentions.html` | Mentions légales : éditeur, hébergeur, données. Le nom et l'adresse de contact se remplissent en bas du fichier (`NOM`, `CONTACT`) |
+| `mentions.html` | Mentions légales : éditeur, hébergeur, données. Le nom et l'adresse de contact se remplissent en haut de `commun/page-mentions.js` (`NOM`, `CONTACT`) |
 
 Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 
@@ -28,6 +28,7 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 | `polices/` | Polices du site et leurs licences (rien n'est demandé à Google) |
 | `commun/site.css`, `commun/site.js` | Styles, en-tête, onglets, pied de page |
 | `commun/frise.js` | Frise des candidats sous les onglets (toutes les pages sauf la page de garde) : un seul candidat choisi, partagé par toutes les pages et gardé dans l'adresse (`#melenchon` sur l'accueil, `?c=melenchon` ailleurs) ; l'en-tête se cache quand on descend et revient quand on remonte |
+| `commun/page-*.js` | Le script propre à chaque page. Chaque page porte une règle (Content-Security-Policy) qui bloque tout script écrit dans le HTML ou venu d'un autre site : un nouveau service extérieur (statistiques, vidéo) devra y être ajouté |
 | `commun/calcul.js` | Passe du moteur aux résultats affichés ; partagé par les précalculs et par les pages qui recalculent en direct |
 | `commun/reglages.js` | Les deux réglages du visiteur, gardés pour tout le site s'il coche la case (session de l'onglet) ; le rappel sous la frise est dans `commun/frise.js` |
 | `commun/curseurs.js` | Résultats des deux curseurs de la page « Comparer » : 9 lectures × 5 efficacités par candidat (généré, ne pas modifier) |

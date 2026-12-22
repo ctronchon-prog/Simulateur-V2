@@ -176,3 +176,11 @@ test('sécurité : une adresse ou une saisie piégée ne casse rien et n\'exécu
   for (const v of ['-500', '0', '1e9', '']) { const p = await site.page('pour-vous.html'); await p.fill('#rev', v); await saine(p, 'revenu ' + v); }
   for (const v of ['1e12', '-1e12', '']) { const p = await site.page('expliquer.html?p=vide#programme'); await p.fill('#a-val', v); await p.click('#a-ok'); await calme(p); await saine(p, 'montant ' + v); }
 });
+
+test('sécurité : le navigateur bloque le code étranger dans toutes les pages', async () => {
+  for (const u of ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'mentions.html']) {
+    const p = await site.page(u);
+    await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<img src="x" onerror="window.pirate=1">'); const s = document.createElement('script'); s.textContent = 'window.pirate=2'; document.body.append(s); const t = document.createElement('script'); t.src = 'https://example.com/pirate.js'; document.body.append(t); });
+    await p.waitForTimeout(300); assert.equal(await p.evaluate(() => window.pirate), undefined, u); assert.ok(p.erreurs.filter(e => /Content Security Policy/i.test(e)).length >= 3, u); await p.fermer();
+  }
+});

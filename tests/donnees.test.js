@@ -66,5 +66,10 @@ test('même chiffre partout : les résultats rangés s\'affichent comme les rés
 
 test('les multiplicateurs annoncés dans « Comment on l\'a construit » sont ceux que le modèle mesure', () => {
   const M = charger('multiplicateur.js', 'MULTIPLICATEUR'), m = l => M.mesurer(E, Object.assign(E.defaultParams(), { demLed: l })).depense.toFixed(2).replace('.', ',');
-  assert.ok(fs.readFileSync(path.join(RACINE, 'expliquer.html'), 'utf8').includes(`(${m(0)} en lecture offre, ${m(1)} en lecture demande)`), m(0) + ' et ' + m(1));
+  assert.ok(fs.readFileSync(path.join(C, 'page-expliquer.js'), 'utf8').includes(`(${m(0)} en lecture offre, ${m(1)} en lecture demande)`), m(0) + ' et ' + m(1));
+});
+
+test('chaque page annonce d\'avance exactement les scripts qu\'elle charge (sinon elle s\'ouvre bien plus lentement)', () => {
+  require('../outils/version.js').PAGES.forEach(p => { const s = fs.readFileSync(path.join(RACINE, p), 'utf8'), l = re => [...s.matchAll(re)].map(m => m[1]);
+    assert.deepEqual(l(/<link rel="preload" as="script" href="([^"]+)">/g), l(/<script src="([^"]+)"><\/script>/g), p); });
 });

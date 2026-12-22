@@ -2,10 +2,14 @@
 <html lang="fr" class="t-neuf t-nuit">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{site} · Mentions légales</title>
-<link rel="stylesheet" href="commun/site.css?v=da230872">
-<link rel="stylesheet" href="commun/nuit.css?v=da230872">
+<link rel="stylesheet" href="commun/site.css?v=9d251df2">
+<link rel="stylesheet" href="commun/nuit.css?v=9d251df2">
+<!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
+<link rel="preload" as="script" href="commun/site.js?v=9d251df2">
+<link rel="preload" as="script" href="commun/page-mentions.js?v=9d251df2">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 .mentions{max-width:760px;padding-bottom:60px}
@@ -30,13 +34,7 @@
   <h2>D'où viennent les chiffres</h2>
   <p>Les programmes sont saisis par extrapolation à partir de ce que les candidats ont publié : ce ne sont pas des chiffrages officiels. <a href="expliquer.html#coulisses">Comment on l'a construit</a></p>
 </div></main>
-<script src="commun/site.js?v=da230872"></script>
-<script>
-// À remplir pour publier à son nom : le directeur de la publication et une adresse de contact créée exprès (pas une adresse personnelle).
-// Tant que NOM est vide, la page dit seulement que l'éditeur est un particulier.
-const NOM = '', CONTACT = '';
-if (NOM) document.getElementById('editeur').textContent = "Ce site est édité par " + NOM + ", directeur de la publication, à titre personnel et non professionnel. Il ne rapporte pas d'argent.";
-if (CONTACT) { const p = document.getElementById('contact'), a = document.createElement('a'); a.href = 'mailto:' + CONTACT; a.textContent = CONTACT; p.append("Signaler une erreur ou demander un droit de réponse : ", a, "."); p.hidden = false; }
-</script>
+<script src="commun/site.js?v=9d251df2"></script>
+<script src="commun/page-mentions.js?v=9d251df2"></script>
 </body>
 </html>
