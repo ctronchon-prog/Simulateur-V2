@@ -143,3 +143,9 @@ test('comparer : chaque question, pour chaque année, a sa réponse et son expli
   }
   assert.deepEqual(p.erreurs, []);
 });
+
+test('vie privée : aucune page ne contacte un autre site', async () => {
+  const ailleurs = [], suivre = q => q.on('request', r => { if (!r.url().startsWith(site.base) && !/^(data|blob):/.test(r.url())) ailleurs.push(r.url()); });
+  for (const u of ['index.html#lisnard', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'mentions.html']) { const p = await site.page(u, { avant: suivre }); assert.ok(await p.evaluate(() => document.fonts.check('700 16px Inter') && document.fonts.check('800 40px Unbounded')), u); await p.fermer(); }
+  assert.deepEqual(ailleurs, []);
+});
