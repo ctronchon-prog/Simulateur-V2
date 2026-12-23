@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" class="t-neuf t-nuit">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{site} · Mentions légales</title>
+<link rel="stylesheet" href="commun/site.css?v=239bd228">
+<link rel="stylesheet" href="commun/nuit.css?v=239bd228">
+<!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
+<link rel="preload" as="script" href="commun/site.js?v=239bd228">
+<link rel="preload" as="script" href="commun/page-mentions.js?v=239bd228">
+<meta name="theme-color" content="#0B0F2B">
+<style>
+.mentions{max-width:760px;padding-bottom:60px}
+.mentions h2{font:800 24px/1.15 var(--titre);margin:32px 0 8px}
+.mentions p{font-size:16.5px;line-height:1.62;margin:0 0 10px}
+</style>
+</head>
+<body data-page="mentions">
+<header class="titre-page wrap">
+  <h1>Mentions légales</h1>
+</header>
+<main class="wrap"><div class="mentions">
+  <h2>Qui publie ce site</h2>
+  <p id="editeur">Ce site est édité à titre personnel et non professionnel, par un particulier. Il ne rapporte pas d'argent.</p>
+  <p id="contact" hidden></p>
+  <h2>Qui l'héberge</h2>
+  <p>GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Contact : <a href="https://support.github.com/">support.github.com</a>.</p>
+  <h2>Vos données</h2>
+  <p>Le revenu et la composition du foyer que vous indiquez restent dans votre navigateur : ils ne sont ni envoyés ni gardés.</p>
+  <p>Le candidat choisi et vos réglages sont retenus par votre navigateur le temps de votre visite, puis oubliés quand vous fermez l'onglet.</p>
+  <p>Le site n'utilise ni cookie, ni publicité, ni mesure d'audience. Comme tout hébergeur, GitHub reçoit l'adresse internet (IP) de votre appareil quand vous ouvrez une page.</p>
+  <h2>D'où viennent les chiffres</h2>
+  <p>Les programmes sont saisis par extrapolation à partir de ce que les candidats ont publié : ce ne sont pas des chiffrages officiels. <a href="expliquer.html#coulisses">Comment on l'a construit</a></p>
+</div></main>
+<script src="commun/site.js?v=239bd228"></script>
+<script src="commun/page-mentions.js?v=239bd228"></script>
+</body>
+</html>

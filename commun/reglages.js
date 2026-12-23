@@ -4,9 +4,11 @@
    REGLAGES.garde            la case est cochée
    REGLAGES.actif            des réglages gardés, et différents du milieu : les pages recalculent leurs résultats
    REGLAGES.l, REGLAGES.e    lecture (0 l'offre, 1 la demande) ; efficacité des mesures (−1 à +1)
-   REGLAGES.garder(l, e), REGLAGES.oublier(), REGLAGES.quandChange(f) */
+   REGLAGES.garder(l, e), REGLAGES.oublier(), REGLAGES.quandChange(f)
+   REGLAGES.version          numéro de version à ajouter à l'adresse d'un script chargé en cours de route */
 (function () {
 'use strict';
+const VERSION = new URL(document.currentScript.src).search; // ?v=… : le numéro de version de la page (outils/version.js)
 const CLE = 'crash-test-reglages', page = document.body.dataset.page || 'accueil';
 const lire = () => { try { const o = JSON.parse(sessionStorage.getItem(CLE)); return o && o.l >= 0 && o.l <= 1 && o.e >= -1 && o.e <= 1 ? { l: +o.l, e: +o.e } : null; } catch (x) { return null; } };
 let cur = lire();
@@ -22,10 +24,11 @@ window.REGLAGES = {
   garder(l, e) { cur = { l: Math.round(l * 100) / 100, e: Math.round(e * 100) / 100 }; try { sessionStorage.setItem(CLE, JSON.stringify(cur)); } catch (x) { /* navigation privée : tant pis */ } change(); },
   oublier() { cur = null; try { sessionStorage.removeItem(CLE); } catch (x) { /* idem */ } change(); },
   quandChange: f => ecouteurs.push(f),
-  motL, motE
+  motL, motE,
+  version: VERSION
 };
 // L'accueil et « Pour vous » n'ont pas besoin du moteur, sauf pour recalculer avec des réglages gardés
-if (REGLAGES.actif && (page === 'accueil' || page === 'pour-vous')) ['moteur', 'programmes', 'calcul'].forEach(f => document.write('<script src="commun/' + f + '.js"><\/script>'));
+if (REGLAGES.actif && (page === 'accueil' || page === 'pour-vous')) ['moteur', 'programmes', 'calcul'].forEach(f => document.write('<script src="commun/' + f + '.js' + VERSION + '"><\/script>'));
 // Retour en arrière sur une page gardée en mémoire par le navigateur : la recharger si les réglages ont changé entre-temps
 window.addEventListener('pageshow', ev => { if (ev.persisted && JSON.stringify(lire()) !== JSON.stringify(cur)) location.reload(); });
 })();

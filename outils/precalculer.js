@@ -6,6 +6,7 @@
    - fourchette complète de chaque indicateur clé : minimum et maximum des 45 réglages de la page « Comparer »
      (9 lectures de l'économie × 5 efficacités des mesures). Jusqu'au 17 décembre 2026, elle ne comptait que cinq calculs,
      qui ne croisaient jamais les deux hypothèses ;
+   - seulement ce que les pages lisent : ajouter une donnée ici alourdit la page de chaque visiteur ;
    - apport de chaque mesure : résultat du programme complet moins résultat sans cette mesure.
      Les apports ne s'additionnent pas exactement (les mesures interagissent) : l'écart est publié à part. */
 'use strict';
@@ -28,9 +29,9 @@ EFFICACITES.forEach(e => LECTURES.forEach(l => progs.forEach(p => {
   YEARS.forEach((_, t) => { const v = vals(R, t); VK.forEach(k => { const x = (b[k] = b[k] || YEARS.map(() => [Infinity, -Infinity]))[t]; x[0] = Math.min(x[0], v[k]); x[1] = Math.max(x[1], v[k]); }); });
 })));
 progs.forEach(p => {
-  const bande = {}; VK.forEach(k => bande[k] = bandes[p.id][k].map(x => x.map(r2)));
+  const bande = {}; VK.filter(k => /^(y|u|def|debt|d\d+)$/.test(k)).forEach(k => bande[k] = bandes[p.id][k].map(x => x.map(r2)));
   const it = K.apports(p, 0.5, 0); let x; do x = it.next(); while (!x.done);
-  out.programmes.push({ id: p.id, nom: p.name, desc: p.desc, central: pack(K.simuler(p.measures, 0.5, 0)), bande, mesures: x.value.mesures, interactions: x.value.interactions });
+  out.programmes.push({ id: p.id, central: pack(K.simuler(p.measures, 0.5, 0)), bande, mesures: x.value.mesures, interactions: x.value.interactions });
 });
 const js = '/* Fichier généré par outils/precalculer.js le ' + out.genere + ' : ne pas modifier à la main. */\nwindow.RESULTATS = ' + JSON.stringify(out) + ';\n';
 fs.writeFileSync(path.join(C, 'resultats.js'), js);

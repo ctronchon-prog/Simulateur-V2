@@ -12,8 +12,9 @@
 (function () {
 'use strict';
 const F = window.FR;
-const SLUG = { arthaud: 'arthaud', glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
-const DE_SLUG = {}; Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
+// sans prototype : une adresse comme #constructor ou ?c=__proto__ ne doit désigner aucun candidat
+const SLUG = { __proto__: null, arthaud: 'arthaud', glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
+const DE_SLUG = Object.create(null); Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
 const CLE = 'crash-test-candidat';
 const page = document.body.dataset.page || 'accueil', accueil = page === 'accueil';
 const valide = id => !!(id && F.QUI[id] && SLUG[id]);
@@ -49,11 +50,18 @@ entete.appendChild(fr);
 // Rappel des réglages gardés depuis « Comparer » : toujours dire que les chiffres ne sont pas ceux du milieu
 const G = window.REGLAGES, rp = document.createElement('div'); rp.className = 'frise-regl'; rp.hidden = true;
 if (G && page !== 'comparer') fr.appendChild(rp);
+function panne(texte) {
+  rp.innerHTML = `<div class="wrap"><p>${texte}</p><span><button type="button" data-recharger>Réessayer</button></span></div>`;
+  rp.querySelector('button').onclick = ev => { ev.stopPropagation(); location.reload(); };
+}
 function rappel() {
   if (!G || page === 'comparer') return;
+  if (page === 'expliquer' && !(window.CALCUL && window.MULTIPLICATEUR && window.MACHINE_MOBILE)) { rp.hidden = false; panne('<b>Calcul impossible</b> : le modèle ne s\'est pas chargé.'); return; } // sans modèle, cette page n'a rien à montrer
   rp.hidden = !G.actif; if (rp.hidden) { rp.innerHTML = ''; return; }
+  // modèle non chargé (réseau coupé) : france.js montre alors les résultats du milieu, il faut le dire
+  if (!window.CALCUL) { panne('<b>Calcul impossible avec vos réglages</b> : le modèle ne s\'est pas chargé. Les chiffres affichés sont ceux du milieu.'); return; }
   rp.innerHTML = `<div class="wrap"><p>Vos réglages : l'économie réagit <b>${G.motL(G.l)}</b>, les mesures marchent <b>${G.motE(G.e)}</b>.</p><span><a href="${choisi && !neutre ? 'comparer.html?c=' + SLUG[choisi] : 'comparer.html'}">Changer</a><button type="button">Revenir au milieu</button></span></div>`;
-  rp.querySelector('button').onclick = ev => { ev.stopPropagation(); G.oublier(); }; // la frise écoute aussi les clics : ce bouton n'est pas un candidat
+  rp.querySelector('button').onclick = ev => { ev.stopPropagation(); G.oublier(); const b = fr.querySelector('.frise-rang [aria-pressed=true]') || fr.querySelector('.frise-rang button'); b.focus({ preventScroll: true }); }; // la frise écoute aussi les clics : ce bouton n'est pas un candidat
 }
 if (G) G.quandChange(() => { rappel(); if (window.SITE && SITE.hauteur) SITE.hauteur(); });
 

@@ -56,14 +56,14 @@ function monter(el, o) {
   const vif = () => survol || o.choisi();
   el.innerHTML = `<div class="cv-regl">
       <div class="cv-c"><label for="cv-l">L'économie réagit <output id="cv-lo" for="cv-l"></output></label>
-        <input type="range" id="cv-l" min="0" max="100" value="50">
+        <input type="range" id="cv-l" autocomplete="off" min="0" max="100" value="50">
         <div class="cv-b" aria-hidden="true"><span><b>L'offre</b>ce que le pays peut produire</span><span><b>La demande</b>ce que les gens et l'État dépensent</span></div></div>
       <div class="cv-c"><label for="cv-e">Les mesures marchent <output id="cv-eo" for="cv-e"></output></label><span class="mot cv-i" data-g="prudence" tabindex="0" role="button" aria-label="Pourquoi ce curseur descend plus qu'il ne monte">i</span>
-        <input type="range" id="cv-e" min="-100" max="100" value="0">
+        <input type="range" id="cv-e" autocomplete="off" min="-100" max="100" value="0">
         <div class="cv-b" aria-hidden="true"><span><b>Moins bien</b>recettes et économies −25 %, coûts +15 %</span><span><b>Mieux</b>recettes et économies +10 %, coûts −5 %</span></div></div>
       <button type="button" class="cv-zero" id="cv-0">Remettre au milieu</button>
     </div>
-    <label class="cv-garder"><input type="checkbox" id="cv-g"${REGLAGES.garde ? ' checked' : ''}><span>Conserver ces réglages pour tout le site<small id="cv-gn"></small></span></label>
+    <label class="cv-garder"><input type="checkbox" id="cv-g" autocomplete="off"${REGLAGES.garde ? ' checked' : ''}><span>Conserver ces réglages pour tout le site<small id="cv-gn"></small></span></label>
     <div class="cv-graphe">
       <div class="chips cv-ind" role="group" aria-label="Ce que montrent les courbes">${o.indicateurs.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${!i}">${x.bouton}</button>`).join('')}</div>
       <p class="cv-titre"></p>
@@ -144,7 +144,9 @@ function monter(el, o) {
   // la case : les autres pages suivent les réglages, et les changements faits ensuite ici
   const ig = $('#cv-g'), noteG = () => { $('#cv-gn').textContent = ig.checked ? 'Les autres pages suivent vos curseurs.' : "Sinon, les autres pages restent au milieu."; };
   ig.addEventListener('change', () => { if (ig.checked) REGLAGES.garder(etat.l, etat.e); else REGLAGES.oublier(); noteG(); }); noteG();
-  const aimant = (v, c, d) => Math.abs(v - c) <= d ? c : v; // le milieu retient un peu le curseur
+  // le milieu retient un peu le curseur, à la souris ou au doigt seulement : au clavier, un cran à la fois, on n'en sortirait plus
+  let glisse = false; [il, ie].forEach(x => { ['pointerdown', 'touchstart'].forEach(t => x.addEventListener(t, () => { glisse = true; }, { passive: true })); x.addEventListener('keydown', () => { glisse = false; }); });
+  const aimant = (v, c, d) => glisse && Math.abs(v - c) <= d ? c : v;
   il.addEventListener('input', () => { etat.l = aimant(+il.value, 50, 2) / 100; change(); });
   ie.addEventListener('input', () => { etat.e = aimant(+ie.value, 0, 4) / 100; change(); });
   $('#cv-0').addEventListener('click', () => { const a = Object.assign({}, etat), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 420;
