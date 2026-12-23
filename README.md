@@ -34,7 +34,8 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 | `commun/curseurs.js` | Résultats des deux curseurs de la page « Comparer » : 9 lectures × 5 efficacités par candidat (généré, ne pas modifier) |
 | `commun/courbes-vivantes.js` | Les deux curseurs, les courbes des huit candidats et leur fourchette complète ; une couleur par candidat (`COULEURS`), sans lien avec les partis |
 | `outils/mettre-a-jour.js` | Refait tous les fichiers générés et contrôle les données |
-| `outils/version.js` | Écrit le numéro de version des fichiers communs dans les quatre pages |
+| `outils/version.js` | Écrit le numéro de version des fichiers communs dans les cinq pages |
+| `outils/mesurer-vitesse.js`, `outils/controler-accessibilite.js` | Mesurent la vitesse et l'accessibilité (voir `STANDARDS.md`) |
 | `outils/calibrer-multiplicateur.js` | Regénère `commun/multiplicateur.js` |
 | `outils/precalculer.js` | Regénère `commun/resultats.js` |
 | `outils/precalculer-curseurs.js` | Regénère `commun/curseurs.js` |

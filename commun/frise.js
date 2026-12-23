@@ -50,14 +50,18 @@ entete.appendChild(fr);
 // Rappel des réglages gardés depuis « Comparer » : toujours dire que les chiffres ne sont pas ceux du milieu
 const G = window.REGLAGES, rp = document.createElement('div'); rp.className = 'frise-regl'; rp.hidden = true;
 if (G && page !== 'comparer') fr.appendChild(rp);
+function panne(texte) {
+  rp.innerHTML = `<div class="wrap"><p>${texte}</p><span><button type="button" data-recharger>Réessayer</button></span></div>`;
+  rp.querySelector('button').onclick = ev => { ev.stopPropagation(); location.reload(); };
+}
 function rappel() {
   if (!G || page === 'comparer') return;
+  if (page === 'expliquer' && !window.CALCUL) { rp.hidden = false; panne('<b>Calcul impossible</b> : le modèle ne s\'est pas chargé.'); return; } // sans modèle, cette page n'a rien à montrer
   rp.hidden = !G.actif; if (rp.hidden) { rp.innerHTML = ''; return; }
   // modèle non chargé (réseau coupé) : france.js montre alors les résultats du milieu, il faut le dire
-  if (!window.CALCUL) { rp.innerHTML = '<div class="wrap"><p><b>Calcul impossible avec vos réglages</b> : le modèle ne s\'est pas chargé. Les chiffres affichés sont ceux du milieu.</p><span><button type="button" data-recharger>Réessayer</button></span></div>';
-    rp.querySelector('button').onclick = ev => { ev.stopPropagation(); location.reload(); }; return; }
+  if (!window.CALCUL) { panne('<b>Calcul impossible avec vos réglages</b> : le modèle ne s\'est pas chargé. Les chiffres affichés sont ceux du milieu.'); return; }
   rp.innerHTML = `<div class="wrap"><p>Vos réglages : l'économie réagit <b>${G.motL(G.l)}</b>, les mesures marchent <b>${G.motE(G.e)}</b>.</p><span><a href="${choisi && !neutre ? 'comparer.html?c=' + SLUG[choisi] : 'comparer.html'}">Changer</a><button type="button">Revenir au milieu</button></span></div>`;
-  rp.querySelector('button').onclick = ev => { ev.stopPropagation(); G.oublier(); }; // la frise écoute aussi les clics : ce bouton n'est pas un candidat
+  rp.querySelector('button').onclick = ev => { ev.stopPropagation(); G.oublier(); const b = fr.querySelector('.frise-rang [aria-pressed=true]'); if (b) b.focus({ preventScroll: true }); }; // la frise écoute aussi les clics : ce bouton n'est pas un candidat
 }
 if (G) G.quandChange(() => { rappel(); if (window.SITE && SITE.hauteur) SITE.hauteur(); });
 

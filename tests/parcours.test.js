@@ -29,7 +29,7 @@ test('accueil : du portrait à la fiche, les cinq capsules, puis retour aux port
 });
 
 test('accueil : les huit portraits visibles d\'un coup, sans faire défiler, avec leur nom entier', async () => {
-  for (const taille of [ORDINATEUR, { width: 1920, height: 1080 }, { width: 1024, height: 768 }, { width: 768, height: 1024 }, TELEPHONE, { width: 360, height: 640 }]) {
+  for (const taille of [ORDINATEUR, { width: 1920, height: 1080 }, { width: 1024, height: 768 }, { width: 1280, height: 600 }, { width: 1366, height: 650 }, { width: 900, height: 700 }, { width: 960, height: 600 }, { width: 844, height: 390 }, { width: 768, height: 1024 }, TELEPHONE, { width: 360, height: 640 }]) {
     const p = await site.page('index.html', { taille }), r = await p.evaluate(() => [...document.querySelectorAll('.portrait')].map(x => { const b = x.getBoundingClientRect(), n = x.querySelector('.nom'); return b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth && n.scrollWidth <= n.clientWidth + 1; }));
     assert.deepEqual(r, Array(8).fill(true), taille.width + ' px'); await p.fermer();
   }
@@ -122,9 +122,35 @@ test('même chiffre partout : « Comparer », la fiche et « Expliquer » affich
     const lignes = (await exp.locator('#res table.kpi tbody tr').allInnerTexts()).map(l => l.replace(/[\s]+/g, ' '));
     for (const k of Object.keys(T)) { const l = lignes.find(x => x.startsWith(k)); assert.ok(l, k + ' absent d\'« Expliquer »'); assert.equal(nombre(l.slice(k.length).replace(/^[^+−\d]*/, '')), T[k], c + ', ' + k); }
     const f = (await fiche.locator('#f-faits .chiffre').allInnerTexts()).map(nombre);
+    assert.equal(f[1], nombre(lignes.find(x => x.startsWith('Chômage')).slice(7)), c + ', chômage');
     assert.equal(f[0], T['Richesse'], c); assert.equal(f[2], T['Dette'], c); assert.equal(f[3], T['10 % les plus modestes'], c);
     for (const p of [cmp, exp, fiche]) await p.fermer();
   }, 3);
+});
+
+test('« Pour vous » : le total de chaque ticket est celui du modèle, du plus modeste au plus aisé', async () => {
+  // les résultats sont relus dans le fichier généré, sans passer par le code de la page
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'), { RACINE } = require('./navigateur.js'), bac = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(RACINE, 'commun/resultats.js'), 'utf8'), bac);
+  const R = bac.window.RESULTATS, p = await site.page('pour-vous.html'), vus = new Set();
+  for (const rev of [900, 1500, 2300, 4000, 9000]) {
+    await p.fill('#rev', String(rev)); await calme(p);
+    for (const t of await p.locator('#tickets .ticket').all()) {
+      const id = await t.getAttribute('data-id'), txt = (await t.innerText()).replace(/[\s]+/g, ' '), d = +txt.match(/(\d+)er? dixième/i)[1] - 1; vus.add(d);
+      const total = +txt.match(/TOTAL PAR AN ([+−]?[\d ]+)/)[1].replace(/ /g, '').replace('−', '-').replace('+', ''), attendu = rev * 12 * R.programmes.find(x => x.id === id).central.dec[d][R.annees.indexOf(2032)] / 100;
+      assert.ok(Math.abs(total - attendu) <= 5.01, `${id}, ${rev} € : ${total} au lieu de ${attendu.toFixed(1)}`);
+    }
+  }
+  assert.ok(vus.size >= 4, 'dixièmes essayés : ' + [...vus]); assert.deepEqual(p.erreurs, []);
+});
+
+test('modèle non chargé : « Comparer » et « Expliquer » le disent, et « Réessayer » répare', async () => {
+  const coupe = q => q.route('**/moteur.js*', r => r.abort());
+  const c = await site.page('comparer.html?c=melenchon', { avant: coupe }); await c.locator('#cv-l').fill('0'); await c.waitForTimeout(500);
+  assert.match(await texte(c, '#detail'), /le modèle ne s'est pas chargé/); await c.unroute('**/moteur.js*'); await c.click('#detail button'); await c.waitForTimeout(500); await calme(c);
+  assert.match(await texte(c, '#detail'), /Pourquoi .*Mélenchon/);
+  const e = await site.page('expliquer.html', { avant: coupe }); assert.match(await texte(e, '.frise-regl'), /Calcul impossible/);
+  await e.unroute('**/moteur.js*'); await e.click('.frise-regl button'); await e.waitForLoadState(); await calme(e); assert.equal(await e.locator('.frise-regl').isVisible(), false);
 });
 
 test('mentions légales : accessibles depuis le pied de chaque page, avec l\'hébergeur', async () => {
@@ -162,6 +188,10 @@ test('clavier : le focus reste sur le bouton utilisé, Échap ferme la feuille d
     const p = await site.page(u, { taille }); await p.focus(sel); const av = await actif(p); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
     if (!taille) assert.equal(await actif(p), av, u + ' ' + sel); assert.notEqual(await p.evaluate(() => document.activeElement.tagName), 'BODY', u + ' ' + sel); assert.deepEqual(p.erreurs, []); await p.fermer();
   }
+  const a = await site.page('index.html'); await a.focus('#galerie [data-id=lfi]'); await a.keyboard.press('Enter'); await a.waitForTimeout(200); assert.equal(await actif(a), 'f-nom', 'ouvrir une fiche');
+  await a.goBack(); await a.waitForTimeout(200); assert.equal(await actif(a), '{"id":"lfi"}', 'retour au portrait');
+  const v = await site.page('expliquer.html?p=vide#programme'); await v.fill('#a-val', '5'); await v.click('#a-ok'); await calme(v); await v.focus('[data-sup]'); await v.keyboard.press('Enter'); await v.waitForTimeout(200); assert.equal(await actif(v), 'a-lev', 'supprimer la seule mesure');
+  const m = await site.page('index.html#melenchon', { reglages: { l: 0, e: 0 } }); await m.focus('.frise-regl button'); await m.keyboard.press('Enter'); await m.waitForTimeout(200); assert.equal(await actif(m), '{"id":"lfi"}', 'revenir au milieu');
   const p = await site.page('expliquer.html?c=lfi', { taille: TELEPHONE }); await p.locator('#mob-svg .fl').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
   assert.ok(await p.locator('#feuille.ouverte').isVisible()); await p.keyboard.press('Escape'); assert.equal(await p.locator('#feuille.ouverte').count(), 0);
   assert.equal(await p.evaluate(() => !!document.activeElement.closest('#mob-svg')), true, 'le focus revient au tuyau');

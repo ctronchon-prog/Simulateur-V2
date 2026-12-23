@@ -310,7 +310,7 @@ function ongletProgramme() {
     if (e.target.type === 'checkbox') { m.off = !e.target.checked; e.target.closest('.mes').classList.toggle('off', m.off); }
     else { const l = E.LEV[m.lever]; m.value = borner(l, +e.target.value, m); if (m._ajout) m.nom = nomAjout(l, m.value); e.target.value = m.value; marquerMesure(e.target.closest('.mes'), m); }
     calc(); };
-  tv.onclick = e => { const s = e.target.dataset.sup; if (s !== undefined) { S.mesures.splice(+s, 1); ongletProgramme(); calc(); }
+  tv.onclick = e => { const s = e.target.dataset.sup; if (s !== undefined) { S.mesures.splice(+s, 1); ongletProgramme(); calc(); if (!tv.querySelector('[data-sup]')) $('#a-lev').focus({ preventScroll: true }); } // plus rien à supprimer : le focus passe au choix d'une mesure
     if (e.target.id === 'tout-on' || e.target.id === 'tout-off') { S.mesures.forEach(m => m.off = e.target.id === 'tout-off'); ongletProgramme(); calc(); }
     if (e.target.id === 'retour') { charger(S.base); ongletProgramme(); calc(); } };
   tv.oninput = null;

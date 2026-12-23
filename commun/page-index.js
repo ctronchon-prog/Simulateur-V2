@@ -11,9 +11,13 @@ $('#galerie').addEventListener('click', e => { const b = e.target.closest('.port
 // La page de garde (les portraits) n'a pas de frise ; la fiche d'un candidat l'affiche
 function route() {
   const id = FRISE.idDe(location.hash.slice(1));
-  if (!id) { $('#hero').hidden = false; $('#fiche').hidden = true; choisi = null; FRISE.montrer(false); return; }
+  // au clavier, le bouton utilisé disparaît avec sa partie de page : le focus passe au titre de la fiche, ou revient au portrait quitté
+  const avant = choisi, depuis = document.activeElement, perdu = depuis !== document.body;
+  if (!id) { $('#hero').hidden = false; $('#fiche').hidden = true; choisi = null; FRISE.montrer(false); if (avant && perdu) $(`#galerie [data-id="${avant}"]`).focus({ preventScroll: true }); return; }
+  const duHero = $('#hero').contains(depuis);
   $('#hero').hidden = true; $('#fiche').hidden = false; FRISE.montrer(true);
   if (id !== choisi) { choisi = id; rendre(); window.scrollTo(0, 0); }
+  if (duHero) $('#f-nom').focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', route);
 REGLAGES.quandChange(() => { F.regler(REGLAGES.l, REGLAGES.e); if (choisi) rendre(); });
