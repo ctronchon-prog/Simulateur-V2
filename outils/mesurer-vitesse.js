@@ -6,6 +6,7 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const { chromium, devices } = require('playwright');
 const RACINE = path.resolve(process.argv[2] || path.join(__dirname, '..')), ESSAIS = +process.argv[3] || 3;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' };
+if (!fs.existsSync(path.join(RACINE, 'index.html'))) { console.error('Pas de index.html dans ' + RACINE); process.exit(2); }
 const milieu = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
 
 const serveur = http.createServer((q, r) => {
@@ -22,13 +23,15 @@ async function essai(navigateur, adresse) {
   await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   let octets = 0; c.on('Network.loadingFinished', e => { octets += e.encodedDataLength; });
   await p.addInitScript(() => { window.__fige = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { window.__fige += Math.max(0, e.duration - 50); })).observe({ type: 'longtask', buffered: true }); });
-  await p.goto(adresse, { waitUntil: 'load' }); await p.waitForTimeout(700);
+  const reponse = await p.goto(adresse, { waitUntil: 'load' }); if (!reponse.ok()) throw new Error(adresse + ' : ' + reponse.status());
+  await p.waitForTimeout(700);
   const m = await p.evaluate(() => {
     const curseur = document.querySelector('#cv input[type=range]'), temps = [0];
     const r = { charge: performance.getEntriesByType('navigation')[0].loadEventEnd, fige: window.__fige };
     if (curseur) for (const v of [.2, .4, .6, .8, .5]) { curseur.value = +curseur.min + (curseur.max - curseur.min) * v; const t = performance.now(); curseur.dispatchEvent(new Event('input', { bubbles: true })); document.body.offsetHeight; temps.push(performance.now() - t); }
     return { ...r, curseurs: Math.max(...temps) };
   });
+  if (/comparer/.test(adresse) && !m.curseurs) throw new Error('Curseurs introuvables sur ' + adresse);
   await cx.close(); return { ...m, ko: octets / 1024 };
 }
 

@@ -29,7 +29,7 @@ test('accueil : du portrait à la fiche, les cinq capsules, puis retour aux port
 });
 
 test('accueil : les huit portraits visibles d\'un coup, sans faire défiler, avec leur nom entier', async () => {
-  for (const taille of [ORDINATEUR, { width: 1920, height: 1080 }, { width: 1024, height: 768 }, { width: 1280, height: 600 }, { width: 1366, height: 650 }, { width: 900, height: 700 }, { width: 960, height: 600 }, { width: 844, height: 390 }, { width: 768, height: 1024 }, TELEPHONE, { width: 360, height: 640 }]) {
+  for (const taille of [ORDINATEUR, { width: 1920, height: 1080 }, { width: 1024, height: 768 }, { width: 1280, height: 600 }, { width: 1366, height: 650 }, { width: 900, height: 700 }, { width: 960, height: 600 }, { width: 844, height: 390 }, { width: 932, height: 430 }, { width: 1024, height: 500 }, { width: 1280, height: 550 }, { width: 1280, height: 570 }, { width: 768, height: 1024 }, TELEPHONE, { width: 360, height: 640 }]) {
     const p = await site.page('index.html', { taille }), r = await p.evaluate(() => [...document.querySelectorAll('.portrait')].map(x => { const b = x.getBoundingClientRect(), n = x.querySelector('.nom'); return b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth && n.scrollWidth <= n.clientWidth + 1; }));
     assert.deepEqual(r, Array(8).fill(true), taille.width + ' px'); await p.fermer();
   }
@@ -149,6 +149,10 @@ test('modèle non chargé : « Comparer » et « Expliquer » le disent, et « R
   const c = await site.page('comparer.html?c=melenchon', { avant: coupe }); await c.locator('#cv-l').fill('0'); await c.waitForTimeout(500);
   assert.match(await texte(c, '#detail'), /le modèle ne s'est pas chargé/); await c.unroute('**/moteur.js*'); await c.click('#detail button'); await c.waitForTimeout(500); await calme(c);
   assert.match(await texte(c, '#detail'), /Pourquoi .*Mélenchon/);
+  const s = await site.page('comparer.html', { avant: coupe }); await s.locator('#cv-l').fill('0'); await s.waitForTimeout(500); assert.match(await texte(s, '#detail'), /pas chargé/, 'sans candidat');
+  await s.focus('#detail button'); await s.keyboard.press('Enter'); await s.waitForTimeout(500); assert.equal(await s.evaluate(() => document.activeElement.textContent), 'Réessayer', 'le focus reste sur le bouton si la panne dure');
+  for (const f of ['programmes', 'calcul']) for (const u of ['index.html#philippe', 'pour-vous.html']) { const p = await site.page(u, { reglages: { l: 0, e: -1 }, avant: q => q.route(`**/${f}.js*`, r => r.abort()) }); assert.match(await texte(p, '.frise-regl'), /Calcul impossible/, f + ' ' + u); assert.ok(await p.locator(u[0] === 'i' ? '#f-faits .chiffre' : '#tickets .ticket').count() > 3, f + ' ' + u); await p.fermer(); }
+  for (const f of ['programmes', 'calcul', 'multiplicateur', 'machine-mobile']) { const p = await site.page('expliquer.html', { avant: q => q.route(`**/${f}.js*`, r => r.abort()) }); assert.match(await texte(p, '.frise-regl'), /Calcul impossible/, f); await p.fermer(); }
   const e = await site.page('expliquer.html', { avant: coupe }); assert.match(await texte(e, '.frise-regl'), /Calcul impossible/);
   await e.unroute('**/moteur.js*'); await e.click('.frise-regl button'); await e.waitForLoadState(); await calme(e); assert.equal(await e.locator('.frise-regl').isVisible(), false);
 });
@@ -190,7 +194,9 @@ test('clavier : le focus reste sur le bouton utilisé, Échap ferme la feuille d
   }
   const a = await site.page('index.html'); await a.focus('#galerie [data-id=lfi]'); await a.keyboard.press('Enter'); await a.waitForTimeout(200); assert.equal(await actif(a), 'f-nom', 'ouvrir une fiche');
   await a.goBack(); await a.waitForTimeout(200); assert.equal(await actif(a), '{"id":"lfi"}', 'retour au portrait');
-  const v = await site.page('expliquer.html?p=vide#programme'); await v.fill('#a-val', '5'); await v.click('#a-ok'); await calme(v); await v.focus('[data-sup]'); await v.keyboard.press('Enter'); await v.waitForTimeout(200); assert.equal(await actif(v), 'a-lev', 'supprimer la seule mesure');
+  const v = await site.page('expliquer.html?p=vide#programme'); for (const x of ['5', '6']) { await v.fill('#a-val', x); await v.click('#a-ok'); await calme(v); }
+  await v.locator('[data-sup]').last().focus(); await v.keyboard.press('Enter'); await v.waitForTimeout(200); assert.equal(await actif(v), '{"sup":"0"}', 'supprimer la dernière mesure');
+  await v.focus('[data-sup]'); await v.keyboard.press('Enter'); await v.waitForTimeout(200); assert.equal(await actif(v), 'a-lev', 'supprimer la seule mesure');
   const m = await site.page('index.html#melenchon', { reglages: { l: 0, e: 0 } }); await m.focus('.frise-regl button'); await m.keyboard.press('Enter'); await m.waitForTimeout(200); assert.equal(await actif(m), '{"id":"lfi"}', 'revenir au milieu');
   const p = await site.page('expliquer.html?c=lfi', { taille: TELEPHONE }); await p.locator('#mob-svg .fl').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
   assert.ok(await p.locator('#feuille.ouverte').isVisible()); await p.keyboard.press('Escape'); assert.equal(await p.locator('#feuille.ouverte').count(), 0);

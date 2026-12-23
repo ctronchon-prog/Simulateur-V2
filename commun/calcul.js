@@ -85,5 +85,5 @@ function* apports(p, l, e) {
 // Arthaud, Glucksmann, Le Pen, Lisnard, Mélenchon, Philippe, Roussel, Villepin (repère Avant-garde retiré le 3 décembre 2026)
 const programmes = () => PG.exampleProgs().slice(2).filter(p => p.id !== 'avantgarde');
 const API = { GROUPES, YEARS, ANNEES_APPORT, ranger, r2, pack, vals, scenario, doserReglages, doserMesures, contexte, simuler, apports, programmes };
-if (noeud) module.exports = API; else root.CALCUL = API;
+if (noeud) module.exports = API; else if (E && PG) root.CALCUL = API; // s'il manque un fichier du modèle, pas de CALCUL : les pages le disent
 })(typeof globalThis !== 'undefined' ? globalThis : this);

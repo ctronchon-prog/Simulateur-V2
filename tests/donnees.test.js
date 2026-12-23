@@ -45,7 +45,7 @@ test('aucune valeur absente ou infinie dans les résultats', () => {
   voir(RES, 'RESULTATS'); voir(CUR, 'CURSEURS'); assert.deepEqual(vide, []); // JSON écrit null à la place de NaN et de l'infini
 });
 
-test('le numéro de version des fichiers communs est à jour dans les quatre pages (sinon : node outils/version.js)', () => {
+test('le numéro de version des fichiers communs est à jour dans les cinq pages (sinon : node outils/version.js)', () => {
   assert.deepEqual(require('../outils/version.js').perimees(), []);
 });
 

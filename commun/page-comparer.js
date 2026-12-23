@@ -61,7 +61,7 @@ function reponse() {
   series.push({ nom: 'Sans changement', data: serieQ(x, 'ref'), role: 'ref' });
   F.courbes($('#g-tr'), { series, bande: choisi ? VIVANT.bande(choisi, x.k) : null, de: 2027, a: an === 2037 ? 2037 : 2032, unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), hauteur: 280, zero: !!x.ecart, signe: !!x.ecart });
   $('#alpha').onclick = () => { alpha = !alpha; reponse(); };
-  if (choisi) detail();
+  if (choisi || echec) detail();
 }
 // Pourquoi ce résultat : aux réglages du milieu, c'est précalculé ; sinon le moteur se charge et calcule l'apport de chaque mesure
 let moteur = null;
@@ -75,7 +75,7 @@ async function preciser() {
 function detail() {
   const z = $('#detail'), id = choisi;
   if (echec) { // moteur introuvable : les courbes restent, sans le détail par mesure
-    z.innerHTML = '<div class="detail"><p><b>Détail impossible avec vos réglages</b> : le modèle ne s\'est pas chargé.</p><button type="button">Réessayer</button></div>'; z.querySelector('button').onclick = () => { echec = false; tout(); preciser(); }; return; }
+    z.innerHTML = '<div class="detail"><p><b>Détail impossible avec vos réglages</b> : le modèle ne s\'est pas chargé.</p><button type="button">Réessayer</button></div>'; z.querySelector('button').onclick = async () => { await preciser(); const d = $('#detail'); d.tabIndex = -1; (echec ? d.querySelector('button') : d).focus({ preventScroll: true }); }; return; }
   if (VIVANT.juste() && F.pret(id)) { ecrireDetail(); return; }
   z.innerHTML = `<div class="detail"><h3>Pourquoi ${nom(id)} arrive là en ${an}</h3><p>Calcul en cours avec vos réglages…</p></div>`;
   if (VIVANT.juste()) { const n = demande; F.preparer(id).then(ok => { if (ok && n === demande && id === choisi) ecrireDetail(); }); }

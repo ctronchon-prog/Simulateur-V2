@@ -11,7 +11,7 @@ Lancer tous les contrôles : `node --test tests/*.test.js`
 | Parcours testés automatiquement | 5 pages, 8 candidats, ordinateur et téléphone | `tests/parcours.test.js` |
 | Résultats fidèles au modèle | Fichiers générés identiques à un nouveau calcul | `tests/donnees.test.js` |
 | Aucune erreur à l'écran | 0 erreur, 0 débordement en largeur | `tests/parcours.test.js` |
-| Accessibilité | 0 défaut de niveau AA relevé par l'outil axe, tout s'utilise au clavier | `node outils/controler-accessibilite.js` ; clavier dans les tests |
+| Accessibilité | 0 défaut de niveau AA relevé par l'outil axe, tout s'utilise au clavier | `npm pack axe-core` dans un dossier à part, le décompresser, puis `node outils/controler-accessibilite.js chemin/vers/axe.min.js` ; clavier dans les tests |
 | Accessibilité, défauts restants | Sur « Comparer » : noms des candidats en retrait trop pâles, étiquettes des courbes trop basses (20 px au lieu de 24). Les corriger change l'apparence : à décider par Clément | Même commande |
 | Même chiffre partout | 0 écart d'une page à l'autre | tests |
 
@@ -29,7 +29,7 @@ Lancer tous les contrôles : `node --test tests/*.test.js`
 
 Téléphone moyen simulé : processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms par aller-retour, fichiers compressés. Valeur du milieu de trois essais.
 
-Mesurer : `node outils/mesurer-vitesse.js`. La durée où la page est figée varie beaucoup d'un essai à l'autre : la comparer à celle de la version précédente, dans la même séance et avec neuf essais (`node outils/mesurer-vitesse.js dossier 9`).
+Mesurer : `node outils/mesurer-vitesse.js`. La durée où la page est figée varie beaucoup d'un essai à l'autre : la comparer à celle de la version précédente, dans la même séance et avec neuf essais (`node outils/mesurer-vitesse.js chemin/du/dossier 9`).
 
 | Standard | Départ (22 décembre 2026) | Cible |
 |---|---|---|
