@@ -56,10 +56,11 @@ test('même chiffre partout : les résultats rangés s\'affichent comme les rés
   PROGS.forEach(p => {
     const c = RES.programmes.find(x => x.id === p.id), R = K.simuler(p.measures, 0.5, 0), bornes = {};
     RES.annees.forEach((a, t) => { const v = K.vals(R, t); ['y', 'u', 'def', 'debt', 'infl', 'dE', 'wsh'].forEach(k => voir(p.id + ' ' + a, k, c.central[k][t], v[k])); Object.keys(GRP).forEach(k => voir(p.id + ' ' + a, k, c.central.grp[k][t], v[k])); });
-    CUR.efficacites.forEach((e, j) => CUR.lectures.forEach((l, i) => { const S = K.simuler(p.measures, l, e);
-      CUR.annees.forEach((a, n) => { const v = K.vals(S, RES.annees.indexOf(a)); Object.keys(CUR.p[p.id]).forEach(k => { voir('curseurs ' + p.id + ' ' + a, k, CUR.p[p.id][k][(j * L + i) * A + n], v[k]);
-        const b = bornes[k + n] = bornes[k + n] || [Infinity, -Infinity]; b[0] = Math.min(b[0], v[k]); b[1] = Math.max(b[1], v[k]); }); }); }));
-    CUR.annees.forEach((a, n) => ['y', 'def', 'debt'].forEach(k => [0, 1].forEach(m => voir('fourchette ' + p.id + ' ' + a, k, c.bande[k][RES.annees.indexOf(a)][m], bornes[k + n][m]))));
+    CUR.marges.forEach(m => CUR.efficacites.forEach((e, j) => CUR.lectures.forEach((l, i) => { const S = K.simuler(p.measures, l, e, m);
+      CUR.annees.forEach((a, n) => { const v = K.vals(S, RES.annees.indexOf(a)); Object.keys(CUR.p[p.id]).forEach(k => { if (m === 0.3) voir('curseurs ' + p.id + ' ' + a, k, CUR.p[p.id][k][(j * L + i) * A + n], v[k]);
+        const b = bornes[k + n] = bornes[k + n] || [Infinity, -Infinity]; b[0] = Math.min(b[0], v[k]); b[1] = Math.max(b[1], v[k]); }); }); })));
+    CUR.annees.forEach((a, n) => Object.keys(CUR.b[p.id]).forEach(k => [0, 1].forEach(m => { voir('fourchette curseurs ' + p.id + ' ' + a, k, CUR.b[p.id][k][n][m], bornes[k + n][m]);
+      if (c.bande[k]) voir('fourchette ' + p.id + ' ' + a, k, c.bande[k][RES.annees.indexOf(a)][m], bornes[k + n][m]); })));
   });
   assert.deepEqual(ecarts, []);
 });

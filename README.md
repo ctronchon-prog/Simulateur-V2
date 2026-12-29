@@ -50,7 +50,7 @@ node outils/mettre-a-jour.js
 
 Cette commande refait les trois fichiers générés (`multiplicateur.js`, `resultats.js`, `curseurs.js`) et contrôle les données. Attention avant de recopier `moteur.js` : les leviers ajoutés ici le 10 décembre 2026 (voir plus haut) seraient perdus s'ils ne sont pas aussi dans le dépôt du simulateur.
 
-`precalculer.js` lance le moteur pour la référence et chaque programme, calcule les fourchettes complètes (45 réglages : 9 lectures de l'économie × 5 efficacités des mesures) et l'apport de chaque mesure (le programme moins le programme sans cette mesure). `precalculer-curseurs.js` prépare les deux curseurs de « Comparer ». La page « Comment expliquer ces résultats » fait tourner le moteur en direct ; les autres aussi, quand le visiteur change les curseurs ou garde ses réglages pour tout le site.
+`precalculer.js` lance le moteur pour la référence et chaque programme, calcule les fourchettes complètes (135 calculs : 9 lectures de l'économie × 5 efficacités des mesures × 3 parts des hausses de salaires payées par les marges) et l'apport de chaque mesure (le programme moins le programme sans cette mesure). `precalculer-curseurs.js` prépare les deux curseurs de « Comparer ». La page « Comment expliquer ces résultats » fait tourner le moteur en direct ; les autres aussi, quand le visiteur change les curseurs ou garde ses réglages pour tout le site.
 
 ## Numéro de version
 

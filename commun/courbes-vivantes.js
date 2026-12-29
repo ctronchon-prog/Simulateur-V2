@@ -2,7 +2,7 @@
    CURSEURS (commun/curseurs.js, précalculé) : résultats du modèle pour 45 combinaisons par candidat ; entre deux, on interpole.
 
    VIVANT.serie(id, k)     série 2026-2037 d'un indicateur aux réglages en cours
-   VIVANT.bande(id, k)     [minimum, maximum] de chaque année, toutes combinaisons confondues : la fourchette complète
+   VIVANT.bande(id, k)     [minimum, maximum] de chaque année, tous réglages confondus : la fourchette complète
    VIVANT.figer()          prend les résultats exacts du moteur ; VIVANT.juste() : ils correspondent aux réglages en cours
    VIVANT.etat()           { l, e } : les réglages en cours
    VIVANT.reglages()       phrase qui décrit les réglages en cours
@@ -29,21 +29,15 @@ function serie(id, k) {
   const c = (y, x, t) => g[(y * NL + x) * NA + t];
   return A.map((a, n) => { const t = n - I0; return t < 0 ? depart(id, k) : (1 - v) * ((1 - u) * c(j, i, t) + u * c(j, i + 1, t)) + v * ((1 - u) * c(j + 1, i, t) + u * c(j + 1, i + 1, t)); });
 }
-const memo = {};
-// fourchette complète, et la combinaison qui donne chaque extrême
-function etendue(id, k) {
-  const cle = id + k; if (memo[cle]) return memo[cle];
-  const g = C.p[id][k];
-  return memo[cle] = A.map((a, n) => { const t = n - I0, d = depart(id, k); if (t < 0) return { lo: d, hi: d };
-    let lo = Infinity, hi = -Infinity, cl = 0, ch = 0;
-    for (let c = 0; c < NL * NE; c++) { const x = g[c * NA + t]; if (x < lo) { lo = x; cl = c; } if (x > hi) { hi = x; ch = c; } }
-    return { lo, hi, cl, ch }; });
-}
+// fourchette complète (135 calculs, voir outils/precalculer-curseurs.js)
+const etendue = (id, k) => A.map((a, n) => { const t = n - I0, d = depart(id, k), b = t < 0 ? [d, d] : C.b[id][k][t]; return { lo: b[0], hi: b[1] }; });
 const bande = (id, k) => etendue(id, k).map(x => [x.lo, x.hi]);
 
 const { motL, motE } = window.REGLAGES;
 const reglages = () => `l'économie réagit ${motL(etat.l)}, les mesures marchent ${motE(etat.e)}`;
-const combi = c => { const l = C.lectures[c % NL], e = C.efficacites[Math.floor(c / NL)]; return `l'économie réagit ${motL(l)} et les mesures marchent ${motE(e)}`; };
+// réglages qui donnent un extrême : lecture, efficacité, et qui paie les hausses de salaires
+const motM = m => m === 0 ? 'les entreprises répercutent toutes les hausses de salaires dans leurs prix' : `les entreprises paient ${Math.round(m * 100)}${F.NB}% des hausses de salaires sur leurs marges`;
+const combi = c => { const l = C.lectures[c % NL], e = C.efficacites[Math.floor(c / NL) % NE], m = C.marges[Math.floor(c / NL / NE)]; return `l'économie réagit ${motL(l)}, les mesures marchent ${motE(e)} et ${motM(m)}`; };
 
 const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, at, par) => { const e = document.createElementNS(NS, tag); Object.keys(at || {}).forEach(k => e.setAttribute(k, at[k])); if (par) par.appendChild(e); return e; };
@@ -135,7 +129,7 @@ function monter(el, o) {
     const t = etendue(id, ind.k), col = COULEURS[id];
     bd.setAttribute('d', idx.map(i => (i ? 'L' : 'M') + X(i) + ' ' + Y(t[i].hi)).join('') + idx.slice().reverse().map(i => 'L' + X(i) + ' ' + Y(t[i].lo)).join('') + 'Z'); bd.setAttribute('fill', col); bd.setAttribute('stroke', col);
     const x = t[FIN]; ext.forEach(q => { const v = x[q.k]; q.c.setAttribute('cx', X(FIN)); q.c.setAttribute('cy', Y(v)); q.c.setAttribute('fill', col); q.t.setAttribute('x', X(FIN) - 9); q.t.setAttribute('y', Y(v) + (q.k === 'hi' ? -5 : 14)); q.t.textContent = texte(v); });
-    lu.innerHTML = `<b>${F.nomComplet(id)}</b>, en 2032 : <b>${texte(S[id][FIN])}</b> avec vos réglages. Au plus bas, <b>${texte(x.lo)}</b> (${combi(x.cl)}). Au plus haut, <b>${texte(x.hi)}</b> (${combi(x.ch)}).`;
+    lu.innerHTML = `<b>${F.nomComplet(id)}</b>, en 2032 : <b>${texte(S[id][FIN])}</b> avec vos réglages. Au plus bas, <b>${texte(x.lo)}</b> (${combi(C.x[id][ind.k][0])}). Au plus haut, <b>${texte(x.hi)}</b> (${combi(C.x[id][ind.k][1])}).`;
   }
   function titre() { $('.cv-titre').innerHTML = `<span><b>${ind.titre}</b> ${ind.sous}</span><span class="cv-leg"><i></i>si rien ne change</span>`; }
 

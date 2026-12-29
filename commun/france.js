@@ -109,6 +109,20 @@ function fmtApport(k, v) {
    Conditionnel partout : ce sont des projections. Mêmes règles pour tous. */
 const ecartPib = x => Math.abs(x) < 0.15 ? "à peu près autant de richesses que si rien ne changeait"
   : (x > 0 ? fmt(x) + NB + '% de richesses en plus' : fmt(-x) + NB + '% de richesses en moins') + ' que si rien ne changeait';
+// Sous la dette : ce qu'il manque pour qu'elle cesse de monter, les prêts publics, les entreprises achetées
+const fin = id => id === 'ref' ? R.reference.fin : prog(id).central.fin;
+const mdAn = x => md(Math.max(1, x)) + ' par an';
+function suiteDette(id) {
+  const e = fin(id), r = fin('ref'), det = val(id, 'debt', 2032);
+  return (e.manque > 1 ? "Elle monterait encore : cette année-là, il manquerait " + mdAn(e.manque) + " pour arrêter la hausse, et davantage si ces économies freinaient l'activité (" + md(r.manque) + ' sans changement).' : "Elle ne monterait plus cette année-là (sans changement, il manquerait " + mdAn(r.manque) + ' pour arrêter la hausse).')
+    + (e.nat >= 0.5 ? ' Dans cette dette, ' + fmt(e.nat, 0) + " points de PIB viennent d'entreprises achetées par l'État." : '')
+    + (e.prets >= 0.5 ? ' Avec les prêts des banques publiques, en principe remboursés, elle serait de ' + pct(det + e.prets, 0) + '.' : '');
+}
+// Ce que suppose le calcul, et ce que le candidat n'explique pas (critère : glossaire, « sans mécanisme »)
+function suppose(id) {
+  const x = prog(id).flou, mot = '<span class="mot" data-g="flou" tabindex="0">sans mécanisme</span>';
+  return 'Ces résultats supposent que son programme est appliqué en entier et à temps. ' + (x ? 'Il compte sur environ ' + mdAn(x) + " d'économies ou de recettes annoncées " + mot + '.' : "Aucune de ses économies ni de ses recettes n'est annoncée " + mot + '.');
+}
 function resume(id, a) {
   a = a || 2032;
   const y = val(id, 'y', a), u = val(id, 'u', a), uR = val('ref', 'u', a), dE = val(id, 'dE', a);
@@ -119,7 +133,7 @@ function resume(id, a) {
   ph.push({ k: 'y', t: 'En ' + a + ', la France produirait ' + ecartPib(y) + '.',
     f: 'Fourchette : de ' + spct(by[0]) + ' à ' + spct(by[1]) + ', cas extrêmes compris.' });
   ph.push({ k: 'u', t: 'Le chômage serait de ' + pct(u) + ' (' + pct(uR) + ' sans changement)' + (Math.abs(dE) < 50 ? " et le nombre d'emplois presque inchangé." : " ; la France compterait " + milliers(dE) + ' emplois ' + (dE >= 0 ? 'de plus' : 'de moins') + '.') });
-  ph.push({ k: 'def', t: 'Le déficit public atteindrait ' + pct(def) + ' du PIB (' + pct(defR) + ' sans changement) et la dette ' + pct(det, 0) + ' (' + pct(detR, 0) + ').' });
+  ph.push({ k: 'def', t: 'Le déficit public atteindrait ' + pct(def) + ' du PIB (' + pct(defR) + ' sans changement) et la dette ' + pct(det, 0) + ' (' + pct(detR, 0) + ').', f: a === 2032 ? suiteDette(id) : '' });
   const sens = x => Math.abs(x) < 0.3 ? 'resterait à peu près stable' : (x > 0 ? 'progresserait de ' : 'reculerait de ') + (Math.abs(x) < 0.3 ? '' : pct(Math.abs(x)));
   ph.push({ k: 'pa', t: "Le pouvoir d'achat des 10 % les plus modestes " + sens(b10) + ", celui de la moitié la moins aisée " + sens(b50) + ", celui des 10 % les plus aisés " + sens(h10) + '.' });
   return ph;
@@ -144,7 +158,8 @@ const GLOSSAIRE = {
   dette: ['Dette publique', "Tout ce que les administrations doivent, rapporté à la richesse produite en un an. 130 % : la dette vaut 1,3 année de PIB."],
   pa: ["Pouvoir d'achat", "Ce que les revenus d'un ménage permettent d'acheter, une fois les prix pris en compte. Ici, l'écart avec le scénario sans changement."],
   dixieme: ['Dixième', "On range les ménages du plus modeste au plus aisé, puis on les coupe en dix groupes de même taille. Le premier dixième réunit les 10 % les plus modestes."],
-  fourchette: ['Fourchette', "Le modèle ne sait pas tout : une mesure peut rapporter plus ou moins que prévu, et l'économie peut réagir à l'offre ou à la demande. Chaque programme est calculé pour 45 réglages, qui croisent les deux. La fourchette va du résultat le plus bas au plus haut : à ses deux bouts, tout va dans le même sens. Ce sont des cas extrêmes, pas les plus probables."],
+  flou: ['Sans mécanisme', "Le candidat annonce un total, sans dire quelle règle change ni qui y perd. Le simulateur compte quand même la somme en entier, et choisit lui-même où la prendre. Même critère pour les huit programmes. La fraude à retrouver n'est pas comptée ici : son rendement incertain est déjà dans la fourchette."],
+  fourchette: ['Fourchette', "Le modèle ne sait pas tout : une mesure peut rapporter plus ou moins que prévu, l'économie peut réagir à l'offre ou à la demande, et les entreprises peuvent payer les hausses de salaires sur leurs marges ou dans leurs prix. Chaque programme est calculé 135 fois, pour croiser les trois. La fourchette va du résultat le plus bas au plus haut : à ses deux bouts, tout va dans le même sens. Ce sont des cas extrêmes, pas les plus probables."],
   prudence: ['Pourquoi ce curseur descend plus qu\'il ne monte', "Il va de −25 % à +10 % pour les recettes et les économies, de +15 % à −5 % pour les coûts. Il règle aussi l'ampleur des effets sur l'offre et la nervosité des marchés. Il part du principe que les annonces des candidats sont plus souvent optimistes que prudentes. C'est un choix du simulateur, le même pour tous."],
   multiplicateur: ['Multiplicateur', "Quand l'État dépense 1 € de plus, l'activité augmente de plus ou moins 1 € selon que cet argent circule (salaires, achats) ou fuit (épargne, importations)."],
   marge: ['Taux de marge', "La part de la valeur ajoutée des entreprises qui leur reste une fois payés les salaires et les impôts sur la production."],
@@ -319,14 +334,15 @@ function avertissement(id, a) {
    ✓ bon signe, ✗ mauvais signe, i ni bon ni mauvais (au toucher ou au survol : à quoi sert l'indicateur).
    sens : 1 bon signe quand ça monte, −1 quand ça baisse, 0 ni l'un ni l'autre ; cible : bon signe quand ça s'en rapproche.
    seuil : en dessous de cet écart, pas d'icône (presque pas de différence). Choix de l'utilisateur, 11 décembre 2026 :
-   dette et déficit qui montent sont un mauvais signe ; le pouvoir d'achat des dixièmes n'a pas de verdict (il dit qui gagne et qui perd). */
+   dette et déficit qui montent sont un mauvais signe ; pas de ✓ sur une dette qui monte encore d'une année à l'autre, même plus basse que sans changement ; le pouvoir d'achat des dixièmes n'a pas de verdict (il dit qui gagne et qui perd). */
 const PA_NEUTRE = "Cet indicateur dit qui gagne et qui perd. Pour ces ménages, le bleu est un gain et le rouge une perte. Un euro de plus chez les plus modestes est presque tout dépensé et fait tourner l'économie ; chez les plus aisés, il est surtout épargné.";
 const SIGNES = {
   y: { sens: 1, seuil: 0.1, t: "Plus de richesse produite, c'est plus de revenus à partager, plus d'emplois et plus d'impôts encaissés sans hausse de taux." },
   dE: { sens: 1, seuil: 5, t: "Plus d'emplois, c'est plus de revenus pour les ménages, plus de cotisations pour la Sécurité sociale et moins d'allocations chômage." },
   u: { sens: -1, seuil: 0.05, t: "Le chômage prive des personnes de revenu et de travail, coûte des allocations et fait perdre des compétences quand il dure." },
   def: { sens: -1, seuil: 0.05, t: "Le déficit s'ajoute chaque année à la dette et coûte des intérêts. Au-delà de 3 % du PIB, la France enfreint la règle européenne." },
-  debt: { sens: -1, seuil: 0.3, t: "Plus de dette, c'est plus d'intérêts à payer chaque année, moins de marge en cas de crise et plus de dépendance envers les prêteurs." },
+  debt: { sens: -1, seuil: 0.3, t: "Plus de dette, c'est plus d'intérêts à payer chaque année, moins de marge en cas de crise et plus de dépendance envers les prêteurs.",
+    n: "Cette dette serait plus basse que celle d'une France sans changement, mais elle continuerait de monter. Pas de bon signe tant que la hausse n'est pas arrêtée." },
   infl: { cible: 2, seuil: 0.05, t: "La Banque centrale européenne vise 2 % par an. Au-dessus, la hausse des prix rogne le pouvoir d'achat ; nettement en dessous, l'économie risque de stagner. Bon signe quand l'inflation se rapproche de 2 %, mauvais signe quand elle s'en éloigne." },
   pa: { sens: 0, t: PA_NEUTRE },
   wsh: { sens: 0, t: "C'est un choix de partage. Plus de salaires, c'est plus de consommation ; plus de marges, c'est plus de moyens pour investir et verser des dividendes." },
@@ -372,8 +388,11 @@ function icone(k, vd, o) {
   return `<${tag}${o.span ? ' role="img"' : ' type="button"'} class="vd vd-${vd}" data-vd="${k}" data-vv="${vd}" aria-label="${lab}" title="${o.span ? lab : ''}"><svg viewBox="0 0 16 16" aria-hidden="true">${SVG_VD[vd]}</svg></${tag}>`;
 }
 const iconeVal = (k, v, ref, o) => icone(k, signe(k, v, ref), o);
+// la dette : avant = sa valeur l'année d'avant
+const signeDette = (v, ref, avant) => { const vd = signe('debt', v, ref); return vd === 'bon' && v > avant + 0.05 ? 'neutre' : vd; };
+const iconeDette = (v, ref, avant, o) => icone('debt', signeDette(v, ref, avant), o);
 const legendeSignes = () => `<p class="vd-legende"><span>${icone('y', 'bon', { span: true })} bon signe pour l'économie</span><span>${icone('debt', 'mauvais', { span: true })} mauvais signe</span><span>${icone('pa', 'neutre', { span: true })} ni bon ni mauvais</span><span class="vd-l2">Le bleu et le rouge disent seulement si ça monte ou si ça baisse. Touchez une icône pour savoir pourquoi.</span></p>`;
-const texteSigne = (k, vd) => { const s = SIGNES[k]; return s && VERDICTS[vd] ? '<b>' + VERDICTS[vd] + '</b>' + s.t : null; };
+const texteSigne = (k, vd) => { const s = SIGNES[k]; return s && VERDICTS[vd] ? '<b>' + (vd === 'neutre' && s.n ? 'Ni bon ni mauvais signe' : VERDICTS[vd]) + '</b>' + (vd === 'neutre' && s.n || s.t) : null; };
 const vdSt = document.createElement('style');
 vdSt.textContent = `.vd{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:0;min-height:0;padding:0!important;margin:0 0 0 5px;border:1.5px solid currentColor!important;border-radius:50%!important;background:none!important;box-shadow:none!important;transform:none!important;color:var(--vd-neutre,#6b7090)!important;vertical-align:.12em;cursor:help;flex:none;position:relative;font:inherit;line-height:1}
 .vd::after{content:'';position:absolute;inset:-12px}
@@ -389,7 +408,7 @@ document.head.appendChild(vdSt);
 
 const SEC_COURT = { indus: 'Autre industrie', aero: 'Aéronautique', energie: 'Énergie, eau', transp: 'Transports', hr: 'Hôtels, restaurants', tech: 'Numérique', finimmo: 'Finance, immobilier', servent: 'Services aux entreprises', nonmar: 'Services publics', autres: 'Autres services' };
 const secNom = s => SEC_COURT[s.id] || s.nom;
-window.FR = { SEC_COURT, secNom, R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, regler, pret, preparer, serie, val, bande, groupe, apports, raisons, court, resume, titre,
+window.FR = { SEC_COURT, secNom, R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, regler, pret, preparer, serie, val, bande, groupe, apports, raisons, court, resume, suppose, titre,
   fmt, sgn, pct, spct, milliers, euros, seuros, md, NB, GLOSSAIRE, POURQUOI, fmtApport, SEUILS, dixiemeDe, uc, courbes, dixiemes, fourchettes, bulle, avertissement,
-  SIGNES, VERDICTS, GLYPHE, legendeSignes, estNeutre, signe, signeSens, icone, iconeVal, texteSigne };
+  SIGNES, VERDICTS, GLYPHE, legendeSignes, estNeutre, signe, signeSens, signeDette, icone, iconeVal, iconeDette,  texteSigne };
 })();

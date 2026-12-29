@@ -1,7 +1,8 @@
 /* Ce qui transforme le moteur en résultats affichés. Partagé par les précalculs (outils/) et par les pages,
    qui recalculent en direct quand le visiteur garde ses réglages sur tout le site.
    Deux réglages : l = lecture de l'économie (0 l'offre décide, 1 la demande décide) ;
-                   e = efficacité des mesures (−1 scénario pessimiste du modèle, 0 comme annoncé, +1 scénario optimiste). */
+                   e = efficacité des mesures (−1 scénario pessimiste du modèle, 0 comme annoncé, +1 scénario optimiste).
+   Une troisième hypothèse ne sert qu'aux fourchettes : m = part des hausses de salaires que les entreprises prennent sur leurs marges (0 à 0,6 ; 0,3 partout ailleurs). */
 (function (root) {
 'use strict';
 const noeud = typeof module !== 'undefined' && module.exports;
@@ -26,6 +27,8 @@ function pack(R) {
   o.size = {}; E.SIZES.forEach(s => o.size[s.id] = { va: arr(R.size[s.id].va), margin: arr(R.size[s.id].margin) });
   o.sec = {}; E.SECTORS.forEach(s => o.sec[s.id] = { va: arr(R.sec[s.id].va), emp: arr(R.sec[s.id].emp) });
   o.sub = {}; ['etat', 'ct', 'secu'].forEach(k => o.sub[k] = { solde: arr(R.sub[k].solde) });
+  // en fin de mandat : ce qu'il manque par an pour que la dette cesse de monter (Md€ : hausse de la dette sur un an, en part du PIB), prêts publics et entreprises achetées (points de PIB)
+  const t = YEARS.indexOf(2032); o.fin = { manque: Math.round((R.debt[t] - R.debt[t - 1]) / 100 * R.gdpN[t]), prets: r2(R.prets[t]), nat: r2(R.nat[t]) };
   return o;
 }
 
@@ -51,14 +54,16 @@ function doserReglages(P, e) {
 // les mesures contre la fraude ont leur propre efficacité [basse, centrale, haute], dosée de la même façon
 const doserMesures = (mesures, e) => { const a = Math.abs(e); return mesures.map(m => !m.custom ? m : Object.assign({}, m, { eff: (f => [f[1] + (f[0] - f[1]) * a, f[1], f[1] + (f[2] - f[1]) * a])(m.eff || [50, 100, 100]) })); };
 
+const MARGE = E.defaultParams().margePrix;
 let memo = null; // réglages en cours et leur France sans changement
-function contexte(l, e) {
-  if (memo && memo.l === l && memo.e === e) return memo;
-  const Q = doserReglages(Object.assign(E.defaultParams(), { demLed: l }), e), B = E.baseline(Q);
-  return memo = { l, e, Q, B, ref: E.simulate(Q, B, E.newImp(), {}) };
+function contexte(l, e, m) {
+  if (m === undefined) m = MARGE;
+  if (memo && memo.l === l && memo.e === e && memo.m === m) return memo;
+  const Q = doserReglages(Object.assign(E.defaultParams(), { demLed: l, margePrix: m }), e), B = E.baseline(Q);
+  return memo = { l, e, m, Q, B, ref: E.simulate(Q, B, E.newImp(), {}) };
 }
-function simuler(mesures, l, e) {
-  const c = contexte(l, e);
+function simuler(mesures, l, e, m) {
+  const c = contexte(l, e, m);
   return E.simulate(c.Q, c.B, E.buildImpulses(c.Q, c.B, { measures: doserMesures(mesures, e) }, [], null, scenario(e)), {});
 }
 
