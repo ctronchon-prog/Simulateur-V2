@@ -288,7 +288,6 @@ const arthaudProg = () => ({ id: 'arthaud', name: 'Arthaud · Lutte ouvrière (e
   { sec: 'Pensions et allocations', ass: 'v_pensbas', lo: 0, hi: 2200, taux: 800, start: 2028, ramp: 2, nom: 'Aucune pension sous 2 200 € nets : 12,6 millions de retraités, 800 € de plus par mois en moyenne (≈ 120 Md€ ; plancher étendu aux pensions comme en 2022, moitié en 2028)', src: 'm' },
   { ass: 'v_minima', taux: 1065, start: 2028, ramp: 2, nom: 'Aucune allocation sous 2 200 € nets : RSA, allocation adulte handicapé, minimum vieillesse (4,3 millions d\'allocataires, ≈ 55 Md€)', src: 'm' },
   { ass: 'v_chomeurs', taux: 925, start: 2028, ramp: 2, nom: 'Aucune allocation chômage sous 2 200 € nets (2,7 millions d\'indemnisés, ≈ 30 Md€)', src: 'm' },
-  { custom: 1, canal: 'c_lfs', montant: -0.3, eff: [150, 100, 30], start: 2029, ramp: 3, nom: 'Allocations au niveau du SMIC : un peu moins de personnes cherchent un emploi (−0,3 % de population active)', src: 'e' },
   { lever: 'pens', value: 0.75, start: 2027, ramp: 1, nom: 'Pensions indexées sur les prix (≈ 3 Md€)', src: 'e' },
   { lever: 'benlow', value: 1.5, start: 2027, ramp: 1, nom: 'Allocations indexées sur les prix', src: 'e' },
   { sec: 'Retraites', lever: 'age', value: -0.75, chiffre: 9, start: 2027, ramp: 1, nom: "Abrogation de la retraite à 64 ans : 9 mois de moins dès 2027 (âge gelé à 62 ans et 9 mois jusqu'en 2028)", src: 'm' },
