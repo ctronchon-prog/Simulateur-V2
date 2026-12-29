@@ -49,7 +49,7 @@ const lfiProg = () => {
     { lever: 'gjobs', value: 200, start: 2028, ramp: 5, nom: 'Recrutements dans les services publics sur le mandat', src: 'e' },
     { lever: 'benlow', value: 15, start: 2028, ramp: 3, nom: "Garantie d'autonomie étendue à tous, hausse des minima sociaux", src: 'e' },
     { lever: 'sante', value: 12, start: 2028, ramp: 4, nom: '100 % Sécu, zéro reste à charge, arrêts maladie sans carence', src: 'e' },
-    { custom: 1, canal: 'c_fraude', montant: 8, eff: [25, 60, 100], start: 2028, ramp: 4, nom: 'Lutte contre la fraude fiscale, montée en charge', src: 'e' },
+    { custom: 1, canal: 'c_fraude', montant: 8, eff: [50, 100, 110], start: 2028, ramp: 4, nom: 'Lutte contre la fraude fiscale, montée en charge', src: 'e' },
     { lever: 'isge', value: 5, start: 2028, ramp: 3, nom: 'Taxe universelle sur les multinationales, montée en charge', src: 'e' }
   ] };
 };

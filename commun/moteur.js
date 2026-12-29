@@ -158,8 +158,8 @@ const PARAMS = [
   ['smicEmp', "Élasticité de l'emploi peu qualifié au SMIC", 0.35, 0, 1.2, 0.05, 'Emploi', 0, "Destructions directes, avant les effets de la demande et des allègements. Calé pour que le résultat à mi-chemin soit proche du chiffrage d'Éric Heyer (OFCE) pour un SMIC à 1 600 € : un peu moins de 30 000 destructions nettes"],
   ['smicAll', "SMIC : effet sur l'emploi des allègements de cotisations qui gonflent avec lui (part)", 0.8, 0, 1, 0.05, 'Emploi', 0, 'Le barème des allègements est indexé sur le SMIC : sa hausse abaisse le coût des salaires voisins'],
   ['flex', "Flexion des taux d'activité", 0.3, 0, 0.7, 0.05, 'Emploi', 0, ''],
-  ['rttProd', 'Durée du travail : gains de productivité horaire (part de la baisse compensée)', 0.4, 0, 0.8, 0.05, 'Emploi', 0, 'Évaluations des 35 heures : un tiers à la moitié'],
-  ['rttShare', 'Durée du travail : part des heures perdues, une fois ces gains retirés, compensée par des embauches', 0.6, 0, 1, 0.05, 'Emploi', 0, "Le reste est absorbé par l'organisation du travail, qui réduit d'autant le surcoût des entreprises. 7 % d'heures en moins : environ 2,5 % d'emplois en plus, l'ordre de grandeur des 35 heures"],
+  ['rttProd', "Durée du travail : part d'une heure retirée que la productivité horaire rattrape, à la durée actuelle", 0.5, 0, 0.8, 0.05, 'Emploi', 0, "Et part d'une heure ajoutée perdue en fatigue. Entreprises passées à 35 heures tôt : 10,2 % d'heures en moins, 4,9 % de production par salarié en moins (Crépon, Leclair et Roux, 2004)"],
+  ['rttPente', 'Durée du travail : ce que cette part gagne ou perd par point d\'heures', 0.01, 0, 0.03, 0.005, 'Emploi', 0, "Plus la semaine est courte, moins une heure retirée se rattrape ; plus elle est longue, plus une heure ajoutée fatigue. Le sens vient de Cette, Chang et Konte (2011) ; la valeur est un choix, calé avec rttProd sur le passage de 39 à 35 heures"],
   ['rttComp', 'Durée du travail : compensation salariale', 1.0, 0, 1, 0.1, 'Emploi', 0, '1 : salaire mensuel maintenu'],
   ['supplyDirect', "Part de l'offre supplémentaire qui trouve un emploi", 0.6, 0, 1, 0.05, 'Offre', 0, "Peu à peu (offV). La même dans toutes les lectures, sauf quand l'offre décide : voir supplyOff"],
   ['supplyOff', "Lecture offre : ce que cette part gagne en plus (1 : elle double)", 1, 0, 1, 0.05, 'Offre', 0, "Un an de retraite de plus : environ 0,4 % de PIB en dix ans au milieu, 0,6 % en lecture offre (OFCE : 0,5 ; I-MIP : 0,7)"],
@@ -368,6 +368,10 @@ const PV = 0.66;
 const retour = (A, m, P) => A.rev('cot', m * P.retPub, { secu: 1 }, { vie: .5, mal: .5 });
 // Rendement d'un impôt sur le haut de l'échelle : plafond commun à tous les impôts du programme qui visent les mêmes contribuables (voir plafonds), sinon celui de la ligne seule
 const plaf = (c, u, m0, smax, P) => c.cap !== undefined ? c.cap : u ? sat(u, m0, smax, P) / u : 1;
+/* Durée du travail : ce que u % d'heures en plus ou en moins changent à la production par salarié (en %).
+   Une heure retirée est en partie rattrapée (fatigue en moins, travail réorganisé), une heure ajoutée en partie perdue : même courbe dans les deux sens.
+   La part rattrapée vaut rttProd à la durée actuelle, puis varie de rttPente par point d'heures. */
+const heuresUtiles = (u, P) => u * (1 - P.rttProd) - P.rttPente * u * u / 2;
 const LEVERS = [
   // Fiscalité des ménages
   { id: 'tva', g: 'Fiscalité des ménages', nom: 'TVA, taux normal', unit: 'pt', y: 8.4, min: -5, max: 5, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = u * 8.4 * c.idx * c.r; A.rev('tva', m, TVA_SPLIT, { mal: .25 }); A.add('pInd', P.passTVA * m / (1650 * c.idx) * 100); A.add('firmMargin', -(1 - P.passTVA) * m); } },
@@ -392,7 +396,7 @@ const LEVERS = [
   { id: 'smic', g: 'Travail et salaires', nom: "SMIC, hausse au-delà de l'indexation", unit: '%', y: 1.4, min: -5, max: 25, step: 0.5, sens: -1, fx: (A, u, P, c) => { A.spend('subv', 1.4 * u * c.idx * c.r, { secu: 1 }, { mal: .4, vie: .4, fam: .2 }); A.add('smic', u); const m = 1.1 * u * c.idx; A.hh(dc.smic, m, 1); A.hh(dc.wages, -m, 1); A.add('jobs', -P.smicEmp * u / 100 * 2700 + P.smicAll * P.jobsLow * 0.6 * u - (u > 15 ? P.smicHi * (u - 15) / 100 * 2700 * (1 + (u - 15) / 20) : 0)); A.add('ucost', -P.smicAll * 0.6 * u * c.idx); A.add('nairu', 0.01 * u); } },
   { id: 'cotsal', g: 'Travail et salaires', nom: 'Cotisations salariales', unit: 'Md€', y: 1, min: -100, max: 30, step: 1, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('cot', m, { secu: 1 }, { vie: .6, mal: .2, une: .2 }); A.hh(dc.wages, -m, 1); } },
   { id: 'age', g: 'Travail et salaires', nom: 'Âge légal de départ à la retraite', unit: 'an', y: 5, min: -4, max: 4, step: 0.25, sens: 1, supply: 1, slow: 6, fx: (A, u, P, c) => { const m = 8 * u * c.idx * c.r; A.spend('presta', -m, { secu: .85, etat: .15 }, { vie: .62, comp: .23 }); A.hh(dc.pens, -m, 0); const b = 3 * u * c.idx; A.spend('presta', b, { secu: .8, ct: .2 }, { une: .5, mal: .3 }); A.hh(dc.ben, b, .9); A.add('lfs', 0.7 * u * c.sup); } },
-  { id: 'hours', g: 'Travail et salaires', nom: 'Durée effective du travail (baisse : salaire mensuel maintenu ; hausse : heures payées ; 39 h légales valent +2 à +3 %)', unit: '%', y: 0, min: -12, max: 8, step: 0.5, sens: 0, supply: 1, fx: (A, u, P, c) => { A.add('hrs', (1 - P.rttProd) * u); A.add('wshock', u > 0 ? (1 - P.rttProd) * u : u * (1 - P.rttComp)); } },
+  { id: 'hours', g: 'Travail et salaires', nom: 'Durée effective du travail (baisse : salaire mensuel maintenu ; hausse : heures payées ; 39 h légales valent +2 à +3 %)', unit: '%', y: 0, min: -12, max: 8, step: 0.5, sens: 0, supply: 1, fx: (A, u, P, c) => { const h = heuresUtiles(u, P); A.add('hrs', h); A.add('wshock', u > 0 ? h : u * (1 - P.rttComp)); } },
   { id: 'idxsal', g: 'Travail et salaires', nom: 'Indexation des salaires sur les prix (échelle mobile)', unit: '%', y: 0, min: 0, max: 100, step: 10, sens: 0, fx: (A, u) => { A.add('idxw', u); } },
   { id: 'smicnu', g: 'Travail et salaires', nom: "SMIC, hausse quand les allègements de cotisations sont supprimés (pas de coût public, pas d'allègement en plus)", unit: '%', y: 0, min: 0, max: 60, step: 0.5, sens: 0, fx: (A, u, P, c) => { A.add('smic', u); const m = 1.1 * u * c.idx; A.hh(dc.smic, m, 1); A.hh(dc.wages, -m, 1); A.add('jobs', -P.smicEmp * u / 100 * 2700 - (u > 15 ? P.smicHi * (u - 15) / 100 * 2700 * (1 + (u - 15) / 20) : 0)); A.add('nairu', 0.01 * u); } },
   { id: 'licenc', g: 'Travail et salaires', nom: 'Interdiction des licenciements : part des suppressions de postes empêchées', unit: '%', y: 0, min: 0, max: 95, step: 5, sens: 0, fx: (A, u) => { A.add('keepJ', u); A.add('ieff', -0.01 * u); A.add('attr', -0.02 * u); } },
@@ -914,7 +918,7 @@ function simulate(P, B, I, opt) {
     const tfp = I.tfp[t] + P.educTfp * eduC * 0.35 - P.enPot / 10 * S.penSm + lam * P.verdoorn * S.y - P.tarTfp / 0.83 * tarE + I.tfpIA[t];
     // IA : seule la part du coût du travail économisé qui n'est ni gardée en marges ni payée à l'étranger fait baisser les prix
     const tfpP = tfp - Math.min(1, P.iaMarg + P.iaImp) * I.tfpIA[t], dprod = tfpP - S.tfpE;
-    const lfs = I.lfs[t], nairu = I.nairu[t], hrs = I.hrs[t], hrsC = hrs * (hrs < 0 ? P.rttShare : 1), dhrs = (I.hrs[t] - I.hrs[t - 1]) * (hrs < 0 ? P.rttShare : 1); // hrsC : heures qui comptent pour le coût horaire, l'emploi et la capacité de production ; le reste d'une baisse est absorbé par l'organisation du travail
+    const lfs = I.lfs[t], nairu = I.nairu[t], hrs = I.hrs[t], dhrs = I.hrs[t] - I.hrs[t - 1];
     const dpInd = I.pInd[t] - I.pInd[t - 1], dpE = (I.pE[t] - I.pE[t - 1]) + 0.01 * (I.pen[t] - I.pen[t - 1]);
     const ucLab = I.ucost[t] / (D.MSpriv * 1.3 * nom) * 100, ucLabPrev = I.ucost[t - 1] / (D.MSpriv * 1.3 * B.nom[t - 1]) * 100;
     const dUc = (ucLab - ucLabPrev) * 0.6;
@@ -943,13 +947,13 @@ function simulate(P, B, I, opt) {
     const iaNet = IA_DEC.map((sh, d) => sh * iaK * IA_W[d] * kf / 1000), iaBen = IA_DEC.map((sh, d) => sh * iaCov * Math.max(0, P.iaRepl * IA_W[d] * kf - benBase) / 1000);
     const iaBenFix = IA_DEC.map((sh, d) => (sh - dc.jobs[d]) * iaK * benBase / 1000); // l'allocation de base suit les personnes touchées, pas la répartition moyenne des emplois
     const dMSia = -sum(iaNet) / D.netfac, iaCost = -dMSia * 1.42, iaBenX = sum(iaBen);
-    const ystarPre = 0.33 * S.k + 0.67 * (lfs - nairu + hrsC) + tfp + P.kpubElas * S.kpub + S.hyst; let unf = 0;
+    const ystarPre = 0.33 * S.k + 0.67 * (lfs - nairu + hrs) + tfp + P.kpubElas * S.kpub + S.hyst; let unf = 0;
     let dcs = S.dcs, xSecDev = SECTORS.map(() => 0), y = S.y, ym = S.ym, c = S.c, ie = S.ie, ih = S.ih, x = S.x, e = S.e, w = S.w, p = S.p, pht = S.pht, dpi = 0, dw = 0, du = 0, dE = 0, margin = 0, eq = 0, dM = 0, dX = 0, dIe = 0, dIh = 0, hhD = [], rdbrTot = 0, dWages = 0, dPens = 0, dBen = 0, dCap = 0, dMixed = 0, dIR = 0, dIRA = 0, dIRR = 0, dCSG = 0, ePrivK = 0, lfK = 0, MSdev = 0, comp = 0, ystarNow = S.ystar, rdbA = 0, rdbR = 0, pD = [], ulcNow = 0, retK = 0, uK = 0, prodCyc = 0, pva = 0;
     // les faillites ne s'interdisent pas : leur part dans les suppressions de postes grandit quand les marges s'effondrent
     const kRet = Math.min(0.95, Math.max(0, I.keepJ[t] / 100)) * (1 - Math.min(0.9, P.licFail / 100 + P.licFailM * Math.max(0, D.margin0 - R.margin[t - 1]) / 100));
     for (let it = 0; it < 80; it++) {
       // Emploi
-      const eStar = ym - tfpJ * (1 - P.supplyDirect * 0.5) - hrsC - P.sigL * (1 - P.demSigL * lam) * (w - pht - tfpJ - hrsC);
+      const eStar = ym - tfpJ * (1 - P.supplyDirect * 0.5) - hrs - P.sigL * (1 - P.demSigL * lam) * (w - pht - tfpJ - hrs);
       e = S.e + P.lamE * (eStar - S.e);
       // interdiction des licenciements : une part des postes que les entreprises voudraient supprimer est gardée, puis s'efface par départs non remplacés
       uK = e / 100 * Epriv0 + jd; retK = 0;
@@ -1097,7 +1101,7 @@ function simulate(P, B, I, opt) {
     const k = S.k * 0.93 + 0.07 * (ie + crIe / B.Ie[t] * 100) - I.kdes[t];
     const kpub = S.kpub * 0.97 + dIg / (0.9 * Yb) * 100 - I.kdes[t] * 0.5;
     const hyst = S.hyst + P.hyst * (y - S.ystar) * 0.5 + lam * P.demAbs * (y - S.ystar);
-    const ystar = 0.33 * k + 0.67 * (lfs - nairu + hrsC) + tfp + P.kpubElas * kpub + hyst;
+    const ystar = 0.33 * k + 0.67 * (lfs - nairu + hrs) + tfp + P.kpubElas * kpub + hyst;
     // ----- Résultats
     const Yr = Yb * (1 + y / 100);
     R.y[t] = y; R.gdpG[t] = (Yr / prev.Yr - 1) * 100; R.gdpN[t] = Yn; R.infl[t] = B.pi[t] + dpi; R.p[t] = p;
