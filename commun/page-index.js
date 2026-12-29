@@ -39,7 +39,7 @@ function faits() {
   const L = [
     [F.spct(y), 'richesse produite', ph[0].t, 'Fourchette : ' + F.spct(by[0]) + ' à ' + F.spct(by[1]) + ', cas extrêmes compris.', 'pib', F.iconeVal('y', y)],
     [F.pct(F.val(id, 'u', a)), 'chômage', ph[1].t, '', 'chomage', F.iconeVal('u', F.val(id, 'u', a), F.val('ref', 'u', a))],
-    [F.pct(F.val(id, 'debt', a), 0), 'dette publique', ph[2].t, ph[2].f, 'dette', F.iconeDette(F.val(id, 'debt', a), F.val('ref', 'debt', a), F.val(id, 'debt', a - 1))],
+    [F.pct(F.val(id, 'debt', a), 0), 'dette publique', ph[2].t, ph[2].f, 'dette', F.iconeDette(F.serie(id, 'debt'), F.val('ref', 'debt', a), F.A.indexOf(a))],
     [F.spct(b10), '10 % les plus modestes', ph[3].t, '', 'pa', F.icone('bas10', 'neutre')]
   ];
   $('#f-faits').innerHTML = L.map(l => `<li class="fait"><div class="chiffre">${l[0]}${l[5]}<small><span class="mot" data-g="${l[4]}" tabindex="0">${l[1]}</span></small></div><p>${l[2]}${l[3] ? '<span class="f">' + l[3] + '</span>' : ''}</p></li>`).join('') + '<li class="fait-leg"><p class="suppose">' + F.suppose(id) + '</p>' + F.legendeSignes() + '</li>';
@@ -83,7 +83,7 @@ function montrer() {
     const noms = { etat: 'État', ct: 'Collectivités', secu: 'Sécurité sociale' };
     el.innerHTML = `<div><div class="graphe"><h5>Déficit public, en % du PIB</h5><div id="g1"></div></div><div class="graphe"><h5>Dette publique, en % du PIB</h5><div id="g2"></div></div></div>
       <div class="txt"><h4>Les comptes du pays</h4>
-      <p>Le <span class="mot" data-g="deficit" tabindex="0">déficit</span> ${Math.abs(s('def')[1] - s('def')[t]) < 0.05 ? `serait de <b>${F.pct(s('def')[t])}</b> en 2032, comme en 2027` : `passerait de ${F.pct(s('def')[1])} en 2027 à <b>${F.pct(s('def')[t])}</b> en 2032`}${F.iconeVal('def', s('def')[t], ref('def')[t])} (${F.pct(ref('def')[t])} sans changement). La <span class="mot" data-g="dette" tabindex="0">dette</span> atteindrait <b>${F.pct(s('debt')[t], 0)}</b>${F.iconeDette(s('debt')[t], ref('debt')[t], s('debt')[t - 1])} du PIB (${F.pct(ref('debt')[t], 0)}).</p>
+      <p>Le <span class="mot" data-g="deficit" tabindex="0">déficit</span> ${Math.abs(s('def')[1] - s('def')[t]) < 0.05 ? `serait de <b>${F.pct(s('def')[t])}</b> en 2032, comme en 2027` : `passerait de ${F.pct(s('def')[1])} en 2027 à <b>${F.pct(s('def')[t])}</b> en 2032`}${F.iconeVal('def', s('def')[t], ref('def')[t])} (${F.pct(ref('def')[t])} sans changement). La <span class="mot" data-g="dette" tabindex="0">dette</span> atteindrait <b>${F.pct(s('debt')[t], 0)}</b>${F.iconeDette(s('debt'), ref('debt')[t], t)} du PIB (${F.pct(ref('debt')[t], 0)}).</p>
       <table class="mini-t"><thead><tr><th>Solde 2032, Md€</th><th>${nomC}</th><th>Sans changement</th></tr></thead><tbody>
       ${['etat', 'ct', 'secu'].map(k => `<tr><td>${noms[k]}</td><td>${F.sgn(F.serie(id, 'sub.' + k + '.solde')[t], 0)}${F.iconeVal('solde', F.serie(id, 'sub.' + k + '.solde')[t], F.serie('ref', 'sub.' + k + '.solde')[t])}</td><td>${F.sgn(F.serie('ref', 'sub.' + k + '.solde')[t], 0)}</td></tr>`).join('')}</tbody></table>
       <p class="note" style="margin-top:12px">Ce qui compte le plus pour la dette : ${top('debt')}.</p></div>`;

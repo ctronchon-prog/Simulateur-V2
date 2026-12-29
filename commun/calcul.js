@@ -20,6 +20,7 @@ const GROUPES = { bas10: [0, 1], bas50: [0, 5], haut10: [9, 10] };
 const grp = (R, t, g) => { let n = 0, w = 0; for (let d = g[0]; d < g[1]; d++) { n += RDB[d] * R.dec[d][t]; w += RDB[d]; } return n / w; };
 // seulement ce que les pages lisent : ces résultats sont téléchargés par chaque visiteur
 const SERIES = ['y', 'u', 'dE', 'def', 'debt', 'infl', 'wsh', 'margin'];
+const CROIT = (() => { const y = E.baseline(E.defaultParams()).Yn, n = y.length; return y[n - 1] / y[n - 2] - 1; })(); // croissance de long terme de la France sans changement, prix compris
 function pack(R) {
   const o = {}; SERIES.forEach(k => o[k] = arr(R[k]));
   o.dec = R.dec.map(arr);
@@ -27,8 +28,8 @@ function pack(R) {
   o.size = {}; E.SIZES.forEach(s => o.size[s.id] = { va: arr(R.size[s.id].va), margin: arr(R.size[s.id].margin) });
   o.sec = {}; E.SECTORS.forEach(s => o.sec[s.id] = { va: arr(R.sec[s.id].va), emp: arr(R.sec[s.id].emp) });
   o.sub = {}; ['etat', 'ct', 'secu'].forEach(k => o.sub[k] = { solde: arr(R.sub[k].solde) });
-  // en fin de mandat : ce qu'il manque par an pour que la dette cesse de monter (Md€ : hausse de la dette sur un an, en part du PIB), prêts publics et entreprises achetées (points de PIB)
-  const t = YEARS.indexOf(2032); o.fin = { manque: Math.round((R.debt[t] - R.debt[t - 1]) / 100 * R.gdpN[t]), prets: r2(R.prets[t]), nat: r2(R.nat[t]) };
+  // en fin de mandat : ce qu'il manque par an pour que la dette cesse de monter (Md€ : déficit au-delà de celui qui stabilise la dette, avec la même croissance de long terme pour tous, sinon une poussée des prix d'une seule année le fausse), prêts publics et entreprises achetées (points de PIB)
+  const t = YEARS.indexOf(2032); o.fin = { manque: Math.round((R.def[t] - R.debt[t - 1] * CROIT / (1 + CROIT)) / 100 * R.gdpN[t]), prets: r2(R.prets[t]), nat: r2(R.nat[t]) };
   return o;
 }
 

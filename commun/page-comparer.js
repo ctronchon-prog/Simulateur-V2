@@ -95,7 +95,7 @@ function tableau() {
   let h = '<thead><tr><th>Question</th>' + ids.map(i => `<th class="${cl(i)}"><span class="m">${F.portrait(i)}</span>${F.QUI[i].nom}</th>`).join('') + '<th>Sans changement</th></tr></thead><tbody>';
   Q.forEach(x => { const best = meilleur(x);
     const neutre = F.estNeutre(x.k);
-    h += `<tr><th scope="row">${x.court}${neutre ? F.icone(x.k, 'neutre') : ''}</th>` + ids.map(i => { const vd = neutre ? null : x.k === 'debt' ? F.signeDette(v(x, i), refV(x), v(x, i, an - 1)) : F.signe(x.k, v(x, i), refV(x));
+    h += `<tr><th scope="row">${x.court}${neutre ? F.icone(x.k, 'neutre') : ''}</th>` + ids.map(i => { const vd = neutre ? null : x.k === 'debt' ? F.signeDette(serieQ(x, i), refV(x), F.A.indexOf(an)) : F.signe(x.k, v(x, i), refV(x));
       return `<td class="${i === best ? 'tete' : ''}${cl(i)}"><button data-q="${x.id}" data-i="${i}" aria-label="${x.court}, ${nom(i)} : ${fv(x, v(x, i))}${vd ? ', ' + F.VERDICTS[vd].toLowerCase() : ''}">${fv(x, v(x, i))}${F.icone(x.k, vd, { span: true })}</button></td>`; }).join('') + `<td class="ref">${fv(x, refV(x))}</td></tr>`; });
   $('#tableau').innerHTML = h + '</tbody>';
 }

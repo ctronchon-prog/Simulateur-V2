@@ -114,7 +114,7 @@ const fin = id => id === 'ref' ? R.reference.fin : prog(id).central.fin;
 const mdAn = x => md(Math.max(1, x)) + ' par an';
 function suiteDette(id) {
   const e = fin(id), r = fin('ref'), det = val(id, 'debt', 2032);
-  return (e.manque > 1 ? "Elle monterait encore : cette année-là, il manquerait " + mdAn(e.manque) + " pour arrêter la hausse, et davantage si ces économies freinaient l'activité (" + md(r.manque) + ' sans changement).' : "Elle ne monterait plus cette année-là (sans changement, il manquerait " + mdAn(r.manque) + ' pour arrêter la hausse).')
+  return (e.manque > 1 ? "Elle monterait encore : avec une croissance ordinaire, il manquerait au moins " + mdAn(e.manque) + ' pour arrêter la hausse (' + md(r.manque) + ' sans changement).' : "Elle cesserait de monter avec une croissance ordinaire (sans changement, il manquerait au moins " + mdAn(r.manque) + ').')
     + (e.nat >= 0.5 ? ' Dans cette dette, ' + fmt(e.nat, 0) + " points de PIB viennent d'entreprises achetées par l'État." : '')
     + (e.prets >= 0.5 ? ' Avec les prêts des banques publiques, en principe remboursés, elle serait de ' + pct(det + e.prets, 0) + '.' : '');
 }
@@ -342,7 +342,7 @@ const SIGNES = {
   u: { sens: -1, seuil: 0.05, t: "Le chômage prive des personnes de revenu et de travail, coûte des allocations et fait perdre des compétences quand il dure." },
   def: { sens: -1, seuil: 0.05, t: "Le déficit s'ajoute chaque année à la dette et coûte des intérêts. Au-delà de 3 % du PIB, la France enfreint la règle européenne." },
   debt: { sens: -1, seuil: 0.3, t: "Plus de dette, c'est plus d'intérêts à payer chaque année, moins de marge en cas de crise et plus de dépendance envers les prêteurs.",
-    n: "Cette dette serait plus basse que celle d'une France sans changement, mais elle continuerait de monter. Pas de bon signe tant que la hausse n'est pas arrêtée." },
+    n: "Cette dette serait plus basse que celle d'une France sans changement, mais elle monterait encore, cette année-là ou les suivantes. Pas de bon signe tant que la hausse n'est pas arrêtée." },
   infl: { cible: 2, seuil: 0.05, t: "La Banque centrale européenne vise 2 % par an. Au-dessus, la hausse des prix rogne le pouvoir d'achat ; nettement en dessous, l'économie risque de stagner. Bon signe quand l'inflation se rapproche de 2 %, mauvais signe quand elle s'en éloigne." },
   pa: { sens: 0, t: PA_NEUTRE },
   wsh: { sens: 0, t: "C'est un choix de partage. Plus de salaires, c'est plus de consommation ; plus de marges, c'est plus de moyens pour investir et verser des dividendes." },
@@ -388,9 +388,9 @@ function icone(k, vd, o) {
   return `<${tag}${o.span ? ' role="img"' : ' type="button"'} class="vd vd-${vd}" data-vd="${k}" data-vv="${vd}" aria-label="${lab}" title="${o.span ? lab : ''}"><svg viewBox="0 0 16 16" aria-hidden="true">${SVG_VD[vd]}</svg></${tag}>`;
 }
 const iconeVal = (k, v, ref, o) => icone(k, signe(k, v, ref), o);
-// la dette : avant = sa valeur l'année d'avant
-const signeDette = (v, ref, avant) => { const vd = signe('debt', v, ref); return vd === 'bon' && v > avant + 0.05 ? 'neutre' : vd; };
-const iconeDette = (v, ref, avant, o) => icone('debt', signeDette(v, ref, avant), o);
+// la dette (serie : ses valeurs, t : l'année) : pas de bon signe si elle monte encore cette année-là ou plus tard
+const signeDette = (serie, ref, t) => { const vd = signe('debt', serie[t], ref); return vd === 'bon' && serie.some((v, i) => i >= t && v > serie[i - 1] + 0.05) ? 'neutre' : vd; };
+const iconeDette = (serie, ref, t, o) => icone('debt', signeDette(serie, ref, t), o);
 const legendeSignes = () => `<p class="vd-legende"><span>${icone('y', 'bon', { span: true })} bon signe pour l'économie</span><span>${icone('debt', 'mauvais', { span: true })} mauvais signe</span><span>${icone('pa', 'neutre', { span: true })} ni bon ni mauvais</span><span class="vd-l2">Le bleu et le rouge disent seulement si ça monte ou si ça baisse. Touchez une icône pour savoir pourquoi.</span></p>`;
 const texteSigne = (k, vd) => { const s = SIGNES[k]; return s && VERDICTS[vd] ? '<b>' + (vd === 'neutre' && s.n ? 'Ni bon ni mauvais signe' : VERDICTS[vd]) + '</b>' + (vd === 'neutre' && s.n || s.t) : null; };
 const vdSt = document.createElement('style');

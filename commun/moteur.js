@@ -159,7 +159,7 @@ const PARAMS = [
   ['smicAll', "SMIC : effet sur l'emploi des allègements de cotisations qui gonflent avec lui (part)", 0.8, 0, 1, 0.05, 'Emploi', 0, 'Le barème des allègements est indexé sur le SMIC : sa hausse abaisse le coût des salaires voisins'],
   ['flex', "Flexion des taux d'activité", 0.3, 0, 0.7, 0.05, 'Emploi', 0, ''],
   ['rttProd', 'Durée du travail : gains de productivité horaire (part de la baisse compensée)', 0.4, 0, 0.8, 0.05, 'Emploi', 0, 'Évaluations des 35 heures : un tiers à la moitié'],
-  ['rttShare', 'Durée du travail : part de la baisse compensée par des embauches, à production donnée', 0.6, 0, 1, 0.05, 'Emploi', 0, "Le reste est absorbé par l'organisation du travail, qui réduit d'autant le surcoût des entreprises. 7 % d'heures en moins : environ 2,5 % d'emplois en plus, l'ordre de grandeur des 35 heures"],
+  ['rttShare', 'Durée du travail : part des heures perdues, une fois ces gains retirés, compensée par des embauches', 0.6, 0, 1, 0.05, 'Emploi', 0, "Le reste est absorbé par l'organisation du travail, qui réduit d'autant le surcoût des entreprises. 7 % d'heures en moins : environ 2,5 % d'emplois en plus, l'ordre de grandeur des 35 heures"],
   ['rttComp', 'Durée du travail : compensation salariale', 1.0, 0, 1, 0.1, 'Emploi', 0, '1 : salaire mensuel maintenu'],
   ['supplyDirect', "Part de l'offre supplémentaire qui trouve un emploi", 0.6, 0, 1, 0.05, 'Offre', 0, "Peu à peu (offV). La même dans toutes les lectures, sauf quand l'offre décide : voir supplyOff"],
   ['supplyOff', "Lecture offre : ce que cette part gagne en plus (1 : elle double)", 1, 0, 1, 0.05, 'Offre', 0, "Un an de retraite de plus : environ 0,4 % de PIB en dix ans au milieu, 0,6 % en lecture offre (OFCE : 0,5 ; I-MIP : 0,7)"],
@@ -216,7 +216,7 @@ const PARAMS = [
   ['ppbLoss', "Pôle public bancaire : pertes attendues, à la charge de l'État (% des financements)", 4, 0, 15, 0.5, 'Offre', 0, "Ordre de grandeur des pertes estimées sur les prêts garantis par l'État de 2020"],
   ['hrsOut', "Heures en plus : production supplémentaire par point d'heures", 0.8, 0, 1, 0.05, 'Emploi', 0, ''],
   ['hrsSpeed', 'Heures en plus : part des débouchés gagnée chaque année', 0.3, 0.1, 1, 0.05, 'Emploi', 0, 'La production supplémentaire ne se vend pas tout de suite : à 0,3, environ la moitié est écoulée au bout de deux ans, les quatre cinquièmes au bout de cinq'],
-  ['migrC', "Lecture demande : dépense d'un nouvel arrivant, par rapport à celle d'un habitant moyen", 1, 0, 1.5, 0.05, 'Lecture du long terme', 0, 'Consommation et logement. À 0, les nouveaux arrivants cherchent un emploi sans rien dépenser'],
+  ['migrC', "Lecture demande : dépense d'un nouvel arrivant, par rapport à celle d'un habitant moyen", 1, 0, 1.5, 0.05, 'Lecture du long terme', 0, "Consommation et logement, pour la part restée sans emploi (1 − supplyDirect) : la dépense des autres vient déjà de leurs salaires"],
   ['ppbCap', 'Pôle public bancaire : montant annuel au-delà duquel les bons projets se raréfient (Md€)', 150, 0, 300, 10, 'Offre', 0, "Chaque milliard de plus finance un peu moins d'investissement nouveau. 0 : pas de limite"],
   ['ppbDebt', 'Pôle public bancaire : part des financements comptée dans la dette publique (%)', 0, 0, 100, 10, 'Finances publiques', 0, "Les banques publiques existantes (Bpifrance, KfW en Allemagne) sont hors dette publique. Eurostat pourrait en juger autrement pour une banque qui prête sur ordre de l'État. Les prêts sont supposés remboursés en dix ans"],
   ['pbCap', 'Blocage des prix : montant que les marges des secteurs visés peuvent absorber (Md€)', 10, 0, 40, 1, 'Offre', 0, "Au-delà, l'État compense (sinon les rayons se vident). 0 : tout est pris sur les marges"],
@@ -398,7 +398,7 @@ const LEVERS = [
   { id: 'licenc', g: 'Travail et salaires', nom: 'Interdiction des licenciements : part des suppressions de postes empêchées', unit: '%', y: 0, min: 0, max: 95, step: 5, sens: 0, fx: (A, u) => { A.add('keepJ', u); A.add('ieff', -0.01 * u); A.add('attr', -0.02 * u); } },
   { id: 'salpriv', g: 'Travail et salaires', nom: 'Hausse des salaires du privé décidée ou négociée, au-delà du SMIC (choc de niveau)', unit: '%', y: 0, min: 0, max: 15, step: 0.5, sens: 0, fx: (A, u) => { A.add('wshock', u); } },
   { id: 'chom', g: 'Travail et salaires', nom: 'Assurance chômage, générosité', unit: 'Md€', y: 1, min: -15, max: 15, step: 0.5, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('presta', m, { secu: 1 }, { une: 1 }); A.hh(dc.jobs, m, 1); A.add('nairu', 0.04 * u); } },
-  { id: 'migr', g: 'Travail et salaires', nom: 'Solde migratoire', unit: 'milliers/an', y: 0, min: -200, max: 300, step: 10, sens: 0, cumul: 1, fx: (A, u, P, c) => { A.add('lfs', 0.0018 * u); A.spend('fonct', 0.006 * u * c.idx, { etat: .5, ct: .3, secu: .2 }, { mal: .2 }); A.add('G', 0.006 * u); A.add('cshock', (P.demLed || 0) * P.migrC * 0.0015 * u); } },
+  { id: 'migr', g: 'Travail et salaires', nom: 'Solde migratoire', unit: 'milliers/an', y: 0, min: -200, max: 300, step: 10, sens: 0, cumul: 1, fx: (A, u, P, c) => { A.add('lfs', 0.0018 * u); A.spend('fonct', 0.006 * u * c.idx, { etat: .5, ct: .3, secu: .2 }, { mal: .2 }); A.add('G', 0.006 * u); A.add('cshock', (P.demLed || 0) * P.migrC * (1 - P.supplyDirect) * 0.0015 * u); } },
   // Dépenses publiques
   { id: 'gjobs', g: 'Dépenses publiques', nom: 'Emplois publics', unit: 'milliers', y: 0.055, min: -500, max: 500, step: 10, sens: -1, fx: (A, u, P, c) => { const m = 0.055 * u * c.idx * c.r; A.spend('salaires', m, { etat: .5, ct: .3, secu: .2 }, { mal: .2 }); A.add('gjobs', u); A.add('G', m / c.idx); A.hh(dc.pubw, m * 0.62, 1); retour(A, m, P); } },
   { id: 'gpoint', g: 'Dépenses publiques', nom: "Point d'indice des fonctionnaires", unit: '%', y: 2.4, min: -5, max: 20, step: 0.5, sens: -1, fx: (A, u, P, c) => { const m = u * 2.4 * c.idx * c.r; A.spend('salaires', m, { etat: .45, ct: .3, secu: .25 }, { mal: .25 }); A.hh(dc.pubw, m * 0.62, 1); retour(A, m, P); } },
@@ -914,7 +914,7 @@ function simulate(P, B, I, opt) {
     const tfp = I.tfp[t] + P.educTfp * eduC * 0.35 - P.enPot / 10 * S.penSm + lam * P.verdoorn * S.y - P.tarTfp / 0.83 * tarE + I.tfpIA[t];
     // IA : seule la part du coût du travail économisé qui n'est ni gardée en marges ni payée à l'étranger fait baisser les prix
     const tfpP = tfp - Math.min(1, P.iaMarg + P.iaImp) * I.tfpIA[t], dprod = tfpP - S.tfpE;
-    const lfs = I.lfs[t], nairu = I.nairu[t], hrs = I.hrs[t], hrsC = hrs * (hrs < 0 ? P.rttShare : 1), dhrs = (I.hrs[t] - I.hrs[t - 1]) * (hrs < 0 ? P.rttShare : 1); // hrsC : heures qui pèsent sur le coût horaire, le reste de la baisse étant absorbé par l'organisation du travail
+    const lfs = I.lfs[t], nairu = I.nairu[t], hrs = I.hrs[t], hrsC = hrs * (hrs < 0 ? P.rttShare : 1), dhrs = (I.hrs[t] - I.hrs[t - 1]) * (hrs < 0 ? P.rttShare : 1); // hrsC : heures qui comptent pour le coût horaire, l'emploi et la capacité de production ; le reste d'une baisse est absorbé par l'organisation du travail
     const dpInd = I.pInd[t] - I.pInd[t - 1], dpE = (I.pE[t] - I.pE[t - 1]) + 0.01 * (I.pen[t] - I.pen[t - 1]);
     const ucLab = I.ucost[t] / (D.MSpriv * 1.3 * nom) * 100, ucLabPrev = I.ucost[t - 1] / (D.MSpriv * 1.3 * B.nom[t - 1]) * 100;
     const dUc = (ucLab - ucLabPrev) * 0.6;
@@ -943,13 +943,13 @@ function simulate(P, B, I, opt) {
     const iaNet = IA_DEC.map((sh, d) => sh * iaK * IA_W[d] * kf / 1000), iaBen = IA_DEC.map((sh, d) => sh * iaCov * Math.max(0, P.iaRepl * IA_W[d] * kf - benBase) / 1000);
     const iaBenFix = IA_DEC.map((sh, d) => (sh - dc.jobs[d]) * iaK * benBase / 1000); // l'allocation de base suit les personnes touchées, pas la répartition moyenne des emplois
     const dMSia = -sum(iaNet) / D.netfac, iaCost = -dMSia * 1.42, iaBenX = sum(iaBen);
-    const ystarPre = 0.33 * S.k + 0.67 * (lfs - nairu + hrs) + tfp + P.kpubElas * S.kpub + S.hyst; let unf = 0;
+    const ystarPre = 0.33 * S.k + 0.67 * (lfs - nairu + hrsC) + tfp + P.kpubElas * S.kpub + S.hyst; let unf = 0;
     let dcs = S.dcs, xSecDev = SECTORS.map(() => 0), y = S.y, ym = S.ym, c = S.c, ie = S.ie, ih = S.ih, x = S.x, e = S.e, w = S.w, p = S.p, pht = S.pht, dpi = 0, dw = 0, du = 0, dE = 0, margin = 0, eq = 0, dM = 0, dX = 0, dIe = 0, dIh = 0, hhD = [], rdbrTot = 0, dWages = 0, dPens = 0, dBen = 0, dCap = 0, dMixed = 0, dIR = 0, dIRA = 0, dIRR = 0, dCSG = 0, ePrivK = 0, lfK = 0, MSdev = 0, comp = 0, ystarNow = S.ystar, rdbA = 0, rdbR = 0, pD = [], ulcNow = 0, retK = 0, uK = 0, prodCyc = 0, pva = 0;
     // les faillites ne s'interdisent pas : leur part dans les suppressions de postes grandit quand les marges s'effondrent
     const kRet = Math.min(0.95, Math.max(0, I.keepJ[t] / 100)) * (1 - Math.min(0.9, P.licFail / 100 + P.licFailM * Math.max(0, D.margin0 - R.margin[t - 1]) / 100));
     for (let it = 0; it < 80; it++) {
       // Emploi
-      const eStar = ym - tfpJ * (1 - P.supplyDirect * 0.5) - P.rttShare * hrs - P.sigL * (1 - P.demSigL * lam) * (w - pht - tfpJ - hrsC);
+      const eStar = ym - tfpJ * (1 - P.supplyDirect * 0.5) - hrsC - P.sigL * (1 - P.demSigL * lam) * (w - pht - tfpJ - hrsC);
       e = S.e + P.lamE * (eStar - S.e);
       // interdiction des licenciements : une part des postes que les entreprises voudraient supprimer est gardée, puis s'efface par départs non remplacés
       uK = e / 100 * Epriv0 + jd; retK = 0;
@@ -982,7 +982,7 @@ function simulate(P, B, I, opt) {
       const dBenIdx = P.idxBen * D.Ben * nom * S.p / 100, dBenU = dUk(du, lfK, B, t) * P.benPerU / 1000 * nom / B.nom[1] * 0.75;
       dBen = dBenIdx + dBenU + iaBenX;
       dMixed = D.Mixed * nom * (ym + pht) / 100;
-      dCap = D.CapInc * nom * 0.7 * (y + pht) / 100 + 0.15 * lend * 0.01 * 1500 * nom * 0.3 + P.iaDiv * P.iaMarg * iaCost + P.divProf * margin / 100 * D.VAsnf * nom;
+      dCap = D.CapInc * nom * 0.7 * (y + pht) / 100 + 0.15 * lend * 0.01 * 1500 * nom * 0.3 + P.iaDiv * P.iaMarg * iaCost + P.divProf * (margin / 100 * D.VAsnf * nom - P.iaMarg * iaCost);
       // Impôt sur le revenu : progressivité (élasticité elasIR) sur la hausse réelle des revenus ; sur la part due aux prix, 1 si le barème est revalorisé, elasIR s'il est gelé.
       // Calculé dixième par dixième, puis pour les actifs et les retraités, selon la hausse du revenu de chacun.
       const eIRp = P.irIdx ? 1 : P.elasIR, irOf = (share, dev) => B.recI.ir[t] * share * (P.elasIR * (dev - p) + eIRp * p) / 100;
@@ -1097,7 +1097,7 @@ function simulate(P, B, I, opt) {
     const k = S.k * 0.93 + 0.07 * (ie + crIe / B.Ie[t] * 100) - I.kdes[t];
     const kpub = S.kpub * 0.97 + dIg / (0.9 * Yb) * 100 - I.kdes[t] * 0.5;
     const hyst = S.hyst + P.hyst * (y - S.ystar) * 0.5 + lam * P.demAbs * (y - S.ystar);
-    const ystar = 0.33 * k + 0.67 * (lfs - nairu + hrs) + tfp + P.kpubElas * kpub + hyst;
+    const ystar = 0.33 * k + 0.67 * (lfs - nairu + hrsC) + tfp + P.kpubElas * kpub + hyst;
     // ----- Résultats
     const Yr = Yb * (1 + y / 100);
     R.y[t] = y; R.gdpG[t] = (Yr / prev.Yr - 1) * 100; R.gdpN[t] = Yn; R.infl[t] = B.pi[t] + dpi; R.p[t] = p;
