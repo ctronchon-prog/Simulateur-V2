@@ -59,7 +59,7 @@ function reponse() {
   const series = ids.filter(i => i !== choisi).map(i => ({ nom: F.QUI[i].nom, data: serieQ(x, i), role: 'autre' }));
   if (choisi) series.push({ nom: F.QUI[choisi].nom, data: serieQ(x, choisi), role: 'focus' });
   series.push({ nom: 'Sans changement', data: serieQ(x, 'ref'), role: 'ref' });
-  F.courbes($('#g-tr'), { series, bande: choisi ? VIVANT.bande(choisi, x.k) : null, de: 2027, a: an === 2037 ? 2037 : 2032, unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), hauteur: 280, zero: !!x.ecart, signe: !!x.ecart });
+  F.courbes($('#g-tr'), { series, bande: choisi ? VIVANT.bande(choisi, x.k) : null, cadre: VIVANT.cadre(x.k, 2027, an === 2037 ? 2037 : 2032), de: 2027, a: an === 2037 ? 2037 : 2032, unite: x.unite === 'milliers' ? 'milliers' : x.unite, dec: dec(x), hauteur: 280, zero: !!x.ecart, signe: !!x.ecart });
   $('#alpha').onclick = () => { alpha = !alpha; reponse(); };
   if (choisi || echec) detail();
 }
