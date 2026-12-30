@@ -179,11 +179,11 @@ const PARAMS = [
   ['pessCost', 'Scénario pessimiste : dérive des coûts', 1.15, 1, 1.6, 0.05, 'Fourchettes', 0, ''],
   ['optYield', 'Scénario optimiste : part obtenue des recettes et économies', 1.10, 1, 1.4, 0.05, 'Fourchettes', 1, ''],
   ['optCost', 'Scénario optimiste : coûts', 0.95, 0.6, 1, 0.05, 'Fourchettes', 0, ''],
-  ['pessSupply', "Scénario pessimiste : effets d'offre obtenus", 0.5, 0, 1, 0.05, 'Fourchettes', 0, ''],
-  ['optSupply', "Scénario optimiste : effets d'offre obtenus", 1.25, 1, 2, 0.05, 'Fourchettes', 0, ''],
-  ['scenCompta', "Rendement des mesures : n'agit que sur les comptes publics", 1, 0, 1, 1, 'Fourchettes', 0, "Une recette qui rapporte moins que prévu, une économie qui fuit ou un surcoût ne changent pas ce que la mesure fait aux ménages et aux entreprises : seul le solde public en pâtit. Effets d'offre et réaction des marchés jouent contre le programme dans le scénario pessimiste, pour lui dans l'optimiste. 0 : ancienne façon, où une recette manquée restait dans la poche des contribuables", 1],
-  ['pessMkt', 'Scénario pessimiste : nervosité des marchés', 1.5, 1, 3, 0.1, 'Fourchettes', 0, ''],
-  ['optMkt', 'Scénario optimiste : nervosité des marchés', 0.75, 0.2, 1, 0.05, 'Fourchettes', 0, ''],
+  ['pessSupply', "Scénario pessimiste : effets d'offre obtenus", 1, 0, 1, 0.05, 'Fourchettes', 0, ''],
+  ['optSupply', "Scénario optimiste : effets d'offre obtenus", 1, 1, 2, 0.05, 'Fourchettes', 0, ''],
+  ['scenCompta', "Rendement des mesures : n'agit que sur les comptes publics", 1, 0, 1, 1, 'Fourchettes', 0, "Une recette qui rapporte moins que prévu, une économie qui fuit ou un surcoût ne changent pas ce que la mesure fait aux ménages et aux entreprises : seul le solde public en pâtit. Les effets d'offre et la nervosité des marchés restent les mêmes, sauf si on change leurs réglages ; une dette plus haute fait quand même monter les taux. 0 : ancienne façon, où une recette manquée restait dans la poche des contribuables", 1],
+  ['pessMkt', 'Scénario pessimiste : nervosité des marchés', 1, 1, 3, 0.1, 'Fourchettes', 0, ''],
+  ['optMkt', 'Scénario optimiste : nervosité des marchés', 1, 0.2, 1, 0.05, 'Fourchettes', 0, ''],
   ['euCap', 'Plafond européen de dépense primaire nette (%/an, valeur)', 1.2, 0, 4, 0.1, 'Europe', 0, "Seuil d'alerte, à ajuster selon la trajectoire négociée"],
   ['sanctionSpread', "Sanctions : hausse de l'écart de taux (pts)", 0.25, 0, 1, 0.05, 'Europe', 0, ''],
   ['sanctionFine', 'Sanctions : amende (% du PIB par an)', 0.1, 0, 0.5, 0.05, 'Europe', 0, ''],
@@ -820,13 +820,14 @@ function buildImpulses(P, B, prog, shocks, pilot, scen) {
         else info.a.fx(A, info.md * f * idx * ratio * sfA, info.x, P, { idx, sup: F.sup }); }
       return;
     }
-    let lev, val, r0 = null;
+    let lev, val, r0 = null, r0c = 1; // rendement propre à une mesure : dans ce scénario, et au centre
     const s0 = Math.max(1, (m.start || 2027) - 2026);
     if (m.custom) {
       const ch = CUSTOM_CH.find(c => c.id === m.canal); if (!ch) return;
       const eff = (m.eff || [50, 100, 100])[F.k] / 100; val = +m.montant || 0; if (!val) return;
-      if (ch.struct) { for (let t = 1; t < N; t++) { const f = phase(m, t); if (f) I[ch.struct][t] += (ch.neg ? -1 : 1) * val * eff * f; } return; }
-      lev = LEV[ch.lever]; if (ch.neg) val = -val; if (ch.div) val = val / ch.div; r0 = eff;
+      if (ch.struct) { const eff = (m.eff || [50, 100, 100])[F.cpt ? 1 : F.k] / 100; // effet sur l'économie, pas sur les comptes : le même dans tous les scénarios
+        for (let t = 1; t < N; t++) { const f = phase(m, t); if (f) I[ch.struct][t] += (ch.neg ? -1 : 1) * val * eff * f; } return; }
+      lev = LEV[ch.lever]; if (ch.neg) val = -val; if (ch.div) val = val / ch.div; r0 = eff; r0c = (m.eff || [50, 100, 100])[1] / 100;
     } else { lev = LEV[m.lever]; val = +m.value || 0; }
     if (!lev || !val) return;
     const capL = val > 0 ? plafond(lev.id, m) : null;
@@ -841,6 +842,7 @@ function buildImpulses(P, B, prog, shocks, pilot, scen) {
       const sf = r0 !== null ? r0 : (lev.sens ? (lev.sens * val > 0 ? F.good : F.bad) : 1);
       const A = acc(I, t);
       if (F.cpt && r0 === null) scenApply(A, F, sf, (Z2, r, sup) => lev.fx(Z2, u, P, { idx: B.Yn[t] / B.Yn[1], r: r * ratio, sup, cap: capL ? capL[t] : undefined }));
+      else if (F.cpt && r0c > 0) scenApply(A, F, sf / r0c, (Z2, r, sup) => lev.fx(Z2, u, P, { idx: B.Yn[t] / B.Yn[1], r: r * r0c * ratio, sup: sup * r0c, cap: capL ? capL[t] : undefined }));
       else lev.fx(A, u, P, { idx: B.Yn[t] / B.Yn[1], r: sf * ratio, sup: r0 !== null ? r0 : F.sup, cap: capL ? capL[t] : undefined });
     }
   });

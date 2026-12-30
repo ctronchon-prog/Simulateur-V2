@@ -54,6 +54,16 @@ test('mesures durables et exceptionnelles : même règle pour tous les candidats
   assert.ok(date[an(2035)] > 0); assert.equal(date[an(2036)], 0);
 });
 
+test('le curseur « mesures » ne touche que les comptes publics', () => {
+  // mêmes impulsions sur l'économie (revenus, prix, travail, investissement, marchés) dans les trois scénarios ; seules les recettes et les dépenses publiques changent
+  const P = E.defaultParams(), B = E.baseline(P), COMPTES = ['rev', 'recI', 'depN', 'sub', 'br', 'spend'];
+  PROGS.forEach(p => { const imp = s => E.buildImpulses(P, B, { measures: p.measures }, [], null, s), C0 = imp('central');
+    const compter = Object.keys(C0).filter(k => k !== 'bar' && Array.isArray(C0[k]) || ArrayBuffer.isView(C0[k]));
+    ['pess', 'opt'].forEach(s => { const X = imp(s);
+      const ecart = compter.filter(k => { const a = C0[k].flatMap ? C0[k].flatMap(v => typeof v === 'number' ? [v] : Array.from(v)) : Array.from(C0[k]), b = X[k].flatMap ? X[k].flatMap(v => typeof v === 'number' ? [v] : Array.from(v)) : Array.from(X[k]); return a.some((v, i) => Math.abs(v - b[i]) > 1e-9); });
+      assert.deepEqual(ecart.filter(k => !COMPTES.includes(k)), [], p.id + ' ' + s); }); });
+});
+
 test('aucune valeur absente ou infinie dans les résultats', () => {
   const vide = []; const voir = (o, ch) => { if (o === null) vide.push(ch); else if (typeof o === 'object') Object.keys(o).forEach(k => voir(o[k], ch + '.' + k)); };
   voir(RES, 'RESULTATS'); voir(CUR, 'CURSEURS'); assert.deepEqual(vide, []); // JSON écrit null à la place de NaN et de l'infini
