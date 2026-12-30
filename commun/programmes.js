@@ -2,7 +2,10 @@
    LFI, RN et les exemples sont repris de la maquette publiée le 11 novembre 2026 ; Philippe et Lisnard ont été ajoutés le 16 novembre 2026, Villepin le 21 novembre 2026, Glucksmann le 7 décembre 2026, Roussel le 10 décembre 2026,
    le pseudo-programme tiré du rapport de l'Institut Avant-garde le 26 novembre 2026.
    flou : milliards par an d'économies ou de recettes annoncés sans mécanisme. Même critère pour tous : le candidat annonce un total, sans dire quelle règle change ni qui y perd.
-   La lutte contre la fraude n'en fait pas partie : son rendement incertain est déjà dans la fourchette. */
+   La lutte contre la fraude n'en fait pas partie : son rendement incertain est déjà dans la fourchette.
+   exception : true pour une mesure exceptionnelle, qui n'est pas reconduite. Même critère pour tous : une enveloppe ou une quantité fixée pour le mandat (« 200 Md€ sur le quinquennat », « un million de voitures »),
+   une mesure de crise, un impôt d'une seule année, un achat. Elle s'arrête à la date annoncée (end), sinon fin 2032, avec le mandat (règle appliquée par le moteur, voir phase).
+   Une dépense annoncée par an, une règle, un impôt, un salaire ou des postes sont durables : rien à écrire. exception : false le confirme quand l'intitulé peut faire douter ; tests/donnees.test.js l'exige. */
 (function (root) {
 'use strict';
 const E = root.ENGINE || require('./moteur.js');
@@ -46,7 +49,7 @@ const lfiProg = () => {
     { lever: 'pens', value: 4, start: 2028, ramp: 4, nom: '40 annuités, fin de la décote, pension minimale au SMIC, minimum vieillesse relevé', src: 'e' },
     { lever: 'hours', value: -3, start: 2028, ramp: 3, nom: '35 heures effectives, 32 heures pour les métiers pénibles, sixième semaine de congés', src: 'e' },
     { lever: 'gjobs', value: 300, start: 2028, ramp: 4, nom: "Garantie d'emploi pour les chômeurs de longue durée", src: 'e' },
-    { lever: 'gjobs', value: 200, start: 2028, ramp: 5, nom: 'Recrutements dans les services publics sur le mandat', src: 'e' },
+    { lever: 'gjobs', value: 200, start: 2028, ramp: 5, exception: false, nom: 'Recrutements dans les services publics sur le mandat', src: 'e' },
     { lever: 'benlow', value: 15, start: 2028, ramp: 3, nom: "Garantie d'autonomie étendue à tous, hausse des minima sociaux", src: 'e' },
     { lever: 'sante', value: 12, start: 2028, ramp: 4, nom: '100 % Sécu, zéro reste à charge, arrêts maladie sans carence', src: 'e' },
     { custom: 1, canal: 'c_fraude', montant: 8, eff: [50, 100, 110], start: 2028, ramp: 4, nom: 'Lutte contre la fraude fiscale, montée en charge', src: 'e' },
@@ -59,7 +62,7 @@ const rnProg = () => {
   return { id: 'rn', name: 'RN · Le Pen (extrapolation)', desc: RN_DESC, measures: [
     { sec: 'Plan du 6 octobre 2026 : impôts', lever: 'accise', value: -12.2, start: 2027, ramp: 1, nom: "TVA à 5,5 % sur l'énergie et les carburants", src: 'c' },
     { lever: 'tvar', value: -0.85, chiffre: 3.5, start: 2027, ramp: 1, nom: 'TVA nulle sur cent produits essentiels', src: 'c' },
-    { lever: 'accise', value: -3.9, start: 2027, end: 2027, ramp: 1, nom: 'Taxe sur les carburants ramenée à son niveau de 2017 (comptée par le RN en 2027 seulement)', src: 'c' },
+    { lever: 'accise', value: -3.9, start: 2027, exception: true, end: 2027, ramp: 1, nom: 'Taxe sur les carburants ramenée à son niveau de 2017 (comptée par le RN en 2027 seulement)', src: 'c' },
     { lever: 'ir', value: -2, start: 2027, ramp: 1, nom: "Impôt sur le revenu supprimé avant 30 ans, jusqu'à 4 SMIC", src: 'c' },
     { lever: 'ir', value: -10.4, start: 2027, ramp: 1, nom: "Autres baisses pour les ménages : part fiscale dès le deuxième enfant, successions, donations, veufs (solde de l'enveloppe de 32 Md€)", src: 'c' },
     { lever: 'isf', value: 4, start: 2027, ramp: 1, nom: "Impôt sur la fortune financière à la place de l'IFI", src: 'c' },
@@ -68,7 +71,7 @@ const rnProg = () => {
     { lever: 'subv', value: 3.9, start: 2027, ramp: 1, nom: "Autres allègements aux entreprises (solde de l'enveloppe de 21 Md€)", src: 'c' },
     { lever: 'subv', value: -9.9, start: 2027, ramp: 1, flou: 9.9, nom: 'Aides et niches des entreprises supprimées (solde du poste)', src: 'c' },
     { lever: 'isge', value: 5.6, start: 2027, ramp: 1, nom: "Grands groupes : impôt assis sur le chiffre d'affaires et surtaxes, net", src: 'c' },
-    { custom: 1, canal: 'c_revfin', montant: 11.35, eff: c, start: 2027, end: 2027, ramp: 1, p27: 1, was: "Taxe exceptionnelle sur les rachats d'actions (2027)", nom: "Taxe exceptionnelle sur les rachats d'actions (2027, année pleine)", src: 'c' },
+    { custom: 1, canal: 'c_revfin', montant: 11.35, eff: c, start: 2027, exception: true, end: 2027, ramp: 1, p27: 1, was: "Taxe exceptionnelle sur les rachats d'actions (2027)", nom: "Taxe exceptionnelle sur les rachats d'actions (2027, année pleine)", src: 'c' },
     { sec: 'Plan du 6 octobre 2026 : économies', lever: 'benlow', value: -12.2, start: 2028, ramp: 3, was: 'Priorité nationale : prestations de solidarité réservées', nom: 'Priorité nationale : prestations de solidarité réservées (après révision constitutionnelle)', src: 'c' },
     { lever: 'benfam', value: -5.9, start: 2028, ramp: 3, was: 'Priorité nationale : allocations familiales réservées aux foyers dont un parent est français', nom: 'Priorité nationale : allocations familiales réservées aux foyers dont un parent est français (après révision constitutionnelle)', src: 'c' },
     { lever: 'cotall', value: 1, start: 2027, ramp: 1, nom: "Taxe à l'embauche de salariés extra-européens", src: 'c' },
@@ -97,7 +100,7 @@ const rnProg = () => {
 };
 const PHILIPPE_DESC = "Extrapolation, pas un chiffrage officiel. Édouard Philippe n'a pas publié de chiffrage mesure par mesure. Il donne une cible (déficit ramené de plus de 5 % à 2 % du PIB en cinq ans) et une clé de partage de l'effort : moitié sur les dépenses sociales, un quart sur l'État et les collectivités, un quart attendu de la croissance. La maquette traduit cette clé en enveloppes : 3 points de PIB, soit 47 Md€ sur le social et 23,5 Md€ sur l'État et les collectivités. Elle y place d'abord les mesures annoncées, puis complète jusqu'au total par des lignes « solde de l'enveloppe ». Le quart attendu de la croissance n'est pas saisi : c'est au modèle de dire s'il arrive. Vérification du 18 novembre 2026 : 50 Md€ d'impôts de production et d'aides dès la première année, comme annoncé (« 250 milliards pour un quinquennat ») ; cela suppose de compenser vite les collectivités. 250 000 postes : un tiers des départs à la retraite fait plutôt 225 000 en cinq ans.";
 const philippeProg = () => ({ id: 'philippe', name: 'Philippe · Horizons (extrapolation)', desc: PHILIPPE_DESC, measures: [
-  { sec: 'Entreprises et travail', lever: 'prodtax', value: -50, start: 2027, ramp: 1, was: 'Impôts de production : 50 Md€ de baisse sur cinq ans', nom: 'Impôts de production : 50 Md€ de baisse par an dès la première année (250 Md€ sur le quinquennat)', src: 'c' },
+  { sec: 'Entreprises et travail', lever: 'prodtax', value: -50, start: 2027, ramp: 1, exception: false, was: 'Impôts de production : 50 Md€ de baisse sur cinq ans', nom: 'Impôts de production : 50 Md€ de baisse par an dès la première année (250 Md€ sur le quinquennat)', src: 'c' },
   { lever: 'subv', value: -50, start: 2027, ramp: 1, was: 'Aides publiques aux entreprises : 50 Md€ supprimés en contrepartie', flou: 50, nom: 'Aides publiques aux entreprises : 50 Md€ supprimés en contrepartie, dès la première année', src: 'c' },
   { lever: 'hours', value: 1.5, start: 2028, ramp: 3, nom: "Temps de travail fixé par accord d'entreprise : deux heures de plus par semaine pour un quart environ des salariés", src: 'e' },
   { lever: 'cotsal', value: -2, start: 2028, ramp: 3, nom: 'Heures au-delà de 35 heures exonérées de cotisations salariales', src: 'e' },
@@ -162,20 +165,20 @@ const villepinProg = () => ({ id: 'villepin', name: 'Villepin · La France human
   { custom: 1, canal: 'c_revent', montant: 0.5, eff: [50, 100, 120], start: 2029, ramp: 3, nom: "CSG sur les tokens d'IA consommés par les entreprises (n° 159)", src: 'e' },
   { sec: 'Énergie et climat', lever: 'accise', value: 12, start: 2028, ramp: 5, nom: "Prix du carbone : gaz porté au moins au prix de l'électricité ; carburant entre 1,75 € et 2,50 € le litre (n° 4)", src: 'e' },
   { lever: 'prixbloc', value: 6, start: 2028, ramp: 2, nom: 'Électricité au coût de production du parc pour 95 % des factures, ménages et industrie ; fin des CEE (n° 116, 236)', src: 'e' },
-  { lever: 'ipub', value: 22.5, start: 2028, ramp: 5, nom: "Budget de décarbonation et d'adaptation : +4,5 Md€ chaque année, sur le mandat (n° 8)", src: 'c' },
+  { lever: 'ipub', value: 22.5, start: 2028, ramp: 5, exception: false, nom: "Budget de décarbonation et d'adaptation : +4,5 Md€ chaque année, sur le mandat (n° 8)", src: 'c' },
   { sec: "Dépenses de l'État et des services publics", lever: 'gpoint', value: 12, start: 2028, ramp: 10, nom: "Point d'indice réindexé sur l'inflation, effectifs stabilisés (n° 63)", src: 'm' },
   { lever: 'educ', value: 5, start: 2028, ramp: 5, nom: "Métiers de l'enseignement revalorisés d'au moins 10 % (n° 189)", src: 'm' },
   { lever: 'educ', value: 3, start: 2028, ramp: 10, nom: "Budget de l'éducation sanctuarisé : dépense par élève +20 % en dix ans (n° 188)", src: 'm' },
   { lever: 'educ', value: 5, start: 2028, ramp: 5, nom: 'Recherche et universités : +5 Md€ par an en fin de mandat (n° 206, 210, 211)', src: 'c' },
   { lever: 'def', value: 38, start: 2031, ramp: 6, nom: 'Défense portée à 3,5 % du PIB (programmation 2031-2036) (n° 50)', src: 'm' },
-  { lever: 'gfonct', value: 3, start: 2028, ramp: 1, nom: "Violences faites aux femmes et aux enfants : 3 Md€ par an jusqu'en 2032 (n° 68)", end: 2032, src: 'c' },
+  { lever: 'gfonct', value: 3, start: 2028, ramp: 1, nom: "Violences faites aux femmes et aux enfants : 3 Md€ par an jusqu'en 2032 (n° 68)", exception: true, src: 'c' },
   { lever: 'horsdem', value: 10, start: 2028, ramp: 5, nom: 'Aide publique au développement portée à 0,7 % du PIB (n° 101)', src: 'm' },
   { lever: 'gfonct', value: 5, start: 2028, ramp: 3, nom: 'Autres mesures hors liste économique : justice, 15 000 places éducatives fermées, sécurité, culture', src: 'e' },
   { sec: 'Protection sociale', lever: 'horsdem', value: 15, start: 2029, ramp: 3, nom: 'Retraite : capitalisation publique, 15 Md€ par an versés sur des comptes individuels (n° 162)', src: 'c' },
-  { lever: 'sante', value: 3.5, start: 2028, ramp: 5, nom: 'Prévention : dépenses en hausse de 50 % sur le mandat (n° 124)', src: 'm' },
+  { lever: 'sante', value: 3.5, start: 2028, ramp: 5, exception: false, nom: 'Prévention : dépenses en hausse de 50 % sur le mandat (n° 124)', src: 'm' },
   { lever: 'sante', value: 3, start: 2029, ramp: 1, nom: 'Reste à charge plafonné selon le revenu (n° 126)', src: 'e' },
   { lever: 'sante', value: 1.5, start: 2028, ramp: 10, nom: 'EHPAD : 100 000 places en dix ans, fonctionnement (n° 151)', src: 'e' },
-  { lever: 'ipub', value: 1, start: 2028, ramp: 1, nom: 'EHPAD : 100 000 places en dix ans, construction (part publique) (n° 151)', src: 'e' },
+  { lever: 'ipub', value: 1, start: 2028, ramp: 1, exception: true, end: 2037, nom: 'EHPAD : 100 000 places en dix ans, construction (part publique) (n° 151)', src: 'e' },
   { lever: 'benlow', value: 3.4, start: 2028, ramp: 3, nom: "Pauvreté : 30 000 places d'hébergement, insertion, jeunes sortis de l'ASE, compensation du handicap (n° 133, 134, 136, 138)", src: 'e' },
   { lever: 'benlow', value: 1, start: 2028, ramp: 3, nom: "Bourses d'autonomie de 400 € par mois, remboursables plus tard (n° 147)", src: 'e' },
   { lever: 'gjobs', value: 40, chiffre: 1.2, start: 2028, ramp: 3, nom: "Garantie d'emploi ou de formation pour les 18-25 ans (n° 148)", src: 'e' },
@@ -186,31 +189,31 @@ const villepinProg = () => ({ id: 'villepin', name: 'Villepin · La France human
   { lever: 'gfonct', value: 5.2, start: 2028, ramp: 5, nom: "Associations : 2,5 % du budget de l'État, chèque de 30 € par contribuable (n° 167, 168)", src: 'm' },
   { lever: 'gjobs', value: 150, chiffre: 3.8, start: 2028, ramp: 3, nom: '150 000 emplois associatifs au SMIC (n° 170)', src: 'm' },
   { sec: 'Logement, transports, territoires', lever: 'ipub', value: 3, start: 2028, ramp: 3, nom: 'Logement : 500 000 logements par an dont 100 000 sociaux, part publique (n° 107, 108)', src: 'e' },
-  { lever: 'ipub', value: 1.5, start: 2028, ramp: 1, end: 2035, nom: 'Bâtiments publics accessibles en 2029, tous en 2035 (n° 139)', src: 'e' },
-  { lever: 'benlow', value: 2.6, start: 2028, ramp: 1, end: 2032, nom: 'Un million de voitures électriques en leasing social sur le mandat ; cartes-mobilité de 100 € (n° 112, 114)', src: 'm' },
+  { lever: 'ipub', value: 1.5, start: 2028, ramp: 1, exception: true, end: 2035, nom: 'Bâtiments publics accessibles en 2029, tous en 2035 (n° 139)', src: 'e' },
+  { lever: 'benlow', value: 2.6, start: 2028, ramp: 1, exception: true, nom: 'Un million de voitures électriques en leasing social sur le mandat ; cartes-mobilité de 100 € (n° 112, 114)', src: 'm' },
   { lever: 'gfonct', value: 1, start: 2028, ramp: 3, nom: 'Desserte quotidienne à prix unique au kilomètre (n° 113)', src: 'e' },
   { sec: 'Agriculture et industrie', lever: 'subv', value: 1.5, start: 2028, ramp: 1, nom: "Transformation de l'agriculture : 1,5 Md€ de plus par an (n° 222)", src: 'c' },
   { lever: 'benlow', value: 1.5, start: 2028, ramp: 3, nom: 'Exploitations familiales : revenu minimum garanti (n° 223)', src: 'e' },
   { lever: 'subv', value: 0.5, start: 2028, ramp: 2, nom: 'Contrats de réindustrialisation dans 100 territoires (n° 234)', src: 'e' },
-  { sec: 'Hors budget', lever: 'ppb', value: 20, start: 2028, ramp: 2, end: 2032, nom: "Fonds France : 100 Md€ investis dans l'économie réelle sur le mandat, dont foncières industrielles et fonds agricole (n° 186, 225, 232, 233)", src: 'c' },
+  { sec: 'Hors budget', lever: 'ppb', value: 20, start: 2028, ramp: 2, exception: true, nom: "Fonds France : 100 Md€ investis dans l'économie réelle sur le mandat, dont foncières industrielles et fonds agricole (n° 186, 225, 232, 233)", src: 'c' },
   { lever: 'ppb', value: 10, start: 2029, ramp: 3, nom: 'Banque publique du logement : prêts aux primo-accédants (n° 110)', src: 'e' }
 ] });
 const GLUCKSMANN_DESC = "Extrapolation, pas un chiffrage officiel. Raphaël Glucksmann (Place publique, candidat du PS) publie son programme 2027 par livrets : seul le premier, « Révolution écologique » (9 novembre 2026), est paru. La maquette le complète par ses mesures de campagne, son livre « Nous avons encore envie » (mai 2026) et le projet de Place publique (Acte I, juin 2025), d'après la compilation de WikiGlucksmann (3 décembre 2026). Le candidat chiffre cinq choses : 200 Md€ d'investissements publics sur le quinquennat, une contribution unique de 5 % sur les patrimoines de plus de 100 M€ (50 Md€), 15 Md€ pris sur les plus gros héritages pour baisser la CSG des salariés, le leasing social (6 Md€) et le chèque énergie (500 € pour 6 millions de familles, 200 € pour 10 millions). Le reste reçoit un ordre de grandeur de la maquette. Les 200 Md€ sont comptés en entier dans les comptes publics français : le grand emprunt européen qui doit en financer une partie n'existe pas encore. Mesures d'urgence dès juillet 2027, le reste avec la première loi de finances (2028).";
 const glucksmannProg = () => ({ id: 'glucksmann', name: 'Glucksmann · Place publique (extrapolation)', desc: GLUCKSMANN_DESC, measures: [
-  { sec: "Révolution écologique : 200 Md€ d'investissements publics sur le quinquennat", lever: 'ipub', value: 29.5, start: 2027, ramp: 2, end: 2032, nom: "Renouvelables, réseaux, rail, covoiturage, parc nucléaire, industrie verte, adaptation et droit à la fraîcheur (solde de l'enveloppe de 200 Md€, après les lignes ci-dessous)", src: 'c' },
-  { lever: 'ipub', value: 6, start: 2027, ramp: 2, end: 2032, nom: 'Rénovation de 4 000 écoles et de 2 800 collèges et lycées par an (part de l\'enveloppe)', src: 'm' },
-  { lever: 'benlow', value: 1.15, start: 2027, ramp: 1, end: 2032, nom: "Leasing social : un million de voitures électriques à 100 € par mois, dont 100 000 tout de suite pour les soignants en zone rurale (6 Md€ selon le candidat)", src: 'c' },
-  { lever: 'ipub', value: 1.2, start: 2027, ramp: 2, end: 2032, nom: "Un million de pompes à chaleur à 1 € par jour (part de l'enveloppe)", src: 'm' },
-  { lever: 'ipub', value: 1, start: 2027, end: 2027, ramp: 1, p27: 1, nom: "Sécurité civile contre les canicules et les incendies : 1 Md€ dès juin 2027 (part de l'enveloppe)", src: 'c' },
+  { sec: "Révolution écologique : 200 Md€ d'investissements publics sur le quinquennat", lever: 'ipub', value: 29.5, start: 2027, ramp: 2, exception: true, nom: "Renouvelables, réseaux, rail, covoiturage, parc nucléaire, industrie verte, adaptation et droit à la fraîcheur (solde de l'enveloppe de 200 Md€, après les lignes ci-dessous)", src: 'c' },
+  { lever: 'ipub', value: 6, start: 2027, ramp: 2, exception: true, nom: 'Rénovation de 4 000 écoles et de 2 800 collèges et lycées par an (part de l\'enveloppe)', src: 'm' },
+  { lever: 'benlow', value: 1.15, start: 2027, ramp: 1, exception: true, nom: "Leasing social : un million de voitures électriques à 100 € par mois, dont 100 000 tout de suite pour les soignants en zone rurale (6 Md€ selon le candidat)", src: 'c' },
+  { lever: 'ipub', value: 1.2, start: 2027, ramp: 2, exception: true, nom: "Un million de pompes à chaleur à 1 € par jour (part de l'enveloppe)", src: 'm' },
+  { lever: 'ipub', value: 1, start: 2027, exception: true, end: 2027, ramp: 1, p27: 1, nom: "Sécurité civile contre les canicules et les incendies : 1 Md€ dès juin 2027 (part de l'enveloppe)", src: 'c' },
   { sec: "Pouvoir d'achat", lever: 'smic', value: 6.8, start: 2027, ramp: 1, nom: 'SMIC : +100 € nets tout de suite (+6,8 % sur 1 478 €) ; avec la baisse de CSG, 190 € de plus, soit environ 1 700 € nets', src: 'm' },
   { ass: 'a_sal', lo: 0, hi: 3000, marg: 0, taux: -6, chiffre: 15, start: 2027, ramp: 1, nom: 'CSG des salariés baissée et rendue progressive : +86 € nets par mois au SMIC, +100 € à 2 000 €, financée par les héritages (15 Md€)', src: 'c' },
-  { lever: 'benlow', value: 3, start: 2027, end: 2027, ramp: 1, p27: 1, nom: "Chèque énergie exceptionnel : 500 € pour 6 millions de familles, dès l'élection", src: 'c' },
-  { ass: 'v_adultes', lo: 1600, hi: 2800, taux: 17, chiffre: 2, start: 2027, end: 2027, ramp: 1, p27: 1, nom: 'Chèque énergie exceptionnel : 200 € pour 10 millions de familles des classes moyennes', src: 'c' },
-  { lever: 'prixbloc', value: 9, start: 2027, end: 2028, ramp: 1, nom: 'Marges du raffinage et de la distribution encadrées : −20 centimes par litre à la pompe (mesure de crise, comptée en 2027 et 2028)', src: 'm' },
+  { lever: 'benlow', value: 3, start: 2027, exception: true, end: 2027, ramp: 1, p27: 1, nom: "Chèque énergie exceptionnel : 500 € pour 6 millions de familles, dès l'élection", src: 'c' },
+  { ass: 'v_adultes', lo: 1600, hi: 2800, taux: 17, chiffre: 2, start: 2027, exception: true, end: 2027, ramp: 1, p27: 1, nom: 'Chèque énergie exceptionnel : 200 € pour 10 millions de familles des classes moyennes', src: 'c' },
+  { lever: 'prixbloc', value: 9, start: 2027, exception: true, end: 2028, ramp: 1, nom: 'Marges du raffinage et de la distribution encadrées : −20 centimes par litre à la pompe (mesure de crise, comptée en 2027 et 2028)', src: 'm' },
   { ass: 'v_jeunes', taux: 25, chiffre: 1.5, start: 2028, ramp: 1, nom: 'Pass mobilité à 1 € par jour pour les moins de 25 ans', src: 'm' },
-  { sec: 'Prélèvements', ass: 'a_pat', lo: 100, hi: null, marg: 0, taux: 5, chiffre: 50, start: 2028, end: 2028, ramp: 1, nom: "Contribution exceptionnelle pour l'investissement climatique : 5 % des patrimoines de plus de 100 M€, une seule année (50 Md€)", src: 'c' },
+  { sec: 'Prélèvements', ass: 'a_pat', lo: 100, hi: null, marg: 0, taux: 5, chiffre: 50, start: 2028, exception: true, end: 2028, ramp: 1, nom: "Contribution exceptionnelle pour l'investissement climatique : 5 % des patrimoines de plus de 100 M€, une seule année (50 Md€)", src: 'c' },
   { ass: 'a_succ', lo: 2000, hi: null, marg: 1, taux: 30, chiffre: 15, start: 2028, ramp: 2, nom: 'Héritages de plus de 2 M€ davantage taxés, le 1 % des plus grosses successions (15 Md€ ; droits payés dans les six mois du décès : moitié en 2028)', src: 'c' },
-  { lever: 'isge', value: 5, start: 2027, end: 2028, ramp: 1, p27: 1, nom: 'Superprofits du pétrole et du gaz taxés, au niveau européen ou à défaut en France ; finance les chèques énergie (comptée en 2027 et 2028)', src: 'm' },
+  { lever: 'isge', value: 5, start: 2027, exception: true, end: 2028, ramp: 1, p27: 1, nom: 'Superprofits du pétrole et du gaz taxés, au niveau européen ou à défaut en France ; finance les chèques énergie (comptée en 2027 et 2028)', src: 'm' },
   { lever: 'accise', value: 0.8, start: 2027, ramp: 1, nom: 'Fin de l\'exonération de taxe sur le kérosène des vols intérieurs, dans les 100 premiers jours', src: 'e' },
   { custom: 1, canal: 'c_revmen', montant: 1.5, eff: [75, 100, 110], start: 2028, ramp: 1, nom: "Taxe sur les billets d'avion relevée, jets privés, yachts et consommation ostentatoire taxés", src: 'e' },
   { lever: 'isge', value: 3, start: 2028, ramp: 2, nom: "Multinationales qui échappent à l'impôt, taxe « Amazon » et taxe sur les géants du numérique relevée", src: 'e' },
@@ -262,19 +265,19 @@ const rousselProg = () => ({ id: 'roussel', name: 'Roussel · PCF (extrapolation
   { sec: 'Énergie', lever: 'accise', value: -7, start: 2027, ramp: 1, nom: 'TVA sur les carburants de 20 % à 5,5 % (−30 centimes par litre selon le candidat ; taux réduit non prévu par la directive européenne)', src: 'c' },
   { lever: 'accise', value: -6.5, start: 2027, ramp: 1, nom: "TVA sur le gaz et l'électricité à 5,5 %", src: 'c' },
   { lever: 'prixbloc', value: 4, start: 2027, ramp: 1, nom: "Certificats d'économie d'énergie supprimés sur l'essence (−15 centimes par litre selon le candidat) : moins d'argent pour les travaux d'économies d'énergie", src: 'm' },
-  { sec: 'Nationalisations', lever: 'natio', value: 178, start: 2028, end: 2028, ramp: 1, nom: "TotalEnergies nationalisée (et Rubis) : 178 Md€ payés en obligations d'État indexées sur le Livret A, petits porteurs indemnisés sans perte", src: 'm' },
+  { sec: 'Nationalisations', lever: 'natio', value: 178, start: 2028, exception: true, end: 2028, ramp: 1, nom: "TotalEnergies nationalisée (et Rubis) : 178 Md€ payés en obligations d'État indexées sur le Livret A, petits porteurs indemnisés sans perte", src: 'm' },
   { custom: 1, canal: 'c_revfin', montant: 4, eff: [0, 100, 125], start: 2028, ramp: 1, nom: "Dividendes de TotalEnergies perçus par l'État (≈ 7,5 Md€), moins les intérêts des obligations (≈ 3,5 Md€) ; à zéro si les marges sur les carburants baissent", src: 'e' },
-  { lever: 'natio', value: 40, start: 2028, end: 2028, ramp: 1, nom: "Pôle public de l'énergie : rachat du capital d'Engie que l'État ne détient pas", src: 'e' },
+  { lever: 'natio', value: 40, start: 2028, exception: true, end: 2028, ramp: 1, nom: "Pôle public de l'énergie : rachat du capital d'Engie que l'État ne détient pas", src: 'e' },
   { custom: 1, canal: 'c_revfin', montant: 1.8, eff: [50, 100, 110], start: 2028, ramp: 1, nom: "Dividendes d'Engie perçus par l'État, moins les intérêts des obligations", src: 'e' },
   { sec: 'Logement, industrie, crédit', lever: 'ipub', value: 4, start: 2028, ramp: 3, nom: '200 000 logements sociaux par an : aides publiques (subventions, TVA réduite, taxe foncière)', src: 'm' },
   { lever: 'ppb', value: 15, start: 2028, ramp: 3, nom: '200 000 logements sociaux par an : prêts sur fonds d\'épargne (Livret A) aux bailleurs', src: 'e' },
-  { lever: 'ipub', value: 21, start: 2028, ramp: 3, nom: 'Anah portée à 25 Md€ par an (+21) : un million de rénovations complètes et deux millions de pompes à chaleur par an', src: 'c' },
-  { lever: 'benlow', value: 2, start: 2028, ramp: 2, nom: "Voitures électriques fabriquées en France : jusqu'à 10 000 € d'aide, leasing social d'un million de véhicules", src: 'e' },
+  { lever: 'ipub', value: 21, start: 2028, ramp: 3, exception: false, nom: 'Anah portée à 25 Md€ par an (+21) : un million de rénovations complètes et deux millions de pompes à chaleur par an', src: 'c' },
+  { lever: 'benlow', value: 2, start: 2028, ramp: 2, exception: true, nom: "Voitures électriques fabriquées en France : jusqu'à 10 000 € d'aide, leasing social d'un million de véhicules", src: 'e' },
   { lever: 'subv', value: 3, start: 2028, ramp: 2, nom: 'Grande banque nationalisée (pôle public) : prêts à taux bonifiés, nuls ou négatifs (rachat non saisi : la banque n\'est pas nommée)', src: 'e' },
   { sec: 'Services publics et temps de travail', lever: 'gjobs', value: 90, start: 2027, ramp: 5, nom: '90 000 enseignants recrutés et formés', src: 'c' },
   { lever: 'sante', value: 5, start: 2028, ramp: 3, nom: 'Sécurité sociale à 100 % : effet net (ménages sans complémentaire, restes à charge) ; le transfert des complémentaires vers la Sécu (≈ 25 Md€ de cotisations contre autant de primes en moins) est neutre et non saisi', src: 'e' },
   { lever: 'def', value: -10, start: 2028, ramp: 5, nom: '« Plus de Sécu, moins d\'obus » : budget de la défense gelé au niveau de 2027', src: 'e' },
-  { lever: 'hours', value: -8.6, start: 2028, ramp: 5, nom: 'Semaine de 32 heures sans baisse de salaire (programme 2022, non redit en 2026), négociée sur le quinquennat', src: 'e' },
+  { lever: 'hours', value: -8.6, start: 2028, ramp: 5, exception: false, nom: 'Semaine de 32 heures sans baisse de salaire (programme 2022, non redit en 2026), négociée sur le quinquennat', src: 'e' },
   { lever: 'gjobs', value: 330, start: 2028, ramp: 5, nom: '32 heures dans la fonction publique : embauches pour garder le service (60 % des heures perdues, le reste en gains de productivité)', src: 'e' }
 ] });
 const ARTHAUD_DESC = "Extrapolation, pas un chiffrage officiel. Nathalie Arthaud (Lutte ouvrière), candidate depuis le 8 décembre 2025, ne publie ni programme de gouvernement ni chiffrage : elle présente ses mesures comme des objectifs à imposer par les luttes. La maquette les traduit en mesures à partir de ses textes de 2026 (discours de la Fête de Lutte ouvrière, mai ; dépliant du 3 novembre ; éditoriaux) et d'une interview (CNews, 2 octobre). Sa mesure chiffrée : aucun salaire sous 2 200 € nets. La maquette étend ce plancher aux pensions et aux allocations, comme le disait son programme de 2022. Les autres montants sont des ordres de grandeur, et plusieurs traductions sont des choix de la maquette, signalés : interdiction des licenciements (85 % des suppressions de postes empêchées), semaine de 32 heures, impôt sur les sociétés à 90 %, fin des aides aux entreprises. L'expropriation sans indemnité du pétrole et de l'armement ne crée pas de dette ; la réaction des marchés (krach, crédit plus cher) est saisie comme une mesure, à décocher pour l'enlever. Mesures d'urgence dès juillet 2027, le reste avec la première loi de finances (2028).";

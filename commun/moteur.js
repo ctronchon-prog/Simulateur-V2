@@ -758,9 +758,11 @@ function scenApply(A, F, sf, call) { // call(acc, r, sup)
     if (k === 'rev' || k === 'spend') { const d = a[1] - a1[1]; if (d) A[k](a[0], d, a[2], a[3]); }
     else if (k === 'transfer') { const d = a[2] - a1[2]; if (d) A.transfer(a[0], a[1], d); } });
 }
+// Une mesure exceptionnelle (exception : true, voir programmes.js) s'arrête à la date annoncée, sinon avec le mandat ; les autres restent en place
+const FIN_MANDAT = 2032, finMesure = m => m.end || (m.exception ? FIN_MANDAT : null);
 function phase(m, t) { // t : indice d'année
   const s = Math.max(1, (m.start || 2027) - 2026); if (t < s) return 0;
-  if (m.end && YEARS[t] > m.end) return 0;
+  const fin = finMesure(m); if (fin && YEARS[t] > fin) return 0;
   const ramp = Math.max(1, m.ramp || 1); let f = Math.min(1, (t - s + 1) / ramp);
   if (t === 1 && !m.p27) f *= 0.5; // mesures applicables à partir de juillet 2027, sauf celles qui portent sur l'année entière (p27)
   return f;

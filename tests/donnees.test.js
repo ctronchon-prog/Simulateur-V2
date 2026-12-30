@@ -40,6 +40,20 @@ test('chaque mesure a un levier connu et des nombres valables', () => {
   }));
 });
 
+test('mesures durables et exceptionnelles : même règle pour tous les candidats', () => {
+  const doute = /exceptionnel|sur le (mandat|quinquennat)|un million|seule année|places en dix ans, construction|par an jusqu'en 20/i;
+  PROGS.forEach(p => p.measures.forEach((m, i) => {
+    const ou = p.id + ', mesure ' + (i + 1) + ' (' + m.nom + ')';
+    if (m.end) assert.equal(m.exception, true, ou + ' : une date de fin est réservée aux mesures exceptionnelles');
+    if (doute.test(m.nom || '')) assert.equal(typeof m.exception, 'boolean', ou + ' : écrire exception: true ou false');
+  }));
+  // le moteur : après 2032, une mesure exceptionnelle ne pèse plus dans les dépenses, une mesure durable si ; une date annoncée l'emporte
+  const P = E.defaultParams(), B = E.baseline(P), ipub = o => E.buildImpulses(P, B, { measures: [Object.assign({ lever: 'ipub', value: 10, start: 2028, ramp: 1 }, o)] }, [], null, 'central').Ig;
+  const an = a => K.YEARS.indexOf(a), durable = ipub({}), plan = ipub({ exception: true }), date = ipub({ exception: true, end: 2035 });
+  assert.equal(plan[an(2032)], durable[an(2032)]); assert.equal(plan[an(2033)], 0); assert.ok(durable[an(2037)] > 0);
+  assert.ok(date[an(2035)] > 0); assert.equal(date[an(2036)], 0);
+});
+
 test('aucune valeur absente ou infinie dans les résultats', () => {
   const vide = []; const voir = (o, ch) => { if (o === null) vide.push(ch); else if (typeof o === 'object') Object.keys(o).forEach(k => voir(o[k], ch + '.' + k)); };
   voir(RES, 'RESULTATS'); voir(CUR, 'CURSEURS'); assert.deepEqual(vide, []); // JSON écrit null à la place de NaN et de l'infini
