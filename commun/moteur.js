@@ -104,9 +104,10 @@ const PARAMS = [
   ['spreadBase', 'Écart de taux France-Allemagne de référence (pts)', 1.5, 0, 4, 0.05, 'Référence', 0, 'Environ 1,5 point fin novembre 2026 (1,7 au plus haut, le 22 octobre ; 0,7 un an plus tôt)'],
   ['ecbBase', 'Taux de dépôt BCE de référence (%)', 2.5, 0, 6, 0.25, 'Référence', 0, 'Relevé de 2,00 à 2,50 % le 10 septembre 2026, maintenu le 29 octobre'],
   ['piLT', 'Inflation de long terme (%)', 1.8, 0, 4, 0.1, 'Référence', 0, ''],
-  ['u2027', 'Taux de chômage 2027 de référence (%)', 8.7, 6, 11, 0.1, 'Référence', 0, '8,2 % au 3e trimestre 2026 · fin 2027 : 8,8 % selon l\'OFCE (octobre) ; moyenne 2027 : 8,8 % selon l\'Unédic'],
+  ['u2027', 'Taux de chômage 2027 de référence (%)', 8.5, 6, 11, 0.1, 'Référence', 0, '8,2 % au 3e trimestre 2026 · fin 2027 : 8,8 % selon l\'OFCE (octobre) ; moyenne 2027 : 8,8 % selon l\'Unédic'],
   ['gap2026', 'Écart de production 2026 (% du potentiel)', -1.3, -4, 2, 0.1, 'Référence', 0, 'Creusé en 2026 : croissance de 0,1 % pour un potentiel proche de 1 %'],
   ['gapClose', 'Rattrapage spontané vers le potentiel (vitesse)', 0.3, 0, 1, 0.05, 'Moteur de long terme', 1, 'Zéro : pas de rattrapage sans demande supplémentaire'],
+  ['gapAns', 'Rattrapage : nombre d\'années avant sa pleine vitesse', 3, 1, 6, 1, 'Moteur de long terme', 0, "Une reprise s'installe peu à peu. Avec 3 : croissance de 1,2 % en 2028 et 1,3 % en 2029 ; Banque de France (décembre 2026) : 1,0 % puis 1,2 %. Avec 1, elle bondissait à 1,5 % dès 2028"],
   ['ondam', 'Tendance des dépenses maladie (%/an, valeur)', 3.3, 1, 5, 0.1, 'Référence', 0, ''],
   ['kappa', 'Coefficient multiplicateur', 1.3, 0.3, 3.5, 0.05, 'Demande', 1, "Amplifie les tours suivants : la part redépensée des revenus que l'activité crée, la même pour tous les dixièmes, et l'investissement des entreprises. Ne change pas le premier tour, fixé par la propension de chaque dixième. S'applique en entier à la lecture demande ; le résultat central fait la moyenne avec la lecture offre, qui a son propre coefficient"],
   ['multSep', 'Coefficient multiplicateur commun à tous les dixièmes', 1, 0, 1, 1, 'Multiplicateurs', 0, '0 : ancienne façon, où le coefficient rapprochait de 100 % la propension de chaque dixième', 1],
@@ -151,6 +152,7 @@ const PARAMS = [
   ['retPub', "Salaires publics : part du coût qui revient aux administrations (cotisations, CSG)", 0.38, 0, 0.5, 0.01, 'Prix et salaires', 0, 'Les agents reçoivent les 62 % restants'],
   ['divProf', 'Part des profits gagnés ou perdus par les marges qui va aux revenus du capital des ménages', 0.2, 0, 0.5, 0.05, 'Prix et salaires', 0, 'Entre 15 et 30 % selon les économistes'],
   ['okun', "Coefficient d'Okun (référence)", 0.45, 0.2, 0.8, 0.05, 'Emploi', 0, ''],
+  ['okunLag', "Retard du chômage sur la croissance (référence) : part de l'année d'avant", 0.5, 0, 0.8, 0.05, 'Emploi', 0, "Les entreprises embauchent et licencient quelques trimestres après le retournement. Avec 0,5, la référence passe par 8,5 % en 2027 et 2028, puis 8,2 % en 2029 ; Banque de France (décembre 2026) : 8,4 % au plus haut en 2027, 8,0 % en 2029"],
   ['lamE', "Vitesse d'ajustement de l'emploi", 0.5, 0.2, 1, 0.05, 'Emploi', 1, ''],
   ['sigL', "Élasticité de l'emploi au coût du travail", 0.3, 0, 1, 0.05, 'Emploi', 1, ''],
   ['jobsLow', "Emplois par Md€ d'allègement bas salaires (milliers)", 20, 0, 40, 1, 'Emploi', 0, ''],
@@ -261,13 +263,16 @@ function baseline(P) {
   B.Yr[0] = B.Yn[0] = D.Y0; B.g[0] = 0.1; B.gap[0] = P.gap2026; B.pi[0] = 2.2; B.defl[0] = 1.6; B.Pgdp[0] = B.Pc[0] = 1;
   B.u[0] = B.u0[0] = 8.2; B.E[0] = D.E0; B.LF[0] = D.E0 / (1 - 0.082); // 2026 : croissance 0,1 % (acquis fin T3), chômage 8,2 % (moyenne des trois premiers trimestres)
   const prodTr = Math.max(0, P.prodG); B.pen[0] = 100; B.gpot[0] = P.lfg + P.prodG;
+  const ecart = Z(); // croissance au-dessus ou au-dessous de son rythme de long terme
   for (let t = 1; t < N; t++) {
     const dpen = t >= 2 ? P.penTrend : 0; B.pen[t] = B.pen[t - 1] * (1 + dpen / 100);
-    const gp0 = P.lfg + P.prodG - P.enPot / 10 * dpen, g0 = t === 1 ? P.g2027 : gp0 + P.gapClose * (-B.gap[t - 1]);
+    const gp0 = P.lfg + P.prodG - P.enPot / 10 * dpen, g0 = t === 1 ? P.g2027 : gp0 + P.gapClose * Math.min(1, (t - 1) / P.gapAns) * (-B.gap[t - 1]);
+    // Le chômage suit la croissance avec retard : pour moitié celle de l'année, pour moitié celle de l'année d'avant. Sans ce retard, il bondissait en 2027 puis retombait aussitôt
+    ecart[t] = g0 - gp0; const ec = (1 - P.okunLag) * ecart[t] + P.okunLag * ecart[t - 1];
     // Chômage structurel (3 décembre 2026) : le chômage de la référence converge vers le réglage ; u0 est la trajectoire du calage (7,8 %).
     // L'écart d'emploi entre les deux s'ajoute au potentiel (part du travail 0,67), sans changer l'écart de production ni l'inflation de la référence.
-    B.u[t] = t === 1 ? P.u2027 : B.u[t - 1] - P.okun * (g0 - gp0) - 0.15 * (B.u[t - 1] - P.nairu);
-    B.u0[t] = t === 1 ? P.u2027 : B.u0[t - 1] - P.okun * (g0 - gp0) - 0.15 * (B.u0[t - 1] - NAIRU_REF);
+    B.u[t] = t === 1 ? P.u2027 : B.u[t - 1] - P.okun * ec - 0.15 * (B.u[t - 1] - P.nairu);
+    B.u0[t] = t === 1 ? P.u2027 : B.u0[t - 1] - P.okun * ec - 0.15 * (B.u0[t - 1] - NAIRU_REF);
     const ext = 0.67 * ((B.u0[t] - B.u[t]) - (B.u0[t - 1] - B.u[t - 1]));
     const gp = gp0 + ext, g = g0 + ext; B.gpot[t] = gp;
     B.g[t] = g; B.gap[t] = B.gap[t - 1] + g - gp;
