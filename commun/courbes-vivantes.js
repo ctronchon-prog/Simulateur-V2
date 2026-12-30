@@ -21,14 +21,24 @@ const etat = { l: REGLAGES.l, e: REGLAGES.e }; // lecture : 0 offre, 1 demande ;
 const depart = (id, k) => GRP[k] ? 0 : F.serie('ref', k)[0];
 // Pendant que le curseur bouge, on interpole ; une fois arrêté, la page fait refaire les calculs (F.regler) puis figer() prend
 // leurs résultats, pour que « Comparer » donne exactement les mêmes chiffres que les autres pages.
+// En repartant, la valeur interpolée garde l'écart constaté au dernier arrêt, de moins en moins en s'éloignant : sans cela,
+// chaque petit geste ferait reculer puis avancer le chiffre.
 let exact = null;
 const juste = () => !!exact && exact.l === etat.l && exact.e === etat.e;
-function figer() { exact = { l: etat.l, e: etat.e, p: {} }; Object.keys(C.p).forEach(id => { exact.p[id] = {}; Object.keys(C.p[id]).forEach(k => exact.p[id][k] = F.serie(id, GRP[k] ? 'grp.' + k : k)); }); }
-function serie(id, k) {
-  if (juste()) return exact.p[id][k];
-  const g = C.p[id][k], p = etat.l * (NL - 1), q = (etat.e + 1) / 2 * (NE - 1), i = Math.min(NL - 2, Math.floor(p)), j = Math.min(NE - 2, Math.floor(q)), u = p - i, v = q - j;
+function interpoler(id, k, l, e) {
+  const g = C.p[id][k], p = l * (NL - 1), q = (e + 1) / 2 * (NE - 1), i = Math.min(NL - 2, Math.floor(p)), j = Math.min(NE - 2, Math.floor(q)), u = p - i, v = q - j;
   const c = (y, x, t) => g[(y * NL + x) * NA + t];
   return A.map((a, n) => { const t = n - I0; return t < 0 ? depart(id, k) : (1 - v) * ((1 - u) * c(j, i, t) + u * c(j, i + 1, t)) + v * ((1 - u) * c(j + 1, i, t) + u * c(j + 1, i + 1, t)); });
+}
+function figer() {
+  exact = { l: etat.l, e: etat.e, p: {}, ecart: {} };
+  Object.keys(C.p).forEach(id => { exact.p[id] = {}; exact.ecart[id] = {}; Object.keys(C.p[id]).forEach(k => { const v = exact.p[id][k] = F.serie(id, GRP[k] ? 'grp.' + k : k), a = interpoler(id, k, etat.l, etat.e); exact.ecart[id][k] = v.map((x, n) => x - a[n]); }); });
+}
+function serie(id, k) {
+  if (juste()) return exact.p[id][k];
+  const s = interpoler(id, k, etat.l, etat.e); if (!exact) return s;
+  const reste = Math.max(0, 1 - Math.abs(etat.l - exact.l) * (NL - 1)) * Math.max(0, 1 - Math.abs(etat.e - exact.e) / 2 * (NE - 1)); // 1 à l'arrêt, 0 une case de la grille plus loin
+  return reste ? s.map((x, n) => x + reste * exact.ecart[id][k][n]) : s;
 }
 // fourchette complète (135 calculs, voir outils/precalculer-curseurs.js)
 const etendue = (id, k) => A.map((a, n) => { const t = n - I0, d = depart(id, k), b = t < 0 ? [d, d] : C.b[id][k][t]; return { lo: b[0], hi: b[1] }; });
@@ -70,6 +80,9 @@ function monter(el, o) {
   const $ = s => el.querySelector(s), zone = $('.cv-zone'), lu = $('.cv-lu'), il = $('#cv-l'), ie = $('#cv-e');
   const ecrire = (v, unite) => (ind.ecart ? F.sgn : F.fmt)(v, ind.dec) + (unite === false ? '' : F.NB + '%');
   const texte = v => ind.k === 'dE' ? (Math.abs(v) < 5 ? '0' : (v > 0 ? '+' : '−') + F.milliers(v)) : ecrire(v);
+  // En glissant, un chiffre ne change que si la valeur passe franchement l'arrondi : sinon il clignoterait entre 1,2 et 1,3. À l'arrêt, le chiffre exact.
+  const marge = () => ind.k === 'dE' ? 1 : ind.k === 'debt' ? 0.1 : 0.01;
+  const chiffre = (v, avant) => { const t = texte(v); return !avant || juste() || t === avant || (texte(v - marge()) !== avant && texte(v + marge()) !== avant) ? t : avant; };
   let G = null; // éléments du graphique, reconstruits seulement quand la taille ou l'indicateur change
 
   // le texte d'un curseur passe parfois à la ligne : on garde toujours la place du plus long, sinon le graphique saute pendant qu'on glisse
@@ -118,7 +131,7 @@ function monter(el, o) {
   function dessiner() {
     if (!G) return;
     const { X, Y, L, S, m, H, W } = G, gap = 21;
-    IDS.forEach(id => { const q = S[id] = serie(id, ind.k), d = idx.map(i => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q[i]).toFixed(1)).join(''); L[id].l.setAttribute('d', d); L[id].pt.setAttribute('cx', X(FIN)); L[id].pt.setAttribute('cy', Y(q[FIN])); L[id].b.lastChild.textContent = texte(q[FIN]); L[id].y = Y(q[FIN]); });
+    IDS.forEach(id => { const q = S[id] = serie(id, ind.k), d = idx.map(i => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q[i]).toFixed(1)).join(''); L[id].l.setAttribute('d', d); L[id].pt.setAttribute('cx', X(FIN)); L[id].pt.setAttribute('cy', Y(q[FIN])); L[id].b.lastChild.textContent = L[id].mot = chiffre(q[FIN], L[id].mot); L[id].y = Y(q[FIN]); });
     // étiquettes : au bout de chaque courbe, écartées quand elles se touchent
     const o2 = IDS.slice().sort((a, b) => L[a].y - L[b].y), ys = o2.map(id => L[id].y);
     for (let j = 1; j < ys.length; j++) ys[j] = Math.max(ys[j], ys[j - 1] + gap);
@@ -139,7 +152,7 @@ function monter(el, o) {
     const t = etendue(id, ind.k), col = COULEURS[id];
     bd.setAttribute('d', idx.map(i => (i ? 'L' : 'M') + X(i) + ' ' + Y(t[i].hi)).join('') + idx.slice().reverse().map(i => 'L' + X(i) + ' ' + Y(t[i].lo)).join('') + 'Z'); bd.setAttribute('fill', col); bd.setAttribute('stroke', col);
     const x = t[FIN]; ext.forEach(q => { const v = x[q.k]; q.c.setAttribute('cx', X(FIN)); q.c.setAttribute('cy', Y(v)); q.c.setAttribute('fill', col); q.t.setAttribute('x', X(FIN) - 9); q.t.setAttribute('y', Y(v) + (q.k === 'hi' ? -5 : 14)); q.t.textContent = texte(v); });
-    lu.innerHTML = `<b>${F.nomComplet(id)}</b>, en 2032 : <b>${texte(S[id][FIN])}</b> avec vos réglages. Au plus bas, <b>${texte(x.lo)}</b> (${combi(C.x[id][ind.k][0])}). Au plus haut, <b>${texte(x.hi)}</b> (${combi(C.x[id][ind.k][1])}).`;
+    lu.innerHTML = `<b>${F.nomComplet(id)}</b>, en 2032 : <b>${L[id].mot}</b> avec vos réglages. Au plus bas, <b>${texte(x.lo)}</b> (${combi(C.x[id][ind.k][0])}). Au plus haut, <b>${texte(x.hi)}</b> (${combi(C.x[id][ind.k][1])}).`;
   }
   function titre() { $('.cv-titre').innerHTML = `<span><b>${ind.titre}</b> ${ind.sous}</span><span class="cv-leg"><i></i>si rien ne change</span>`; }
 
@@ -148,11 +161,9 @@ function monter(el, o) {
   // la case : les autres pages suivent les réglages, et les changements faits ensuite ici
   const ig = $('#cv-g'), noteG = () => { $('#cv-gn').textContent = ig.checked ? 'Les autres pages suivent vos curseurs.' : "Sinon, les autres pages restent au milieu."; };
   ig.addEventListener('change', () => { if (ig.checked) REGLAGES.garder(etat.l, etat.e); else REGLAGES.oublier(); noteG(); }); noteG();
-  // le milieu retient un peu le curseur, à la souris ou au doigt seulement : au clavier, un cran à la fois, on n'en sortirait plus
-  let glisse = false; [il, ie].forEach(x => { ['pointerdown', 'touchstart'].forEach(t => x.addEventListener(t, () => { glisse = true; }, { passive: true })); x.addEventListener('keydown', () => { glisse = false; }); });
-  const aimant = (v, c, d) => glisse && Math.abs(v - c) <= d ? c : v;
-  il.addEventListener('input', () => { etat.l = aimant(+il.value, 50, 2) / 100; change(); });
-  ie.addEventListener('input', () => { etat.e = aimant(+ie.value, 0, 4) / 100; change(); });
+  // chaque cran compte, même tout près du milieu : pas d'attraction, sinon les valeurs restent figées puis sautent de plusieurs crans
+  il.addEventListener('input', () => { etat.l = +il.value / 100; change(); });
+  ie.addEventListener('input', () => { etat.e = +ie.value / 100; change(); });
   $('#cv-0').addEventListener('click', () => { const a = Object.assign({}, etat), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 420;
     const va = t => { const p = dur ? Math.min(1, Math.max(0, t - t0) / dur) : 1, f = 1 - Math.pow(1 - p, 3); etat.l = p === 1 ? 0.5 : a.l + (0.5 - a.l) * f; etat.e = p === 1 ? 0 : a.e * (1 - f); change(); if (p < 1) requestAnimationFrame(va); }; requestAnimationFrame(va); il.focus(); });
   $('.cv-ind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ind = o.indicateurs[+b.dataset.i]; el.querySelectorAll('.cv-ind button').forEach(x => x.setAttribute('aria-pressed', x === b)); titre(); construire(); });

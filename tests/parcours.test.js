@@ -205,6 +205,24 @@ test('clavier : les curseurs de « Comparer » avancent cran par cran, même aut
   for (const [id, n, fin] of [['#cv-l', 5, '55'], ['#cv-e', 6, '6']]) { await p.focus(id); for (let i = 0; i < n; i++) await p.keyboard.press('ArrowRight'); assert.equal(await p.inputValue(id), fin); }
 });
 
+test('comparer : cran par cran, sous le doigt, aucune valeur ne reste figée puis saute, ni ne recule pour avancer', async () => {
+  const p = await site.page('comparer.html');
+  const r = await p.evaluate(async () => {
+    const att = t => new Promise(ok => setTimeout(ok, t)), ids = FR.CANDIDATS.map(c => c.id), n = FR.A.indexOf(2032), pb = [];
+    const lire = () => ids.map(i => VIVANT.serie(i, 'dE')[n]);
+    for (const [q, de, a] of [['#cv-l', 40, 56], ['#cv-e', -8, 8]]) {
+      const x = document.querySelector(q), arrets = [], glisses = []; x.dispatchEvent(new Event('pointerdown'));
+      for (let v = de; v <= a; v++) { x.value = v; x.dispatchEvent(new Event('input')); if (+x.value !== v) pb.push(`${q} ${v} : le curseur est déplacé à ${x.value}`); glisses.push(lire()); for (let k = 0; k < 40 && !VIVANT.juste(); k++) await att(50); if (!VIVANT.juste()) pb.push(`${q} ${v} : pas de calcul exact`); arrets.push(lire()); }
+      ids.forEach((id, c) => { const s = arrets.map(l => l[c]), pas = s.slice(1).map((v, i) => Math.abs(v - s[i])), max = Math.max(...pas), moy = pas.reduce((y, z) => y + z, 0) / pas.length;
+        if (max > 4 * moy + 1) pb.push(`${q} ${id} : saut de ${max} pour ${moy} en moyenne`);
+        glisses.forEach((l, i) => { if (i && Math.abs(l[c] - s[i]) > 1.5) pb.push(`${q} ${id} cran ${de + i} : ${l[c]} en glissant, ${s[i]} à l'arrêt`); }); });
+      document.querySelector('#cv-0').click(); await att(600);
+    }
+    return pb;
+  });
+  assert.deepEqual(r, []); assert.deepEqual(p.erreurs, []);
+});
+
 test('clavier : le focus reste sur le bouton utilisé, Échap ferme la feuille du téléphone', async () => {
   const actif = p => p.evaluate(() => { const e = document.activeElement; return e.id || JSON.stringify({ ...e.dataset }); });
   for (const [u, sel, taille] of [['index.html#melenchon', '#ong [data-c=emploi]'], ['index.html#melenchon', '#f-k [data-k=debt]'], ['comparer.html', '#alpha'], ['comparer.html', '#tableau [data-q=dette][data-i=rn]'],
