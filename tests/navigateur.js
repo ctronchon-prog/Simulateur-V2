@@ -2,7 +2,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const RACINE = path.join(__dirname, '..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 const CANDIDATS = { arthaud: 'Arthaud', glucksmann: 'Glucksmann', 'le-pen': 'Le Pen', lisnard: 'Lisnard', melenchon: 'Mélenchon', philippe: 'Philippe', roussel: 'Roussel', villepin: 'Villepin' };
 const ORDINATEUR = { width: 1280, height: 800 }, TELEPHONE = { width: 390, height: 844 };
 

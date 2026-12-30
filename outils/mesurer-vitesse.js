@@ -5,7 +5,7 @@
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib');
 const { chromium, devices } = require('playwright');
 const RACINE = path.resolve(process.argv[2] || path.join(__dirname, '..')), ESSAIS = +process.argv[3] || 3;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 if (!fs.existsSync(path.join(RACINE, 'index.html'))) { console.error('Pas de index.html dans ' + RACINE); process.exit(2); }
 const milieu = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
 
