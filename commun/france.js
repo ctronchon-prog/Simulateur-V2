@@ -204,13 +204,15 @@ function courbes(el, o) {
     const de = o.de || 2026, a = o.a || 2037, idx = A.map((y, i) => i).filter(i => A[i] >= de && A[i] <= a);
     let vs = []; o.series.forEach(s => idx.forEach(i => vs.push(s.data[i]))); if (o.bande) idx.forEach(i => vs.push(o.bande[i][0], o.bande[i][1]));
     let lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs); if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (o.cadre) { lo = Math.min(lo, o.cadre[0]); hi = Math.max(hi, o.cadre[1]); } // échelle fixe : les courbes bougent, pas le cadre
     const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
     const X = i => m.l + (A[i] - de) / (a - de) * (W - m.l - m.r), Yv = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
     const s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, class: 'fr-chart', role: 'img', 'aria-label': o.titre || 'Graphique' }, el);
     const grid = css(el, '--fr-grid', '#e3e5ee'), axe = css(el, '--fr-axe', '#b9bdcc'), ink2 = css(el, '--fr-ink2', '#5a5f75');
-    graduations(lo, hi, 4).forEach(v => {
+    const gr = graduations(lo, hi, 4), decG = [0, 1, 2].find(d => gr.every(v => Math.abs(+v.toFixed(d) - v) < 1e-9)); // assez de décimales pour que 2,5 ne s'écrive pas 3
+    gr.forEach(v => {
       sv('line', { x1: m.l, x2: W - m.r, y1: Yv(v), y2: Yv(v), stroke: Math.abs(v) < 1e-9 ? axe : grid, 'stroke-width': 1 }, s);
-      const t = sv('text', { x: m.l - 6, y: Yv(v) + 4, 'text-anchor': 'end', class: 'fr-ax' }, s); t.textContent = fmt(v, Math.abs(hi - lo) < 4 ? 1 : 0);
+      const t = sv('text', { x: m.l - 6, y: Yv(v) + 4, 'text-anchor': 'end', class: 'fr-ax' }, s); t.textContent = fmt(v, decG);
     });
     idx.forEach(i => { if ((A[i] - de) % (W < 480 ? 2 : 1) && i !== idx[idx.length - 1]) return; const t = sv('text', { x: X(i), y: H - 6, 'text-anchor': 'middle', class: 'fr-ax' }, s); t.textContent = W < 480 ? "'" + String(A[i]).slice(2) : A[i]; });
     // jusqua : la trajectoire du candidat n'est tracée que jusqu'à cette année (récit année par année)
@@ -237,6 +239,8 @@ function courbes(el, o) {
       labs.push({ y: Yv(se.data[li]), nom: se.nom, col: se.role === 'focus' ? css(el, '--fr-ink', '#0D1026') : ink2, x: X(li) });
     });
     if (o.etiquettes !== false) { labs.sort((p, q) => p.y - q.y); for (let j = 1; j < labs.length; j++) if (labs[j].y - labs[j - 1].y < 14) labs[j].y = labs[j - 1].y + 14;
+      // trop de noms en bas : on les remonte, pour qu'aucun ne sorte du graphique
+      const bas = H - m.b - 4; if (labs.length && labs[labs.length - 1].y > bas) { labs[labs.length - 1].y = bas; for (let j = labs.length - 2; j >= 0; j--) labs[j].y = Math.min(labs[j].y, labs[j + 1].y - 14); }
       labs.forEach(l => { const t = sv('text', { x: l.x + 6, y: l.y + 4, class: 'fr-lab', fill: l.col }, s); t.textContent = l.nom; }); }
     // survol
     const vl = sv('line', { y1: m.t, y2: H - m.b, stroke: axe, 'stroke-width': 1, opacity: 0 }, s);

@@ -3,6 +3,7 @@
 
    VIVANT.serie(id, k)     série 2026-2037 d'un indicateur aux réglages en cours
    VIVANT.bande(id, k)     [minimum, maximum] de chaque année, tous réglages confondus : la fourchette complète
+   VIVANT.cadre(k, de, a)  [minimum, maximum] des huit candidats à toutes les positions des curseurs : une échelle qui ne bouge pas
    VIVANT.figer()          prend les résultats exacts du moteur ; VIVANT.juste() : ils correspondent aux réglages en cours
    VIVANT.etat()           { l, e } : les réglages en cours
    VIVANT.reglages()       phrase qui décrit les réglages en cours
@@ -33,6 +34,8 @@ function serie(id, k) {
 const etendue = (id, k) => A.map((a, n) => { const t = n - I0, d = depart(id, k), b = t < 0 ? [d, d] : C.b[id][k][t]; return { lo: b[0], hi: b[1] }; });
 const bande = (id, k) => etendue(id, k).map(x => [x.lo, x.hi]);
 
+const cadre = (k, de, a) => { let lo = Infinity, hi = -Infinity; Object.keys(C.p).forEach(id => C.p[id][k].forEach((v, n) => { const an = C.annees[n % NA]; if (an >= de && an <= a) { lo = Math.min(lo, v); hi = Math.max(hi, v); } })); return [lo, hi]; };
+
 const { motL, motE } = window.REGLAGES;
 const reglages = () => `l'économie réagit ${motL(etat.l)}, les mesures marchent ${motE(etat.e)}`;
 // réglages qui donnent un extrême : lecture, efficacité, et qui paie les hausses de salaires
@@ -49,10 +52,10 @@ function monter(el, o) {
   let ind = o.indicateurs[0], survol = null;
   const vif = () => survol || o.choisi();
   el.innerHTML = `<div class="cv-regl">
-      <div class="cv-c"><label for="cv-l">L'économie réagit <output id="cv-lo" for="cv-l"></output></label>
+      <div class="cv-c"><div class="cv-n"><label for="cv-l">L'économie réagit <output id="cv-lo" for="cv-l"></output></label></div>
         <input type="range" id="cv-l" autocomplete="off" min="0" max="100" value="50">
         <div class="cv-b" aria-hidden="true"><span><b>L'offre</b>ce que le pays peut produire</span><span><b>La demande</b>ce que les gens et l'État dépensent</span></div></div>
-      <div class="cv-c"><label for="cv-e">Les mesures marchent <output id="cv-eo" for="cv-e"></output></label><span class="mot cv-i" data-g="prudence" tabindex="0" role="button" aria-label="Pourquoi ce curseur descend plus qu'il ne monte">i</span>
+      <div class="cv-c"><div class="cv-n"><label for="cv-e">Les mesures marchent <output id="cv-eo" for="cv-e"></output></label><span class="mot cv-i" data-g="prudence" tabindex="0" role="button" aria-label="Pourquoi ce curseur descend plus qu'il ne monte">i</span></div>
         <input type="range" id="cv-e" autocomplete="off" min="-100" max="100" value="0">
         <div class="cv-b" aria-hidden="true"><span><b>Moins bien</b>recettes et économies −25 %, coûts +15 %</span><span><b>Mieux</b>recettes et économies +10 %, coûts −5 %</span></div></div>
       <button type="button" class="cv-zero" id="cv-0">Remettre au milieu</button>
@@ -69,7 +72,14 @@ function monter(el, o) {
   const texte = v => ind.k === 'dE' ? (Math.abs(v) < 5 ? '0' : (v > 0 ? '+' : '−') + F.milliers(v)) : ecrire(v);
   let G = null; // éléments du graphique, reconstruits seulement quand la taille ou l'indicateur change
 
+  // le texte d'un curseur passe parfois à la ligne : on garde toujours la place du plus long, sinon le graphique saute pendant qu'on glisse
+  function reserver() {
+    [['#cv-lo', motL, [0, 0.25, 0.5, 0.75, 1]], ['#cv-eo', motE, [-1, -0.5, 0, 0.5, 1]]].forEach(([s, mot, vals], n) => { const out = $(s), z = out.closest('.cv-n'), avant = out.textContent; z.style.minHeight = '';
+      const h = vals.map(v => { out.textContent = mot(v); return z.offsetHeight; }), max = Math.max(...h); out.textContent = avant; z.style.minHeight = max + 'px';
+      if (!n) el.style.setProperty('--cv-sup', max - Math.min(...h) + 'px'); }); // le bouton « Remettre au milieu » descend d'autant
+  }
   function construire() {
+    reserver();
     const W = Math.max(300, zone.clientWidth), H = Math.max(300, zone.clientHeight), petit = W < 560, m = { l: ind.k === 'dE' ? 54 : 40, r: petit ? 134 : 172, t: 14, b: 26 };
     zone.querySelectorAll('svg,button').forEach(x => x.remove());
     // échelle fixe : celle de toutes les combinaisons, pour que les courbes bougent et pas le cadre
@@ -146,9 +156,9 @@ function monter(el, o) {
   $('#cv-0').addEventListener('click', () => { const a = Object.assign({}, etat), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 420;
     const va = t => { const p = dur ? Math.min(1, Math.max(0, t - t0) / dur) : 1, f = 1 - Math.pow(1 - p, 3); etat.l = p === 1 ? 0.5 : a.l + (0.5 - a.l) * f; etat.e = p === 1 ? 0 : a.e * (1 - f); change(); if (p < 1) requestAnimationFrame(va); }; requestAnimationFrame(va); il.focus(); });
   $('.cv-ind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ind = o.indicateurs[+b.dataset.i]; el.querySelectorAll('.cv-ind button').forEach(x => x.setAttribute('aria-pressed', x === b)); titre(); construire(); });
-  redessiner = dessiner;
+  redessiner = dessiner; if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserver); // la largeur du texte dépend de la police
   titre(); construire();
   if (window.ResizeObserver) { let w = zone.clientWidth, h = zone.clientHeight; new ResizeObserver(() => { if (Math.abs(zone.clientWidth - w) > 2 || Math.abs(zone.clientHeight - h) > 2) { w = zone.clientWidth; h = zone.clientHeight; construire(); } }).observe(zone); }
 }
-window.VIVANT = { serie, bande, reglages, juste, figer: () => { figer(); redessiner(); }, etat: () => ({ l: etat.l, e: etat.e }), monter, marquer: () => redessiner(), COULEURS };
+window.VIVANT = { serie, bande, cadre, reglages, juste, figer: () => { figer(); redessiner(); }, etat: () => ({ l: etat.l, e: etat.e }), monter, marquer: () => redessiner(), COULEURS };
 })();

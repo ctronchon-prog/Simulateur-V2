@@ -42,6 +42,26 @@ test('comparer : les curseurs changent les résultats, et le milieu les rétabli
   await p.click('#cv-0'); await p.waitForTimeout(400); await calme(p); assert.equal(await texte(p, '#tableau'), av); assert.deepEqual(p.erreurs, []);
 });
 
+test('comparer : quand un curseur bouge, les courbes bougent, mais ni la page ni l\'échelle, et aucun nom ne sort du graphique', async () => {
+  await enParallele([[ORDINATEUR, null], [ORDINATEUR, 'arthaud'], [TELEPHONE, null], [TELEPHONE, 'arthaud']], async ([taille, c]) => {
+    const p = await site.page('comparer.html' + (c ? '?c=' + c : ''), { taille });
+    const pose = (l, e) => p.evaluate(([l, e]) => { const f = (q, v) => { const x = document.querySelector(q); x.value = v; x.dispatchEvent(new Event('input')); }; f('#cv-l', l); f('#cv-e', e); }, [l, e]);
+    const place = () => p.evaluate(() => { const haut = q => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.top + scrollY), Math.round(r.height)]; }; return ['#cv-l', '#cv-e', '.cv-zone'].map(haut); });
+    const bas = () => p.evaluate(() => { const g = document.querySelector('#g-tr svg'), h = +g.getAttribute('height');
+      return { axe: [...g.querySelectorAll('.fr-ax')].map(t => t.textContent + '@' + Math.round(t.getAttribute('y'))), noms: [...g.querySelectorAll('.fr-lab')].map(t => +t.getAttribute('y')), h }; });
+    for (const q of ['dette', 'deficit', 'croissance', 'prix']) {
+      await p.evaluate(q => document.querySelector(`#questions [data-q=${q}]`).click(), q); let page0, axe0;
+      for (const [l, e] of [[50, 0], [0, -100], [100, -100], [0, 100], [100, 100]]) {
+        await pose(l, e); await p.waitForTimeout(400); await calme(p); const g = await bas(), ici = `${taille.width} ${c} ${q} ${l}/${e}`;
+        page0 = page0 || await place(); axe0 = axe0 || g.axe;
+        assert.deepEqual(await place(), page0, 'la page saute : ' + ici); assert.deepEqual(g.axe, axe0, 'l\'échelle change : ' + ici);
+        assert.ok(g.noms.length > 0 && Math.max(...g.noms) <= g.h - 20, 'un nom sort du graphique : ' + ici);
+      }
+    }
+    assert.deepEqual(p.erreurs, []); await p.fermer();
+  });
+});
+
 test('réglages conservés : la fiche donne le même chiffre que « Comparer », puis revient au milieu', async () => {
   const p = await site.page('comparer.html');
   await p.locator('#cv-l').fill('0'); await p.check('#cv-g'); await p.waitForTimeout(400); await calme(p);
