@@ -5,7 +5,7 @@ const F = FR, $ = s => document.querySelector(s);
 const lien = (f, id) => FRISE.lien(f, id);
 let choisi = null, kPourquoi = 'y', capsule = 'niveau', vueEnt = 'taille';
 
-$('#galerie').innerHTML = F.CANDIDATS.map(c => `<button class="portrait" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}"><span class="cadre">${F.portrait(c.id)}</span><span class="nom"><span class="prenom">${c.prenom} </span>${c.nom}</span><span class="parti">${c.parti}</span></button>`).join('');
+$('#galerie').innerHTML = F.CANDIDATS.map(c => `<button class="portrait" role="listitem" data-id="${c.id}" aria-label="La France de ${c.prenom} ${c.nom}"><span class="cadre">${F.portrait(c.id, true)}</span><span class="nom"><span class="prenom">${c.prenom} </span>${c.nom}</span><span class="parti">${c.parti}</span></button>`).join('');
 $('#galerie').addEventListener('click', e => { const b = e.target.closest('.portrait'); if (b) location.hash = FRISE.slug(b.dataset.id); });
 
 // La page de garde (les portraits) n'a pas de frise ; la fiche d'un candidat l'affiche
