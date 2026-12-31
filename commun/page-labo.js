@@ -221,7 +221,7 @@ function phrase() {
   if (S.porte === 'changer') return !b ? "Choisissez d'abord un programme." : !ESSAI.changees(b) ? "Pour l'instant, rien n'est changé : c'est le programme d'origine." : `Avec vos changements, la richesse de 2032 ${passe(MES.y[1], 'y')}, et la dette ${passe(MES.debt[1], 'debt')}.`;
   if (!ESSAI.taille()) return 'Page blanche : la France sans changement.';
   const g = (a.def[T] - z.def[T]) / 100 * a.gdpN[T];
-  return `En 2032, votre programme donne <b>${F.spct(a.y[T])}</b> de richesse et ${Math.abs(g) < 1 ? 'ne change presque pas le déficit' : (g > 0 ? 'creuse le déficit de ' : 'réduit le déficit de ') + `<b>${F.fmt(Math.abs(g), 0)} milliards</b>`}, comparé à une France où rien ne change.`;
+  return `En 2032, votre programme donne <b>${F.spct(a.y[T])}</b> de richesse et ${Math.abs(g) < 1 ? 'ne change presque pas le déficit' : (g > 0 ? 'creuse le déficit de ' : 'réduit le déficit de ') + `<b>${F.fmt(Math.abs(g), 0)} ${Math.abs(g) < 1.5 ? 'milliard' : 'milliards'}</b>`}, comparé à une France où rien ne change.`;
 }
 function resultat() {
   const p = S.porte, b = base(), k = S.k, an = annee(), t = A.indexOf(an), a = R.avec, M = ESSAI.mot(), nom = b === 'vide' ? 'Votre programme' : b ? F.nomComplet(b) : 'France sans changement';
