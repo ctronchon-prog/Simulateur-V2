@@ -28,11 +28,11 @@ function rendre() {
   $('#f-nom').innerHTML = '<small>La France de</small>' + c.prenom + ' ' + c.nom;
   $('#f-titre').textContent = F.titre(choisi);
   const av = F.avertissement(choisi, 2032), ea = $('#f-avert'); ea.hidden = !av;
-  if (av) ea.innerHTML = '<b>Hypothèse forte</b>' + av.texte + (av.sans ? ' Sans elle, en 2032 : richesse produite ' + F.spct(av.sans.y) + ', chômage ' + F.pct(av.sans.u) + ', dette ' + F.pct(av.sans.debt, 0) + '. Pour la retirer, décochez-la dans <a href="' + lien('expliquer.html', choisi) + '#programme">Changer le programme</a>.' : '');
+  if (av) ea.innerHTML = '<b>Hypothèse forte</b>' + av.texte + (av.sans ? ' Sans elle, en 2032 : richesse produite ' + F.spct(av.sans.y) + ', chômage ' + F.pct(av.sans.u) + ', dette ' + F.pct(av.sans.debt, 0) + '. Pour la retirer, allez dans <a href="' + lien('labo.html', choisi) + '#changer">Changer un programme</a>.' : '');
   faits(); boutonsK(); pourquoi(); onglets(); montrer();
   if (!F.pret(choisi)) { const id = choisi; F.preparer(id).then(ok => { if (ok && id === choisi) rendre(); }); } // réglages gardés : l'apport des mesures arrive juste après
   $('#p-expl').href = lien('expliquer.html', choisi) + '#machine';
-  ['pour-vous', 'comparer'].forEach(p => { const a = document.querySelector('.porte[href^="' + p + '"]'); if (a) a.href = lien(p + '.html', choisi); });
+  ['pour-vous', 'comparer', 'labo'].forEach(p => { const a = document.querySelector('.porte[href^="' + p + '"]'); if (a) a.href = lien(p + '.html', choisi); });
 }
 function faits() {
   const id = choisi, a = 2032, y = F.val(id, 'y', a), by = F.bande(id, 'y', a), ph = F.resume(id, a), b10 = F.groupe(id, 'bas10', a);

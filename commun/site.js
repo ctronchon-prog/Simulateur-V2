@@ -7,7 +7,8 @@ const PAGES = [
   ['index.html', 'La France de…', 'accueil', 'Candidats'],
   ['comparer.html', 'Comparer les programmes', 'comparer', 'Comparer'],
   ['pour-vous.html', 'Ce que ça change pour vous', 'pour-vous', 'Pour vous'],
-  ['expliquer.html', 'Comment expliquer ces résultats', 'expliquer', 'Expliquer']
+  ['expliquer.html', 'Expliquer ces résultats', 'expliquer', 'Expliquer'],
+  ['labo.html', 'Le labo', 'labo', 'Labo']
 ];
 const ici = document.body.dataset.page || 'accueil';
 const h = document.createElement('header'); h.className = 'site';

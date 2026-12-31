@@ -22,13 +22,15 @@ async function ouvrirSite() {
   try { ({ chromium } = require('playwright')); } catch (e) { throw new Error('Ces tests ont besoin de Playwright (déjà présent dans Claude Code en ligne). Ailleurs : npm install --no-save playwright, puis npx playwright install chromium.'); }
   const s = await serveur(), nav = await chromium.launch(), base = 'http://127.0.0.1:' + s.address().port + '/';
   /* Ouvre une page dans un contexte neuf. o.taille ; o.reglages : { l, e } gardés ; o.avant(page) : à faire avant le chargement ; o.sansRegle : sans la règle de sécurité (pour axe).
-     page.erreurs : tout ce que la page a signalé comme erreur. */
+     page.erreurs : tout ce que la page a signalé comme erreur.
+     page.toucher(sélecteur) : amène l'élément au milieu de l'écran, attend que l'en-tête ait fini de se montrer ou de se cacher, puis clique. Sans cela, il peut recouvrir le bouton en plein clic. */
   async function page(adresse, o = {}) {
     const cx = await nav.newContext({ viewport: o.taille || ORDINATEUR, reducedMotion: 'reduce', bypassCSP: !!o.sansRegle }), p = await cx.newPage();
     p.erreurs = []; p.on('pageerror', e => p.erreurs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.erreurs.push(m.text()); });
     if (o.reglages) await p.addInitScript(r => { if (!sessionStorage.getItem('crash-test-reglages')) sessionStorage.setItem('crash-test-reglages', JSON.stringify(r)); }, o.reglages);
     if (o.avant) await o.avant(p);
     await p.goto(base + adresse); await calme(p); p.fermer = () => cx.close();
+    p.toucher = async sel => { const l = p.locator(sel).first(); await l.evaluate(e => new Promise(ok => { e.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => requestAnimationFrame(ok)); })); await l.click(); };
     return p;
   }
   return { base, page, fermer: async () => { await nav.close(); await new Promise(ok => { s.close(ok); s.closeAllConnections(); }); } };

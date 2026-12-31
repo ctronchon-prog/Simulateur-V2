@@ -9,11 +9,11 @@ const charger = (f, nom) => { const w = {}; new Function('window', lire(f))(w); 
 const RES = charger('resultats.js', 'RESULTATS'), CUR = charger('curseurs.js', 'CURSEURS');
 const PROGS = K.programmes(), IDS = PROGS.map(p => p.id).sort();
 
-test('les trois fichiers générés correspondent au modèle et aux programmes (sinon : node outils/mettre-a-jour.js)', async () => {
+test('les quatre fichiers générés correspondent au modèle et aux programmes (sinon : node outils/mettre-a-jour.js)', async () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'crash-test-'));
   try {
     ['commun', 'outils'].forEach(x => fs.cpSync(path.join(RACINE, x), path.join(d, x), { recursive: true }));
-    const G = { 'precalculer.js': 'resultats.js', 'precalculer-curseurs.js': 'curseurs.js', 'calibrer-multiplicateur.js': 'multiplicateur.js' };
+    const G = { 'precalculer.js': 'resultats.js', 'precalculer-curseurs.js': 'curseurs.js', 'calibrer-multiplicateur.js': 'multiplicateur.js', 'precalculer-ecoles.js': 'ecoles.js' };
     Object.values(G).forEach(f => fs.rmSync(path.join(d, 'commun', f)));
     await Promise.all(Object.keys(G).map(o => new Promise((ok, non) => execFile(process.execPath, [path.join(d, 'outils', o)], e => e ? non(e) : ok()))));
     const sansDate = s => s.replace(/"genere":"[^"]*"/, '').replace(/ le \d{4}-\d\d-\d\d /, ' ');
@@ -69,7 +69,7 @@ test('aucune valeur absente ou infinie dans les résultats', () => {
   voir(RES, 'RESULTATS'); voir(CUR, 'CURSEURS'); assert.deepEqual(vide, []); // JSON écrit null à la place de NaN et de l'infini
 });
 
-test('le numéro de version des fichiers communs est à jour dans les cinq pages (sinon : node outils/version.js)', () => {
+test('le numéro de version des fichiers communs est à jour dans les six pages (sinon : node outils/version.js)', () => {
   assert.deepEqual(require('../outils/version.js').perimees(), []);
 });
 

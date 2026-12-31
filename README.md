@@ -12,7 +12,8 @@ Version grand public du simulateur de l'économie française : la France que des
 | `index.html` | La France de… : les huit portraits en grille, puis la fiche 2032 du candidat (quatre chiffres, pourquoi, cinq capsules), avec les miniatures en haut |
 | `comparer.html` | Comparer les programmes : question par question, l'échelle en 2032, les trajectoires 2027-2032, le tableau des compromis |
 | `pour-vous.html` | Ce que ça change pour vous : le foyer, sa place parmi les Français, un ticket de caisse par candidat |
-| `expliquer.html` | Comment expliquer ces résultats : la machine (circuit de flux et rouages), changer le programme ou créer le sien, economic fiction, comment on l'a construit |
+| `expliquer.html` | Comment expliquer ces résultats : la machine (circuit de flux, rouages et tous les réglages), le conseil des économistes (six écoles, jouées par une IA : ce qu'elles défendent, et les résultats selon elles), comment on l'a construit |
+| `labo.html` | Le labo : provoquer une crise, changer un programme, créer le sien et relever un des trois défis |
 | `mentions.html` | Mentions légales : éditeur, hébergeur, données. Le nom et l'adresse de contact se remplissent en haut de `commun/page-mentions.js` (`NOM`, `CONTACT`) |
 
 Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
@@ -31,14 +32,18 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 | `commun/page-*.js` | Le script propre à chaque page. Chaque page porte une règle (Content-Security-Policy) qui bloque tout script écrit dans le HTML ou venu d'un autre site : un nouveau service extérieur (statistiques, vidéo) devra y être ajouté |
 | `commun/calcul.js` | Passe du moteur aux résultats affichés ; partagé par les précalculs et par les pages qui recalculent en direct |
 | `commun/reglages.js` | Les deux réglages du visiteur, gardés pour tout le site s'il coche la case (session de l'onglet) ; le rappel sous la frise est dans `commun/frise.js` |
+| `commun/ecoles.js` | Résultats de 2032 selon chacune des six écoles d'économistes (généré, ne pas modifier) |
+| `commun/conseil.js` | Le conseil des économistes : textes des six écoles et affichage |
+| `commun/essai.js` | L'essai du visiteur (crises, mesures changées, programme composé), partagé par le labo et la machine. Il reste dans son navigateur |
 | `commun/curseurs.js` | Résultats des deux curseurs de la page « Comparer » : 9 lectures × 5 efficacités par candidat (généré, ne pas modifier) |
 | `commun/courbes-vivantes.js` | Les deux curseurs, les courbes des huit candidats et leur fourchette complète ; une couleur par candidat (`COULEURS`), sans lien avec les partis |
 | `outils/mettre-a-jour.js` | Refait tous les fichiers générés et contrôle les données |
-| `outils/version.js` | Écrit le numéro de version des fichiers communs dans les cinq pages |
+| `outils/version.js` | Écrit le numéro de version des fichiers communs dans les six pages |
 | `outils/mesurer-vitesse.js`, `outils/controler-accessibilite.js` | Mesurent la vitesse et l'accessibilité (voir `STANDARDS.md`) |
 | `outils/calibrer-multiplicateur.js` | Regénère `commun/multiplicateur.js` |
 | `outils/precalculer.js` | Regénère `commun/resultats.js` |
 | `outils/precalculer-curseurs.js` | Regénère `commun/curseurs.js` |
+| `outils/precalculer-ecoles.js`, `outils/moteur-ecoles.js` | Regénèrent `commun/ecoles.js` : le modèle du site, avec les hypothèses de chaque école |
 
 ## Mettre à jour les résultats
 
@@ -48,9 +53,9 @@ Quand le modèle ou un programme change dans le dépôt du simulateur, recopier 
 node outils/mettre-a-jour.js
 ```
 
-Cette commande refait les trois fichiers générés (`multiplicateur.js`, `resultats.js`, `curseurs.js`) et contrôle les données. Attention avant de recopier `moteur.js` : les leviers ajoutés ici le 10 décembre 2026 (voir plus haut) seraient perdus s'ils ne sont pas aussi dans le dépôt du simulateur.
+Cette commande refait les quatre fichiers générés (`multiplicateur.js`, `resultats.js`, `curseurs.js`, `ecoles.js`) et contrôle les données. Attention avant de recopier `moteur.js` : les leviers ajoutés ici le 10 décembre 2026 (voir plus haut) seraient perdus s'ils ne sont pas aussi dans le dépôt du simulateur.
 
-`precalculer.js` lance le moteur pour la référence et chaque programme, calcule les fourchettes complètes (135 calculs : 9 lectures de l'économie × 5 efficacités des mesures × 3 parts des hausses de salaires payées par les marges) et l'apport de chaque mesure (le programme moins le programme sans cette mesure). `precalculer-curseurs.js` prépare les deux curseurs de « Comparer ». La page « Comment expliquer ces résultats » fait tourner le moteur en direct ; les autres aussi, quand le visiteur change les curseurs ou garde ses réglages pour tout le site.
+`precalculer.js` lance le moteur pour la référence et chaque programme, calcule les fourchettes complètes (135 calculs : 9 lectures de l'économie × 5 efficacités des mesures × 3 parts des hausses de salaires payées par les marges) et l'apport de chaque mesure (le programme moins le programme sans cette mesure). `precalculer-curseurs.js` prépare les deux curseurs de « Comparer ». La machine et le labo font tourner le moteur en direct ; les autres aussi, quand le visiteur change les curseurs ou garde ses réglages pour tout le site.
 
 ## Numéro de version
 

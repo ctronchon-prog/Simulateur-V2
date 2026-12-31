@@ -6,7 +6,7 @@
    Les scripts chargés en cours de route reprennent le numéro de la page (REGLAGES.version, dans commun/reglages.js). */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const RACINE = path.join(__dirname, '..'), C = path.join(RACINE, 'commun'), PAGES = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'mentions.html'];
+const RACINE = path.join(__dirname, '..'), C = path.join(RACINE, 'commun'), PAGES = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'labo.html', 'mentions.html'];
 function version() {
   const h = crypto.createHash('sha256');
   fs.readdirSync(C).filter(f => /\.(js|css)$/.test(f)).sort().forEach(f => h.update(f + '\n').update(fs.readFileSync(path.join(C, f), 'utf8').replace(/\r\n/g, '\n')));

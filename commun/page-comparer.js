@@ -87,7 +87,7 @@ function ecrireDetail() {
   const ic = d => { const vd = F.signeSens(k, d); return vd === 'neutre' ? '' : F.icone(k, vd); };
   $('#detail').innerHTML = `<div class="detail"><h3>Pourquoi ${nom(choisi)} arrive là en ${an}</h3>
     ${r.hausse.length ? '<p><b>' + P.haut + '</b>' + ic(1) + '</p><ul>' + li(r.hausse) + '</ul>' : ''}${r.baisse.length ? '<p><b>' + P.bas + '</b>' + ic(-1) + '</p><ul>' + li(r.baisse) + '</ul>' : ''}
-    <p class="ast">Chaque mesure est retirée à tour de rôle du programme ; la différence est son apport, avec vos réglages. <a href="${FRISE.lien('expliquer.html', choisi)}#programme">Modifier ce programme</a></p></div>`;
+    <p class="ast">Chaque mesure est retirée à tour de rôle du programme ; la différence est son apport, avec vos réglages. <a href="${FRISE.lien('labo.html', choisi)}#changer">Modifier ce programme</a></p></div>`;
 }
 function tableau() {
   const cl = i => choisi ? (i === choisi ? ' choisi' : ' retrait') : '';
@@ -100,7 +100,7 @@ function tableau() {
   $('#tableau').innerHTML = h + '</tbody>';
 }
 $('#tableau').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; if (b.dataset.i !== choisi) FRISE.choisir(b.dataset.i, { silence: true }); choisi = b.dataset.i; tout(); VIVANT.marquer(); $('#reponse').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-function tout() { $('#rappel').textContent = VIVANT.reglages(); document.querySelectorAll('#questions button').forEach(b => b.setAttribute('aria-current', b.dataset.q === q)); reponse(); tableau(); $('#l-prog').href = FRISE.lien('expliquer.html', choisi) + '#programme'; $('#l-prog').textContent = choisi ? 'Changer le programme de ' + F.QUI[choisi].nom : 'Changer un programme'; }
+function tout() { $('#rappel').textContent = VIVANT.reglages(); document.querySelectorAll('#questions button').forEach(b => b.setAttribute('aria-current', b.dataset.q === q)); reponse(); tableau(); $('#l-prog').href = FRISE.lien('labo.html', choisi) + '#changer'; $('#l-prog').textContent = choisi ? 'Changer le programme de ' + F.QUI[choisi].nom : 'Changer un programme'; }
 $('#leg-t').innerHTML = F.legendeSignes();
 FRISE.quandChange(id => { choisi = id; tout(); VIVANT.marquer(); });
 $('#changer').onclick = e => { e.preventDefault(); $('.desaccord').scrollIntoView({ behavior: 'smooth' }); $('#cv-l').focus({ preventScroll: true }); };

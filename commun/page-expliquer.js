@@ -1,41 +1,50 @@
 /* Script de la page expliquer.html (« Expliquer »), à part pour que la page refuse tout code écrit dans le HTML (Content-Security-Policy). */
 {
-const F = FR, E = ENGINE, PG = PROGRAMMES, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
-const ORIG = {}; PG.exampleProgs().slice(2).filter(p => F.QUI[p.id]).forEach(p => ORIG[p.id] = p);
-const clone = o => JSON.parse(JSON.stringify(o));
-const SH_G = { energie: 'Monde et énergie', recession: 'Monde et énergie', pandemie: 'Monde et énergie', commerce: 'Commerce mondial', dette: 'BCE et marchés', panique: 'Finance et crédit', demo: 'Long terme', climat: 'Long terme' };
-const ids = F.CANDIDATS.map(c => c.id);
+const F = FR, E = ENGINE, PROG = ESSAI.PROG, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+const plur = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 
-/* ================= État partagé par toutes les vues ================= */
-// Programme de départ : le candidat choisi dans la frise ; aucun candidat (null) : la France sans changement ; 'vide' : page blanche
+/* ================= Les réglages ================= */
 const pilotDef = P => { const p = { from: {} }; E.PILOT.forEach(k => { p[k.id] = k.abs ? P[k.abs] : k.def; p.from[k.id] = 2028; }); return p; };
 // Valeurs de départ des réglages : celles du modèle, plus la lecture de l'économie gardée depuis « Comparer »
-const D0 = Object.assign(E.defaultParams(), { demLed: REGLAGES.l });
-const S = { base: FRISE.blanche ? 'vide' : (ORIG[FRISE.choisi] ? FRISE.choisi : null), mesures: [], P: Object.assign({}, D0), eff: REGLAGES.e, shocks: E.SHOCKS.filter(s => !s.custom).map(s => ({ id: s.id, on: false, level: 1, year: 2029, opt: 0 })), an: 2032, vue: 'y', vueM: 2032, sel: 'conso', rouages: false };
-S.pilot = pilotDef(S.P);
+const D0 = Object.assign(E.defaultParams(), { demLed: REGLAGES.l }), PIL0 = pilotDef(D0);
+const S = { base: null, mesures: null, crises: [], P: Object.assign({}, D0), pilot: pilotDef(D0), eff: REGLAGES.e, vueM: 2032, sel: 'conso', rouages: false };
 const M = MULTIPLICATEUR; S.mult = M.DEFAUT; S.mesure = null; // multiplicateur de la dépense publique choisi, et multiplicateurs mesurés
-const multReglages = m => { S.mult = m; Object.assign(S.P, M.versReglages(m)); };
-const multDefaut = () => { S.mult = M.DEFAUT; ['kappa', 'kappaS', 'evict', 'evictD'].forEach(k => S.P[k] = D0[k] || 0); };
-const PRM = {}; E.PARAMS.forEach(p => PRM[p.id] = p);
-function charger(id) { S.base = id; S.mesures = !ORIG[id] ? [] : clone(ORIG[id].measures).map((m, i) => Object.assign(m, { _i: i })); let r = ''; S.mesures.forEach(m => { if (m.sec) r = m.sec; m._rub = r; }); }
-charger(S.base);
-const nomBase = () => S.base === 'vide' ? 'Votre programme' : S.base ? F.QUI[S.base].nom : 'Sans changement';
-const modifs = () => S.mesures.filter(m => m._ajout || m.off || (ORIG[S.base] && m.lever && ORIG[S.base].measures[m._i] && ORIG[S.base].measures[m._i].value !== m.value)).length;
-const chocs = () => S.shocks.filter(s => s.on);
 const MULT_K = ['kappa', 'kappaS', 'evict', 'evictD']; // réglés ensemble par le curseur du multiplicateur : comptent pour un
-const reglages = () => Object.keys(D0).filter(k => MULT_K.indexOf(k) < 0 && Math.abs(S.P[k] - D0[k]) > 1e-9).length + (Math.abs(S.mult - M.DEFAUT) > 1e-6 ? 1 : 0);
+const multReglages = m => { S.mult = m; Object.assign(S.P, M.versReglages(m)); };
+const multDefaut = () => { S.mult = M.DEFAUT; MULT_K.forEach(k => S.P[k] = D0[k] || 0); };
+const PRM = {}; E.PARAMS.forEach(p => PRM[p.id] = p);
+const autre = (v, d) => Math.abs(v - d) > 1e-9;
+const reglages = () => Object.keys(D0).filter(k => MULT_K.indexOf(k) < 0 && autre(S.P[k], D0[k])).length + (Math.abs(S.mult - M.DEFAUT) > 1e-6 ? 1 : 0) + E.PILOT.filter(k => autre(S.pilot[k.id], PIL0[k.id])).length;
+
+/* ================= Le programme montré =================
+   Celui du candidat choisi dans la frise, ou la France sans changement (null).
+   ?essai=crise, changer ou creer : l'essai que le visiteur a fait dans le labo (programme changé, programme composé, crises). */
+let essai = new URLSearchParams(location.search).get('essai');
+function quitterEssai() {
+  essai = null; const u = new URL(location.href); u.searchParams.delete('essai'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  if (FRISE.blanche) FRISE.choisir(null, { silence: true });
+}
+function charger() {
+  const c = ESSAI.crises(); S.base = FRISE.blanche ? 'vide' : FRISE.choisi;
+  essai = essai === 'crise' && c.length ? 'crise' : S.base === 'vide' ? 'creer' : essai && ESSAI.changees(S.base) ? 'changer' : null;
+  if (!essai) quitterEssai(); // rien à montrer : un candidat dont rien n'est changé, ou un mot inconnu dans l'adresse
+  S.mesures = essai ? ESSAI.mesures(S.base) : S.base ? PROG[S.base].measures : null; S.crises = essai === 'crise' ? c : [];
+}
+const nomBase = () => S.base === 'vide' ? 'Votre programme' : S.base ? F.QUI[S.base].nom : 'Sans changement';
+// À quoi la machine compare : une France sans programme ou, pour une crise, la même France sans la crise
+const compare = () => { const m = ESSAI.mot(); return essai === 'crise' ? { avec: 'Avec ' + m, sans: 'Sans ' + m, france: 'la même France sans ' + m, titre: ("L'effet de " + m).replace('de les', 'des') }
+  : { avec: nomBase(), sans: 'Sans programme', france: 'une France sans programme', titre: S.base === 'vide' ? 'Ce que change votre programme' : S.base ? 'Ce que change le programme ' + ESSAI.de(S.base) : 'Sans programme, rien ne change' }; };
 
 let RES = {};
 function calc() {
   // S.eff : efficacité des mesures gardée depuis « Comparer » (0 : comme annoncé)
-  const P = CALCUL.doserReglages(S.P, S.eff), B = E.baseline(P), sh = chocs(), pil = S.pilot;
-  const run = prog => E.simulate(P, B, E.buildImpulses(P, B, prog && { measures: CALCUL.doserMesures(prog.measures, S.eff) }, sh, pil, CALCUL.scenario(S.eff)), {});
-  RES = { vous: run({ measures: S.mesures }), origine: ORIG[S.base] ? run(ORIG[S.base]) : null, sans: run(null) };
-  ids.forEach(i => FRISE.marquer(i, i === S.base && modifs() > 0)); // marque « modifié » sur le portrait de la frise
+  const P = CALCUL.doserReglages(S.P, S.eff), B = E.baseline(P);
+  const run = (mesures, crises) => E.simulate(P, B, E.buildImpulses(P, B, mesures && { measures: CALCUL.doserMesures(mesures, S.eff) }, crises, S.pilot, CALCUL.scenario(S.eff)), {});
+  RES = { vous: run(S.mesures, S.crises), sans: run(essai === 'crise' ? S.mesures : null, []) };
+  Object.keys(PROG).forEach(i => FRISE.marquer(i, i === S.base && !!essai && ESSAI.changees(i) > 0)); // marque « modifié » sur le portrait de la frise
   const cle = JSON.stringify(P); // ne dépend que des réglages : inutile de mesurer de nouveau quand seul le programme change
   if (S.mesureCle !== cle) { S.mesureCle = cle; S.mesure = M.mesurer(E, P); } // ce que rapporte 1 € de dépense publique ou de transfert, avec les réglages en cours
-  if (vue === 'machine') machine(); else if (vue === 'programme' || vue === 'fiction') resultats();
-  if (typeof REPERES !== 'undefined') Object.keys(REPERES).forEach(k => majRep(k, S.P[k]));
+  if (vue === 'machine') machine();
 }
 
 /* ================= La machine ================= */
@@ -98,27 +107,39 @@ const LIBRE = { phil: () => 'Valeur libre, entre 0 (les salaires ne réagissent 
   mpcScale: () => S.mesure && S.mesure.conso ? `Avec ce réglage, 1 % de revenu en plus donne ${F.fmt(S.mesure.conso[0], 2)} % de consommation en plus après un an, ${F.fmt(S.mesure.conso[1], 2)} % après cinq ans (Insee : 0,5 et 0,8).` : '' };
 const repHTML = (k, val) => { const r = REPERES[k]; if (!r) return ''; const on = r.find(x => Math.abs(x.v - val) < 1e-9);
   return `<span class="reperes" data-rk="${k}" role="group" aria-label="Repères">${r.map(x => `<button type="button" data-rv="${x.v}" aria-pressed="${x === on}">${x.nom} ${F.fmt(x.v, x.v < 1 ? 2 : 0)}</button>`).join('')}</span><span class="reperes-l" data-rl="${k}">${on ? on.src : LIBRE[k]()}</span>`; };
-const majRep = (k, val, racine) => { const z = (racine || document).querySelector('[data-rk="' + k + '"]'); if (!z) return; const r = REPERES[k], on = r.find(x => Math.abs(x.v - val) < 1e-9);
-  z.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', on ? Math.abs(+b.dataset.rv - on.v) < 1e-9 : false));
-  const l = (racine || document).querySelector('[data-rl="' + k + '"]'); if (l) l.textContent = on ? on.src : LIBRE[k](); };
+const majRep = k => { const v = S.P[k], z = $(`[data-rk="${k}"]`), on = REPERES[k].find(x => !autre(x.v, v)); z.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!on && +b.dataset.rv === on.v)); $(`[data-rl="${k}"]`).textContent = on ? on.src : LIBRE[k](); };
 const NOTE_P = { nrShare: "N'agit qu'en cas de crise (attaque des marchés) : sans crise, il ne change pas les résultats.", enPot: "N'agit qu'en cas de crise de l'énergie : sans crise, il ne change pas les résultats.", pessYield: "Quand les mesures marchent comme annoncé, n'agit que sur le bas de la fourchette. Agit sur tous les résultats si vous avez conservé, depuis « Comparer », des mesures qui marchent moins bien que prévu.", optYield: "Quand les mesures marchent comme annoncé, n'agit que sur le haut de la fourchette. Agit sur tous les résultats si vous avez conservé, depuis « Comparer », des mesures qui marchent mieux que prévu." };
 const CURS = [['mult', 'Multiplicateur de la dépense publique', "Ce que rapporte en PIB, la première année, 1 € de dépense publique en plus"], ['mpcScale', 'Propension à consommer', 'Part de chaque euro gagné que les ménages dépensent'], ['mc', 'Contenu en importations', "Part de la consommation achetée à l'étranger"], ['nairu', 'Chômage structurel (%)', "La France sans programme y converge ; son emploi, sa production et ses comptes publics suivent"], ['phil', 'Réaction des salaires au chômage (courbe de Phillips)', "Points de hausse de salaire en plus sur un an, pour chaque point de chômage sous son niveau structurel. C'est ce qui fait payer une surchauffe."], ['margePrix', 'Hausses de salaires payées par les marges', "Plus le réglage est haut, plus les entreprises prennent les hausses de salaires sur leurs marges au lieu de monter leurs prix. À 0,3, elles en paient 40 à 50 % en pratique, car les prix ne suivent jamais tout à fait. Les économistes ne sont pas d'accord : les fourchettes le font varier de 0 à 0,6"], ['demLed', 'Lecture du long terme', "0 : l'offre décide · 1 : la demande décide"]];
-const fmtP = k => k === 'mult' ? F.fmt(S.mult, 2) : F.fmt(S.P[k], PRM[k].step < 1 ? 2 : 0);
 const bornes = k => k === 'mult' ? { min: M.MIN, max: M.MAX, step: 0.05 } : PRM[k];
+// Tous les autres : le mode simple du modèle, sauf les quatre que règle le curseur du multiplicateur (les bouger casserait son calage), puis le pilotage direct
+const PLUS = E.PARAMS.filter(p => p.simple && MULT_K.indexOf(p.id) < 0 && !CURS.some(c => c[0] === p.id));
+const TOUS = [...new Set(PLUS.map(p => p.group))].map(g => [g, PLUS.filter(p => p.group === g).map(p => [p.id, p.label, [p.help, NOTE_P[p.id]].filter(Boolean).join(' '), p])])
+  .concat([['Pilotage direct', E.PILOT.filter(k => !k.part).map(k => [k.id, `${k.nom} (${k.unit})`, 'À partir de 2028', k, 1])]]);
+const curseur = (k, nom, note, b, pil) => `<div class="curseur"><label for="c-${k}">${nom}<output id="o-${k}"></output></label><input type="range" id="c-${k}" data-${pil ? 'pil' : 'k'}="${k}" min="${b.min}" max="${b.max}" step="${b.step}">${REPERES[k] ? repHTML(k, S.P[k]) : ''}${note ? `<small>${note}</small>` : ''}</div>`;
+// valeur d'un curseur, telle que le modèle la lit ; et son affichage, en rouge si elle a été changée
+const lu = c => c.dataset.pil ? S.pilot[c.dataset.pil] : c.dataset.k === 'mult' ? S.mult : S.P[c.dataset.k];
+function montrer(c) { const o = $('#o-' + c.id.slice(2)), k = c.dataset.k, v = lu(c), pas = +c.step; o.textContent = F.fmt(v, pas < .01 ? 3 : pas < .1 || CURS.some(x => x[0] === k) ? 2 : pas < 1 ? 1 : 0);
+  o.classList.toggle('chg', autre(v, c.dataset.pil ? PIL0[c.dataset.pil] : k === 'mult' ? M.DEFAUT : D0[k])); }
 function machine() {
   $('#m-qui').textContent = S.base === 'vide' ? 'Votre programme' : S.base ? F.nomComplet(S.base) : 'Aucun : France sans changement';
   $('#m-an').innerHTML = [2028, 2030, 2032].map(a => `<button data-a="${a}" aria-pressed="${a === S.vueM}">${a}</button>`).join('') + `<button class="apres" data-a="2037" aria-pressed="${S.vueM === 2037}">Après le mandat, 2037</button>`;
-  const nm = modifs(), nc = chocs().length, nr = reglages(), bits = [];
-  if (nm) bits.push(nm + ' mesure' + (nm > 1 ? 's' : '') + ' changée' + (nm > 1 ? 's' : '')); if (nc) bits.push(nc + ' crise' + (nc > 1 ? 's' : '')); if (nr) bits.push(nr + ' réglage' + (nr > 1 ? 's' : '') + ' modifié' + (nr > 1 ? 's' : ''));
+  const nr = reglages(), bits = nr ? [plur(nr, 'réglage modifié', 'réglages modifiés')] : [], C = compare();
+  $('#m-essai').hidden = !essai; $('#m-leg').textContent = 'plus gros ' + (essai === 'crise' ? 'que ' + C.sans.toLowerCase() : "qu'" + C.france);
+  if (essai) {
+    const n = S.base === 'vide' ? 0 : ESSAI.changees(S.base), avec = (n ? [plur(n, 'mesure changée', 'mesures changées')] : []).concat(essai === 'crise' ? ESSAI.mot() : []);
+    $('#m-essai-t').innerHTML = `<b>Votre essai du labo :</b> ${S.base === 'vide' ? 'votre programme' + (ESSAI.taille() ? '' : ", vide pour l'instant") : S.base ? 'le programme ' + ESSAI.de(S.base) : 'la France sans changement'}${avec.length ? ', avec ' + avec.join(' et ') : ''}.${essai === 'crise' ? ` Le schéma compare avec ${C.france}.` : ''}`;
+    $('#m-essai-r').href = 'labo.html' + (S.base === 'vide' ? '?p=vide' : S.base ? '?c=' + FRISE.slug(S.base) : '') + '#' + essai;
+  }
   if (S.vueM === 2037) bits.push('en 2037, une tendance, pas une prévision : les mesures exceptionnelles ne sont pas reconduites');
-  if (!S.base) { $('#etat-note').hidden = false; $('#etat-note').textContent = 'Le schéma montre la France sans changement' + (bits.length ? ' (' + bits.join(', ') + ')' : '') + '. Choisissez un candidat en haut de page pour voir ce que son programme change dans la machine.'; }
-  else { $('#etat-note').hidden = !bits.length; $('#etat-note').textContent = (nm || nc || nr ? 'Le schéma montre votre version : ' : 'Le schéma montre ') + bits.join(', ') + '.'; }
+  if (!S.base && !essai) { $('#etat-note').hidden = false; $('#etat-note').textContent = 'Le schéma montre la France sans changement' + (bits.length ? ' (' + bits.join(', ') + ')' : '') + '. Choisissez un candidat en haut de page pour voir ce que son programme change dans la machine.'; }
+  else { $('#etat-note').hidden = !bits.length; $('#etat-note').textContent = (nr ? 'Le schéma montre votre version : ' : 'Le schéma montre ') + bits.join(', ') + '.'; }
   $('#etabli').hidden = !S.rouages; $('#rouages').setAttribute('aria-pressed', S.rouages); $('#svg').classList.toggle('rouages', S.rouages);
   if (S.rouages) {
-    if (!$('#curseurs').children.length) $('#curseurs').innerHTML = CURS.map(c => { const p = bornes(c[0]); return `<div class="curseur"><label for="c-${c[0]}">${c[1]}<output id="o-${c[0]}"></output></label><input type="range" id="c-${c[0]}" data-k="${c[0]}" min="${p.min}" max="${p.max}" step="${p.step}">${repHTML(c[0], S.P[c[0]])}<small>${c[2]}</small></div>`; }).join('');
-    CURS.forEach(c => { $('#c-' + c[0]).value = c[0] === 'mult' ? S.mult : S.P[c[0]]; $('#o-' + c[0]).textContent = fmtP(c[0]); if (REPERES[c[0]]) majRep(c[0], S.P[c[0]], $('#curseurs')); });
+    if (!$('#curseurs').children.length) { $('#curseurs').innerHTML = CURS.map(c => curseur(c[0], c[1], c[2], bornes(c[0]))).join('');
+      $('#tous-l').innerHTML = TOUS.map(g => `<h3>${g[0]}</h3><div class="curseurs">${g[1].map(c => curseur(...c)).join('')}</div>`).join(''); }
+    $('#etabli').querySelectorAll('input').forEach(c => { c.value = lu(c); montrer(c); }); Object.keys(REPERES).forEach(majRep);
     const i = F.A.indexOf(2032), V = RES.vous, R0 = RES.sans;
-    $('#lecture').innerHTML = `<span>Avec ces réglages, 1 € de dépense publique rapporte<b>${F.fmt(S.mesure.depense, 2)} €</b> de PIB la 1<sup>re</sup> année ; 1 € de transfert aux ménages<b>${F.fmt(S.mesure.transfert, 2)} €</b></span><span class="l-an">En 2032 :</span><span>PIB<b>${F.spct(V.y[i])}</b>${F.iconeVal('y', V.y[i])}</span><span>chômage<b>${F.pct(V.u[i])}</b>${F.iconeVal('u', V.u[i], R0.u[i])}</span><span>dette<b>${F.pct(V.debt[i], 0)}</b>${F.iconeDette(V.debt, R0.debt[i], i)}</span><span>sans programme : chômage ${F.pct(R0.u[i])}, dette ${F.pct(R0.debt[i], 0)}</span>`;
+    $('#lecture').innerHTML = `<span>Avec ces réglages, 1 € de dépense publique rapporte<b>${F.fmt(S.mesure.depense, 2)} €</b> de PIB la 1<sup>re</sup> année ; 1 € de transfert aux ménages<b>${F.fmt(S.mesure.transfert, 2)} €</b></span><span class="l-an">En 2032 :</span><span>PIB<b>${F.spct(V.y[i])}</b>${F.iconeVal('y', V.y[i], R0.y[i])}</span><span>chômage<b>${F.pct(V.u[i])}</b>${F.iconeVal('u', V.u[i], R0.u[i])}</span><span>dette<b>${F.pct(V.debt[i], 0)}</b>${F.iconeDette(V.debt, R0.debt[i], i)}</span><span>${C.sans.toLowerCase()} : chômage ${F.pct(R0.u[i])}, dette ${F.pct(R0.debt[i], 0)}</span>`;
   }
   dessiner(); ficheM(); mobile();
 }
@@ -129,7 +150,7 @@ function donneesM() {
   const fp = flux(RES.vous), fr = flux(RES.sans), i = F.A.indexOf(S.vueM), V = RES.vous, R0 = RES.sans;
   const fl = Object.keys(MMB.META).map(k => { const v = fp[k], v0 = fr[k], dv = v - v0, net = Math.abs(dv / v0) < 0.02 || Math.abs(dv) < 2;
     return { k, nom: FLUX.find(f => f.k === k).nom, de: MMB.META[k][1], a: MMB.META[k][2], v, v0, dv, sens: net ? 0 : dv > 0 ? 1 : -1, vd: net ? null : F.signe(k, v, v0) }; });
-  return { fl, ind: { men: { dec: V.dec.map(s => s[i]) }, ent: { v: V.margin[i], v0: R0.margin[i] }, apu: { v: -V.def[i], v0: -R0.def[i], vd: signeActeur('apu', V, R0, i) }, mar: { v: V.oat[i], v0: R0.oat[i], vd: signeActeur('mar', V, R0, i) }, rdm: { v: V.bal[i], v0: R0.bal[i], vd: signeActeur('rdm', V, R0, i) } } };
+  return { fl, compare: compare(), ind: { men: { dec: V.dec.map((s, d) => s[i] - R0.dec[d][i]) }, ent: { v: V.margin[i], v0: R0.margin[i] }, apu: { v: -V.def[i], v0: -R0.def[i], vd: signeActeur('apu', V, R0, i) }, mar: { v: V.oat[i], v0: R0.oat[i], vd: signeActeur('mar', V, R0, i) }, rdm: { v: V.bal[i], v0: R0.bal[i], vd: signeActeur('rdm', V, R0, i) } } };
 }
 function ouvrirFeuille(k) { S.sel = k; ficheM($('#feuille-c')); $('#feuille').classList.add('ouverte'); $('#feuille-x').focus(); }
 function fermerFeuille() { const dedans = $('#feuille').contains(document.activeElement); $('#feuille').classList.remove('ouverte'); const t = dedans && $('#mob-svg [data-k="' + S.sel + '"]'); if (t) t.focus({ preventScroll: true }); } // le focus revient au tuyau
@@ -137,12 +158,12 @@ $('#feuille-x').onclick = fermerFeuille;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#feuille').classList.contains('ouverte')) fermerFeuille(); });
 function mobile() {
   $('#visite').hidden = !S.visite; $('#plan-m').hidden = S.visite; $('#pasapas').hidden = S.visite;
-  if (S.visite) { if (!S.visiteObj) S.visiteObj = MMB.visite($('#visite'), donneesM(), { nom: nomBase, an: () => S.vueM, explorer: k => { S.visite = false; S.visiteObj = null; S.mob = k && MMB.ACTEURS[k] ? k : 'plan'; machine(); if (k && !MMB.ACTEURS[k]) ouvrirFeuille(k); $('#v-machine').scrollIntoView({ block: 'start' }); } });
+  if (S.visite) { if (!S.visiteObj) S.visiteObj = MMB.visite($('#visite'), donneesM(), { an: () => S.vueM, explorer: k => { S.visite = false; S.visiteObj = null; S.mob = k && MMB.ACTEURS[k] ? k : 'plan'; machine(); if (k && !MMB.ACTEURS[k]) ouvrirFeuille(k); $('#v-machine').scrollIntoView({ block: 'start' }); } });
     else S.visiteObj.maj(donneesM()); return; }
   if (!etroit.matches) return;
   const D = donneesM(), m = $('#mob');
   if (S.mob === 'plan') {
-    m.innerHTML = '<p class="mob-aide">Toute la machine en un écran. En bleu, les tuyaux plus gros qu\'avec une France sans programme ; en rouge, plus petits. ✓ : bon signe pour l\'économie, ✗ : mauvais signe. Touchez un acteur pour voir ce qu\'il reçoit et ce qu\'il verse, ou un tuyau pour son explication.</p><svg id="mob-svg" role="group" aria-label="La machine France"></svg>';
+    m.innerHTML = '<p class="mob-aide">Toute la machine en un écran. En bleu, les tuyaux plus gros qu\'avec ' + D.compare.france + ' ; en rouge, plus petits. ✓ : bon signe pour l\'économie, ✗ : mauvais signe. Touchez un acteur pour voir ce qu\'il reçoit et ce qu\'il verse, ou un tuyau pour son explication.</p><svg id="mob-svg" role="group" aria-label="La machine France"></svg>';
     MMB.plan($('#mob-svg'), D, { sel: S.sel, clic: k => { if (MMB.ACTEURS[k]) { S.mob = k; S.sel = k; S.mobOuvert = null; mobile(); $('#mob-retour').focus({ preventScroll: true }); $('#mob').scrollIntoView({ block: 'start' }); } else { mobile(); ouvrirFeuille(k); } } });
   } else {
     const act = S.mob; S.sel = act;
@@ -207,153 +228,25 @@ function paraSigne(kS, vd) {
 }
 function ficheM(cible) {
   cible = cible || $('#fiche');
-  const T = TEXTES[S.sel], nomP = nomBase();
+  const T = TEXTES[S.sel], C = compare();
   let h;
   if (NOEUDS[S.sel]) { const i = F.A.indexOf(S.vueM), kS = S.sel === 'apu' ? 'solde' : CLE_ACTEUR[S.sel];
-    h = `<h2>${NOEUDS[S.sel].t}</h2><p class="quoi">${T[0]}</p><p class="explique">${T[1]}</p>${paraSigne(kS, signeActeur(S.sel, RES.vous, RES.sans, i))}<div id="fg"></div>`; }
+    h = `<h2>${NOEUDS[S.sel].t}</h2><p class="quoi">${T[0]}</p><p class="explique">${T[1].replace('une France sans programme', C.france)}</p>${paraSigne(kS, signeActeur(S.sel, RES.vous, RES.sans, i))}<div id="fg"></div>`; }
   else { const f = FLUX.find(x => x.k === S.sel), v = flux(RES.vous)[S.sel], v0 = flux(RES.sans)[S.sel], dv = v - v0;
-    h = `<h2>${f.nom}</h2><p class="quoi">${T[0]}</p><div class="mesure"><div><b>${F.fmt(v, 0)}</b><span>Md€ en ${S.vueM}, ${nomP}</span></div><div><b>${F.fmt(v0, 0)}</b><span>Md€, sans programme</span></div></div>
+    h = `<h2>${f.nom}</h2><p class="quoi">${T[0]}</p><div class="mesure"><div><b>${F.fmt(v, 0)}</b><span>Md€ en ${S.vueM}, ${essai === 'crise' ? C.avec.toLowerCase() : C.avec}</span></div><div><b>${F.fmt(v0, 0)}</b><span>Md€, ${C.sans.toLowerCase()}</span></div></div>
       <p class="delta ${Math.abs(dv) < 2 ? '' : dv > 0 ? 'up' : 'down'}">${Math.abs(dv) < 2 ? 'Presque pas de différence' : (dv > 0 ? 'Plus gros de ' : 'Plus petit de ') + F.fmt(Math.abs(dv), 0) + ' Md€, soit ' + F.spct(dv / v0 * 100)}</p><p class="explique">${T[1]}</p>${paraSigne(S.sel, Math.abs(dv) < 2 || Math.abs(dv / v0) < 0.02 ? (F.SIGNES[S.sel].sens === 0 ? 'neutre' : null) : F.signe(S.sel, v, v0))}`; }
   cible.innerHTML = h + `<div class="regle"><b>Dans le modèle</b>${REGLES[S.sel]}</div>`;
   const fg = cible.querySelector('#fg, .fg');
-  if (fg) { if (S.sel === 'men') F.dixiemes(fg, RES.vous.dec.map(s => s[F.A.indexOf(S.vueM)]), { hauteur: 190, euros: F.R.menages });
-    else { const k = { ent: 'margin', apu: 'def', mar: 'oat', rdm: 'bal' }[S.sel]; F.courbes(fg, { series: [{ nom: nomP, data: RES.vous[k], role: 'focus' }, { nom: 'Sans programme', data: RES.sans[k], role: 'ref' }], unite: '%', hauteur: 190, etiquettes: false }); } }
+  if (fg) { if (S.sel === 'men') F.dixiemes(fg, donneesM().ind.men.dec, { hauteur: 190, euros: F.R.menages });
+    else { const k = { ent: 'margin', apu: 'def', mar: 'oat', rdm: 'bal' }[S.sel]; F.courbes(fg, { series: [{ nom: C.avec, data: RES.vous[k], role: 'focus' }, { nom: C.sans, data: RES.sans[k], role: 'ref' }], unite: '%', hauteur: 190, etiquettes: false }); } }
 }
 $('#m-an').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.vueM = +b.dataset.a; machine(); };
 $('#rouages').onclick = () => { S.rouages = !S.rouages; machine(); };
-$('#curseurs').oninput = e => { const k = e.target.dataset.k; if (!k) return; if (k === 'mult') multReglages(+e.target.value); else S.P[k] = +e.target.value; $('#o-' + k).textContent = fmtP(k); if (REPERES[k]) majRep(k, S.P[k], $('#curseurs')); clearTimeout(S._t); S._t = setTimeout(calc, 40); };
-$('#curseurs').onclick = e => { const b = e.target.closest('[data-rv]'); if (!b) return; const k = b.closest('[data-rk]').dataset.rk; S.P[k] = +b.dataset.rv; calc(); };
-$('#raz-m').onclick = () => { CURS.forEach(c => { if (c[0] === 'mult') multDefaut(); else S.P[c[0]] = D0[c[0]]; }); calc(); };
-
-/* ================= Résultats (changer le programme, economic fiction) ================= */
-const RDB = E.D.dec.rdb, grp = (R, t, a, b) => { let n = 0, w = 0; for (let d = a; d < b; d++) { n += RDB[d] * R.dec[d][t]; w += RDB[d]; } return n / w; };
-const LIGNES = [['y', 'Richesse produite, écart', v => F.spct(v)], ['u', 'Chômage', v => F.pct(v)], ['dE', 'Emplois, écart', v => Math.abs(v) < 5 ? '0' : (v >= 0 ? '+' : '−') + F.milliers(v)],
-  ['def', 'Déficit public', v => F.pct(v)], ['debt', 'Dette publique', v => F.pct(v, 0)], ['infl', 'Inflation', v => F.pct(v)], ['b10', '10 % les plus modestes', v => F.spct(v)], ['h10', '10 % les plus aisés', v => F.spct(v)]];
-const lit = (R, k, t) => k === 'b10' ? grp(R, t, 0, 1) : k === 'h10' ? grp(R, t, 9, 10) : R[k][t];
-let resVu = false;
-const majBarre = () => { const b = $('#barre-res'); if (b) b.hidden = !S.barre || resVu; };
-if ('IntersectionObserver' in window) new IntersectionObserver(es => { resVu = es[0].isIntersecting; majBarre(); }, { threshold: 0.15 }).observe($('#res'));
-function barreRes() {
-  const b = $('#barre-res'), t = F.A.indexOf(S.an); if (!b || !RES.vous) return;
-  const it = [['y', 'Richesse', v => F.spct(v)], ['u', 'Chômage', v => F.pct(v)], ['debt', 'Dette', v => F.pct(v, 0)]];
-  b.innerHTML = it.map(x => `<span>${x[1]} ${S.an}<b>${x[2](lit(RES.vous, x[0], t))}</b>${RES.origine ? '<small>origine ' + x[2](lit(RES.origine, x[0], t)) + '</small>' : '<small>sans prog. ' + x[2](lit(RES.sans, x[0], t)) + '</small>'}</span>`).join('') + '<span class="fl" aria-hidden="true">↓</span>';
-  b.onclick = () => $('#res').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-function resultats() {
-  barreRes();
-  const t = F.A.indexOf(S.an), sh = chocs().map(s => E.SHOCKS.find(d => d.id === s.id).nom), al = RES.vous.alerts[t];
-  $('#res').innerHTML = `<h2>Résultat</h2><div class="annees" id="r-an">${[2028, 2030, 2032].map(a => `<button data-a="${a}" aria-pressed="${a === S.an}">${a}</button>`).join('')}<button class="apres" data-a="2037" aria-pressed="${S.an === 2037}">Après le mandat, 2037</button></div>${S.an === 2037 ? '<p class="apres-note">2037 : une tendance, pas une prévision. Les mesures durables restent en place après le mandat ; les mesures exceptionnelles, comme un plan d\'investissement, ne sont pas reconduites.</p>' : ''}
-    ${S.base ? '' : '<p class="apres-note">Aucun candidat choisi : la France sans changement. Choisissez un candidat en haut de page pour voir ce que change son programme.</p>'}
-    <table class="kpi"><thead><tr><th></th><th><span class="sw" style="background:var(--bleu2)"></span>${S.base ? 'Votre version' : 'Sans changement'}</th>${RES.origine ? '<th><span class="sw" style="background:#a08534"></span>' + nomBase() + ', origine</th>' : ''}${S.base ? '<th><span class="sw" style="background:var(--fr-ref)"></span>Sans programme</th>' : ''}</tr></thead><tbody>
-    ${LIGNES.map(l => `<tr><td>${l[1]}</td><td class="vous">${l[2](lit(RES.vous, l[0], t))}${S.base ? (l[0] === 'debt' ? F.iconeDette(RES.vous.debt, lit(RES.sans, 'debt', t), t) : F.iconeVal(l[0], lit(RES.vous, l[0], t), l[0] === 'y' || l[0] === 'dE' ? 0 : lit(RES.sans, l[0], t))) : ''}</td>${RES.origine ? '<td>' + l[2](lit(RES.origine, l[0], t)) + '</td>' : ''}${S.base ? '<td>' + l[2](lit(RES.sans, l[0], t)) + '</td>' : ''}</tr>`).join('')}</tbody></table>
-    ${S.base ? F.legendeSignes().replace('Touchez une icône pour savoir pourquoi.', 'Les icônes comparent votre version à une France sans programme.') : ''}
-    <select id="r-vue" aria-label="Courbe affichée">${[['y', 'Richesse produite, écart en %'], ['u', 'Chômage, %'], ['def', 'Déficit, % du PIB'], ['debt', 'Dette, % du PIB'], ['infl', 'Inflation, %']].map(o => `<option value="${o[0]}"${o[0] === S.vue ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>
-    <div id="r-g"></div>
-    ${al.length ? '<p class="alerte">' + al.map(x => x.txt.replace(/(\d)\.(\d)/g, '$1,$2')).join('<br>') + '</p>' : ''}
-    ${sh.length ? '<p class="chocs-actifs">Crises en cours : ' + sh.join(', ') + '. Elles s\'appliquent aux trois colonnes.</p>' : ''}
-    <a class="voir" href="#machine">Voir ce que ça change dans la machine</a>`;
-  const ser = [{ nom: S.base ? 'Votre version' : 'Sans changement', data: RES.vous[S.vue], role: 'focus' }];
-  if (RES.origine) ser.push({ nom: 'Origine', data: RES.origine[S.vue], role: 'autre', couleur: '#a08534' });
-  if (S.base) ser.push({ nom: 'Sans programme', data: RES.sans[S.vue], role: 'ref' });
-  F.courbes($('#r-g'), { series: ser, unite: '%', hauteur: 210, zero: S.vue === 'y', signe: S.vue === 'y', dec: S.vue === 'debt' ? 0 : 1 });
-  $('#r-an').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.an = +b.dataset.a; resultats(); };
-  $('#r-vue').onchange = e => { S.vue = e.target.value; resultats(); };
-}
-
-/* ================= Changer le programme ================= */
-// Plage d'un montant : celle du levier, élargie si le programme d'origine va plus loin (cotisations d'Arthaud, Union européenne de Le Pen)
-const plage = (l, m) => { const o = m && !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i], v = o ? o.value : 0; return { min: Math.min(l.min, v), max: Math.max(l.max, v) }; };
-const borner = (l, v, m) => { const p = plage(l, m); return Math.max(p.min, Math.min(p.max, v)); };
-const nomAjout = (l, v) => l.nom + ' : ' + (v > 0 ? '+' : '') + fmtV(v) + ' ' + l.unit; // toujours le montant calculé, pas celui qui a été tapé
-const fmtV = v => F.fmt(v, Math.abs(v) < 10 && v % 1 ? 2 : (v % 1 ? 1 : 0));
-function ongletProgramme() {
-  const rubs = []; S.mesures.forEach(m => { const r = m._ajout ? 'Vos mesures' : (m._rub || 'Mesures'); if (rubs.indexOf(r) < 0) rubs.push(r); });
-  const ligne = (m, j) => {
-    const lev = m.lever && E.LEV[m.lever], orig = !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i];
-    const nom = m.nom || (lev ? lev.nom : 'Mesure'), modif = orig && lev && orig.value !== m.value;
-    const src = m._ajout ? '' : `<span class="src ${m.src || 'e'}">${m.src === 'c' ? 'chiffré par le candidat' : m.src === 'm' ? 'effet calculé par le modèle' : 'ordre de grandeur du modèle'}</span>`;
-    const val = lev ? `<span class="val"><input type="number" data-j="${j}" value="${m.value}" step="${lev.step}" min="${plage(lev, m).min}" max="${plage(lev, m).max}" aria-label="Montant : ${nom}"> ${lev.unit} · ${m.start}</span>` : `<span class="val">${m.start || ''}</span>`;
-    return `<div class="mes${m.off ? ' off' : ''}"><input type="checkbox" data-j="${j}" ${m.off ? '' : 'checked'} aria-label="${m.off ? 'Remettre' : 'Retirer'} : ${nom}"><span class="nom">${nom}${src}${m.flou ? '<span class="src e">sans mécanisme' + (m.flou < Math.abs(m.value) - 0.1 && lev.unit === 'Md€' ? ' (' + F.fmt(m.flou, 1) + ' Md€)' : '') + '</span>' : ''}${modif ? '<span class="modif">modifiée</span>' : ''}${m._ajout ? ' <button class="suppr" data-sup="' + j + '">supprimer</button>' : ''}</span>${val}</div>`;
-  };
-  // montant changé : seule sa ligne est mise à jour. Reconstruire toute la liste ferait perdre le clic en cours ailleurs (case, bouton).
-  const marquerMesure = (el, m) => { if (m._ajout) el.querySelector('.nom').firstChild.nodeValue = m.nom; const o = !m._ajout && ORIG[S.base] && ORIG[S.base].measures[m._i], vu = el.querySelector('.modif'), modif = !!o && o.value !== m.value;
-    if (modif && !vu) el.querySelector('.nom').insertAdjacentHTML('beforeend', '<span class="modif">modifiée</span>'); else if (!modif && vu) vu.remove(); };
-  const groupes = [...new Set(E.LEVERS.map(l => l.g))];
-  const depart = S.base === 'vide' ? 'Vous partez d\'une page blanche. Pour repartir du programme d\'un candidat, touchez son portrait en haut de page.'
-    : S.base ? 'Vous partez du programme de <b>' + F.nomComplet(S.base) + '</b>, le candidat choisi en haut de page. Touchez un autre portrait pour changer de programme.'
-    : 'Aucun candidat choisi : touchez un portrait en haut de page pour partir de son programme, ou partez d\'une page blanche pour composer le vôtre.';
-  if (!S.base) { // France sans changement : rien à modifier tant qu'on n'a pas choisi de point de départ
-    $('#travail').innerHTML = `<section class="panneau"><h2>Partir de</h2><p class="aide">${depart}</p>
-      <div class="chips" id="bases"><button class="vide" data-b="vide" aria-pressed="false">Page blanche : créer votre programme</button></div></section>`;
-    $('#bases').onclick = e => { if (e.target.closest('button')) pageBlanche(); };
-    return;
-  }
-  $('#travail').innerHTML = `<section class="panneau"><h2>Partir de</h2><p class="aide">${depart}</p>
-    <div class="chips" id="bases"><button class="vide" data-b="vide" aria-pressed="${S.base === 'vide'}">Page blanche : créer votre programme</button></div></section>
-    <section class="panneau"><h2>${S.base === 'vide' ? 'Votre programme' : 'Les mesures'}</h2>
-    <p class="aide">${S.base === 'vide' ? 'Ajoutez des mesures avec le formulaire ci-dessous. Le résultat se met à jour à chaque ajout.' : 'Décochez une mesure pour la retirer, changez un montant pour la modifier. Les mesures sans montant modifiable (barèmes, assiettes) se cochent ou se décochent.'}</p>
-    ${S.mesures.length ? '<div class="barre-outils"><button id="tout-on">Tout cocher</button><button id="tout-off">Tout décocher</button>' + (S.base !== 'vide' ? '<button id="retour">Revenir au programme d\'origine</button>' : '') + '</div>' : ''}
-    ${rubs.map(r => `<div class="rub"><h3>${r}</h3>${S.mesures.map((m, j) => ((m._ajout ? 'Vos mesures' : (m._rub || 'Mesures')) === r ? ligne(m, j) : '')).join('')}</div>`).join('')}
-    <div class="rub"><h3>Ajouter une mesure</h3>
-      <div class="ajout"><div><label for="a-lev">Levier</label><select id="a-lev">${groupes.map(g => `<optgroup label="${g}">${E.LEVERS.filter(l => l.g === g).map(l => `<option value="${l.id}">${l.nom}</option>`).join('')}</optgroup>`).join('')}</select></div>
-      <div><label for="a-val">Montant</label><input id="a-val" type="number"></div>
-      <div><label for="a-deb">Départ</label><select id="a-deb">${[2027, 2028, 2029, 2030, 2031, 2032].map(a => `<option${a === 2028 ? ' selected' : ''}>${a}</option>`).join('')}</select></div>
-      <div><label for="a-ramp">Montée en charge</label><select id="a-ramp">${[1, 2, 3, 4, 5].map(n => `<option value="${n}">${n} an${n > 1 ? 's' : ''}</option>`).join('')}</select></div>
-      <button id="a-ok">Ajouter</button><p class="aide-l" id="a-aide"></p></div></div></section>`;
-  const majAide = () => { const l = E.LEV[$('#a-lev').value]; $('#a-val').min = l.min; $('#a-val').max = l.max; $('#a-val').step = l.step; if (!$('#a-val').value) $('#a-val').value = l.step >= 1 ? 10 * l.step : l.step * 4; $('#a-aide').textContent = 'Unité : ' + l.unit + '. Plage : de ' + fmtV(l.min) + ' à ' + fmtV(l.max) + ". Un montant positif augmente le levier (plus d'impôt, plus de dépense…)."; };
-  $('#a-lev').onchange = () => { $('#a-val').value = ''; majAide(); }; majAide();
-  $('#a-ok').onclick = () => { const l = E.LEV[$('#a-lev').value], v = +$('#a-val').value; if (!v) { $('#a-aide').textContent = 'Indiquez un montant différent de zéro.'; return; }
-    const retenu = borner(l, v); S.mesures.push({ lever: l.id, value: retenu, start: +$('#a-deb').value, ramp: +$('#a-ramp').value, nom: nomAjout(l, retenu), _ajout: 1 }); ongletProgramme(); calc(); };
-  $('#bases').onclick = e => { if (e.target.closest('button') && S.base !== 'vide') pageBlanche(); };
-  const tv = $('#travail');
-  tv.onchange = e => { const j = e.target.dataset.j; if (j === undefined) return; const m = S.mesures[+j];
-    if (e.target.type === 'checkbox') { m.off = !e.target.checked; e.target.closest('.mes').classList.toggle('off', m.off); }
-    else { const l = E.LEV[m.lever]; m.value = borner(l, +e.target.value, m); if (m._ajout) m.nom = nomAjout(l, m.value); e.target.value = m.value; marquerMesure(e.target.closest('.mes'), m); }
-    calc(); };
-  tv.onclick = e => { const s = e.target.dataset.sup; if (s !== undefined) { S.mesures.splice(+s, 1); ongletProgramme(); calc(); if (!tv.querySelector(`[data-sup="${s}"]`)) ([...tv.querySelectorAll('[data-sup]')].pop() || $('#a-lev')).focus({ preventScroll: true }); } // dernière de la liste : le focus passe à la précédente, ou au choix d'une mesure
-    if (e.target.id === 'tout-on' || e.target.id === 'tout-off') { S.mesures.forEach(m => m.off = e.target.id === 'tout-off'); ongletProgramme(); calc(); }
-    if (e.target.id === 'retour') { charger(S.base); ongletProgramme(); calc(); } };
-  tv.oninput = null;
-}
-
-/* ================= Economic fiction ================= */
-function ongletFiction() {
-  const groupes = E.SHOCK_GROUPS.filter(g => g !== 'Secteurs');
-  const choc = s => { const d = E.SHOCKS.find(x => x.id === s.id);
-    return `<div class="choc"><input type="checkbox" data-c="${s.id}" ${s.on ? 'checked' : ''} aria-label="${d.nom}"><span class="nom">${d.nom}</span><p class="desc">${d.desc.length > 180 ? d.desc.slice(0, d.desc.lastIndexOf(' ', 176)) + '…' : d.desc}</p>
-      <div class="reg" ${s.on ? '' : 'hidden'}><span class="seg" data-c="${s.id}">${(d.lv || []).map((l, i) => `<button data-l="${i}" aria-pressed="${i === s.level}">${l}</button>`).join('')}</span>
-      <select data-cy="${s.id}" aria-label="Année de la crise">${[2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034].map(a => `<option${a === s.year ? ' selected' : ''}>${a}</option>`).join('')}</select>
-      ${d.opts ? `<select data-co="${s.id}" aria-label="Variante">${d.opts.map((o, i) => `<option value="${i}"${i === s.opt ? ' selected' : ''}>${o}</option>`).join('')}</select>` : ''}</div></div>`; };
-  // les quatre réglages que règle le curseur « multiplicateur » ne sont pas montrés à part : les bouger casserait son calage (ils restent dans le simulateur complet)
-  const visible = p => p.simple && MULT_K.indexOf(p.id) < 0;
-  const pg = [...new Set(E.PARAMS.filter(visible).map(p => p.group))];
-  const curseur = (id, lab, min, max, step, val, def, aide, pil) => `<div class="var"><label for="v-${id}">${lab}<output class="${Math.abs(val - def) > 1e-9 ? 'chg' : ''}">${F.fmt(val, step < 0.01 ? 3 : step < 0.1 ? 2 : step < 1 ? 1 : 0)}</output></label><input type="range" id="v-${id}" ${pil ? 'data-pil' : 'data-p'}="${id}" min="${min}" max="${max}" step="${step}" value="${val}">${REPERES[id] ? repHTML(id, val) : ''}${aide || NOTE_P[id] ? '<small>' + [REPERES[id] && aide ? aide.replace(/ Repères :.*$/, '') : aide, NOTE_P[id]].filter(Boolean).join(' ') + '</small>' : ''}</div>`;
-  $('#travail').innerHTML = `<div class="cols2"><section class="panneau"><h2>Les crises</h2><p class="aide">Imaginez la crise. Chacune a trois intensités et une année ; elles se combinent. ${S.base ? `Elles s'appliquent au programme choisi (${S.base === 'vide' ? 'votre programme' : F.nomComplet(S.base)}) et à la France sans programme.` : 'Aucun candidat choisi : elles s\'appliquent à la France sans changement. Choisissez un candidat en haut de page pour voir comment son programme les encaisse.'}</p>
-    ${groupes.map(g => { const l = S.shocks.filter(s => { const d = E.SHOCKS.find(x => x.id === s.id); return (d.g || SH_G[d.id]) === g; }); return l.length ? `<details class="grp" open><summary>${g}</summary>${l.map(choc).join('')}</details>` : ''; }).join('')}
-    <div class="barre-outils"><button id="chocs-raz">Retirer toutes les crises</button></div></section>
-    <section class="panneau"><h2>Les variables</h2><p class="aide">Les réglages du mode simple du modèle. Valeur par défaut en bleu, valeur changée en rouge.</p>
-    <div class="var"><label for="v-mult">Multiplicateur de la dépense publique, la première année<output class="${Math.abs(S.mult - M.DEFAUT) > 1e-6 ? 'chg' : ''}">${F.fmt(S.mult, 2)}</output></label><input type="range" id="v-mult" data-mult min="${M.MIN}" max="${M.MAX}" step="0.05" value="${S.mult}"><small>De 0,4 (lecture du Haut Conseil des finances publiques : la dépense publique remplace surtout de la dépense privée) à 2,4 (lecture keynésienne en période de crise). Ce curseur règle ensemble le coefficient multiplicateur des deux lectures et l'éviction. <span id="f-mult-l">${S.mesure ? 'Avec vos réglages : 1 € de dépense publique rapporte ' + F.fmt(S.mesure.depense, 2) + ' € de PIB la première année, 1 € de transfert aux ménages ' + F.fmt(S.mesure.transfert, 2) + ' €.' : ''}</span></small></div>
-    ${pg.map(g => `<details class="grp"${g === 'Demande' ? ' open' : ''}><summary>${g}</summary>${E.PARAMS.filter(p => visible(p) && p.group === g).map(p => curseur(p.id, p.label, p.min, p.max, p.step, S.P[p.id], D0[p.id], p.help)).join('')}</details>`).join('')}
-    <details class="grp"><summary>Pilotage direct</summary>${E.PILOT.filter(k => !k.part).map(k => curseur(k.id, k.nom + ' (' + k.unit + ')', k.min, k.max, k.step, S.pilot[k.id], k.abs ? S.P[k.abs] : k.def, 'À partir de 2028', true)).join('')}</details>
-    <div class="barre-outils"><button id="var-raz">Remettre les réglages d'origine</button></div></section></div>`;
-  const tv = $('#travail');
-  tv.onchange = e => { if (e.target.dataset.mult !== undefined) { ongletFiction(); $('#v-mult').focus(); return; }
-    const c = e.target.dataset.c, cy = e.target.dataset.cy, co = e.target.dataset.co;
-    if (c && e.target.type === 'checkbox') { const s = S.shocks.find(x => x.id === c); s.on = e.target.checked; e.target.closest('.choc').querySelector('.reg').hidden = !s.on; calc(); }
-    if (cy) { S.shocks.find(x => x.id === cy).year = +e.target.value; calc(); }
-    if (co) { S.shocks.find(x => x.id === co).opt = +e.target.value; calc(); } };
-  tv.oninput = e => { if (e.target.dataset.mult !== undefined) { multReglages(+e.target.value); const o = e.target.closest('.var').querySelector('output'); o.textContent = F.fmt(S.mult, 2); o.classList.toggle('chg', Math.abs(S.mult - M.DEFAUT) > 1e-6); clearTimeout(S._t); S._t = setTimeout(() => { calc(); const l = $('#f-mult-l'); if (l) l.textContent = 'Avec vos réglages : 1 € de dépense publique rapporte ' + F.fmt(S.mesure.depense, 2) + ' € de PIB la première année, 1 € de transfert aux ménages ' + F.fmt(S.mesure.transfert, 2) + ' €.'; }, 60); return; }
-    const p = e.target.dataset.p, pl = e.target.dataset.pil; if (p === undefined && pl === undefined) return; const v = +e.target.value;
-    if (p !== undefined) S.P[p] = v; else S.pilot[pl] = v;
-    if (p !== undefined && REPERES[p]) majRep(p, v, tv);
-    const o = e.target.closest('.var').querySelector('output'), st = +e.target.step; o.textContent = F.fmt(v, st < 0.01 ? 3 : st < 0.1 ? 2 : st < 1 ? 1 : 0);
-    const k = pl !== undefined && E.PILOT.find(x => x.id === pl), def = p !== undefined ? D0[p] : (k.abs ? S.P[k.abs] : k.def); o.classList.toggle('chg', Math.abs(v - def) > 1e-9);
-    clearTimeout(S._t); S._t = setTimeout(calc, 60); };
-  tv.onclick = e => { const rb = e.target.closest('[data-rv]'); if (rb) { const k = rb.closest('[data-rk]').dataset.rk; S.P[k] = +rb.dataset.rv; ongletFiction(); calc(); return; }
-    const sg = e.target.closest('.seg'); if (sg && e.target.dataset.l !== undefined) { S.shocks.find(x => x.id === sg.dataset.c).level = +e.target.dataset.l; sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.target)); calc(); }
-    if (e.target.id === 'chocs-raz') { S.shocks.forEach(s => s.on = false); ongletFiction(); calc(); }
-    if (e.target.id === 'var-raz') { S.P = Object.assign({}, D0); S.pilot = pilotDef(S.P); S.mult = M.DEFAUT; ongletFiction(); calc(); } };
-  }
+$('#etabli').oninput = e => { const c = e.target, v = +c.value; if (c.type !== 'range') return; if (c.dataset.pil) S.pilot[c.dataset.pil] = v; else if (c.dataset.k === 'mult') multReglages(v); else S.P[c.dataset.k] = v;
+  montrer(c); if (REPERES[c.dataset.k]) majRep(c.dataset.k); clearTimeout(S._t); S._t = setTimeout(calc, 40); };
+$('#curseurs').onclick = e => { const b = e.target.closest('[data-rv]'); if (!b) return; S.P[b.closest('[data-rk]').dataset.rk] = +b.dataset.rv; calc(); };
+$('#raz-m').onclick = () => { S.P = Object.assign({}, D0); S.pilot = pilotDef(D0); multDefaut(); calc(); };
+$('#m-essai-q').onclick = () => { quitterEssai(); charger(); calc(); $('#rouages').focus({ preventScroll: true }); };
 
 /* ================= Comment on l'a construit ================= */
 function coulisses() {
@@ -408,19 +301,22 @@ function coulisses() {
 }
 
 /* ================= La frise des candidats décide du programme ================= */
-function pageBlanche() { charger('vide'); FRISE.neutre(true); route(); }
-REGLAGES.quandChange(() => { D0.demLed = S.P.demLed = REGLAGES.l; S.eff = REGLAGES.e; calc(); if (vue === 'fiction') ongletFiction(); });
-FRISE.quandChange(id => { charger(ORIG[id] ? id : null); route(); });
+REGLAGES.quandChange(() => { D0.demLed = S.P.demLed = REGLAGES.l; S.eff = REGLAGES.e; calc(); });
+FRISE.quandChange(() => { charger(); route(); });
 
 /* ================= Navigation entre les vues ================= */
 let vue = 'machine';
 function route() {
-  const h = location.hash.slice(1); vue = ['machine', 'programme', 'fiction', 'coulisses'].indexOf(h) >= 0 ? h : 'machine';
+  const h = location.hash.slice(1), labo = { programme: FRISE.blanche ? 'creer' : 'changer', fiction: 'crise' }[h];
+  if (labo) { location.replace('labo.html' + location.search + '#' + labo); return; } // anciens liens : ces deux pages sont passées dans le labo
+  vue = ['machine', 'conseil', 'coulisses'].indexOf(h) >= 0 ? h : 'machine';
   document.querySelectorAll('.sous-nav a').forEach(a => { if (a.dataset.v === vue) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('#v-machine').hidden = vue !== 'machine'; $('#v-atelier').hidden = vue !== 'programme' && vue !== 'fiction'; $('#v-coulisses').hidden = vue !== 'coulisses'; S.barre = vue === 'programme' || vue === 'fiction'; majBarre();
-  if (vue === 'programme') ongletProgramme(); else if (vue === 'fiction') ongletFiction(); else if (vue === 'coulisses') coulisses();
+  ['machine', 'conseil', 'coulisses'].forEach(v => $('#v-' + v).hidden = v !== vue); if (vue !== 'conseil') $('#ec-barre').hidden = true;
+  if (vue === 'coulisses') coulisses(); else if (vue === 'conseil') CONSEIL.montrer();
   calc();
 }
-window.addEventListener('hashchange', route);
-route();
+window.addEventListener('hashchange', () => { route(); const n = $('.sous-nav'), a = n.querySelector('[aria-current]');
+  if (n.getBoundingClientRect().bottom < 0) { n.scrollIntoView({ block: 'start' }); a.focus({ preventScroll: true }); } }); // lien suivi depuis le bas d'une vue : on arrive en haut de l'autre
+charger(); route();
+if (essai && vue === 'machine') requestAnimationFrame(() => $('.sous-nav').scrollIntoView({ block: 'start', behavior: 'instant' })); // venu du labo : on arrive à la machine, pas en haut de la page
 }
