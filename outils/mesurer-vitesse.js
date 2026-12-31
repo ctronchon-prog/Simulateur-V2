@@ -38,7 +38,7 @@ async function essai(navigateur, adresse) {
 (async () => {
   await new Promise(ok => serveur.listen(0, '127.0.0.1', ok));
   const base = 'http://127.0.0.1:' + serveur.address().port + '/', navigateur = await chromium.launch();
-  for (const page of ['index.html', 'index.html#melenchon', 'pour-vous.html', 'comparer.html', 'expliquer.html']) {
+  for (const page of ['index.html', 'index.html#melenchon', 'pour-vous.html', 'comparer.html', 'expliquer.html', 'labo.html']) {
     const essais = []; for (let i = 0; i < ESSAIS; i++) essais.push(await essai(navigateur, base + page));
     const v = k => Math.round(milieu(essais.map(e => e[k])));
     console.log(`${page} : chargée en ${v('charge')} ms, ${v('ko')} Ko, figée ${v('fige')} ms` + (page === 'comparer.html' ? `, curseurs ${v('curseurs')} ms` : ''));

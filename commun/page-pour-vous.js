@@ -89,7 +89,7 @@ function pays() {
     $('#pays-grille').innerHTML = [[F.pct(vr('u')), 'de chômage'], [F.pct(vr('infl')), "d'inflation en 2032"], [F.pct(vr('def')), 'de déficit public, en % du PIB'], [F.pct(vr('debt'), 0), 'de dette publique, en % du PIB']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
     $('#pays-pourquoi').innerHTML = `<div><h3>Le point de comparaison</h3><p>Une France où rien ne change : le budget 2027 prolongé à politique inchangée. Chaque ticket mesure ce que votre foyer gagnerait ou perdrait par rapport à elle.</p></div>
       <div><h3>Et avec un candidat ?</h3><p>Choisissez un candidat en haut de page, ou touchez son ticket : vous verrez ici le pays que dessinerait son programme, et pourquoi votre ticket ressemble à ça.</p></div>`;
-    $('#l-prog').href = 'expliquer.html#programme'; $('#l-prog').textContent = 'Changer un programme';
+    $('#l-prog').href = 'labo.html#changer'; $('#l-prog').textContent = 'Changer un programme';
     return;
   }
   const c = F.QUI[id];
@@ -104,7 +104,7 @@ function pays() {
     ${r.hausse.length ? '<p>' + P.haut + ' : ' + lst(r.hausse) + '.</p>' : ''}${r.baisse.length ? '<p>' + P.bas + ' : ' + lst(r.baisse) + '.</p>' : ''}</div>
     <div><h3>Et pour tout le monde</h3><p>${F.resume(id, a).slice(1).map(p => p.t).join(' ')}</p></div>`;
   $('#l-fiche').href = FRISE.lien('index.html', id);
-  $('#l-prog').href = FRISE.lien('expliquer.html', id) + '#programme'; $('#l-prog').textContent = 'Changer ce programme';
+  $('#l-prog').href = FRISE.lien('labo.html', id) + '#changer'; $('#l-prog').textContent = 'Changer ce programme';
 }
 maj(); details();
 }

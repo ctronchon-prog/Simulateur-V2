@@ -9,16 +9,16 @@
 <meta property="og:title" content="Le Crash-test des programmes">
 <meta property="og:description" content="La France de 2032 selon le programme de chaque candidat : emploi, pouvoir d'achat, dette. Avec les fourchettes, et ce que ça change pour vous.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="commun/site.css?v=4e5f928d">
-<link rel="stylesheet" href="commun/nuit.css?v=4e5f928d">
+<link rel="stylesheet" href="commun/site.css?v=a39903de">
+<link rel="stylesheet" href="commun/nuit.css?v=a39903de">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=4e5f928d">
-<link rel="preload" as="script" href="commun/reglages.js?v=4e5f928d">
-<link rel="preload" as="script" href="commun/france.js?v=4e5f928d">
-<link rel="preload" as="script" href="commun/portraits.js?v=4e5f928d">
-<link rel="preload" as="script" href="commun/site.js?v=4e5f928d">
-<link rel="preload" as="script" href="commun/frise.js?v=4e5f928d">
-<link rel="preload" as="script" href="commun/page-index.js?v=4e5f928d">
+<link rel="preload" as="script" href="commun/resultats.js?v=a39903de">
+<link rel="preload" as="script" href="commun/reglages.js?v=a39903de">
+<link rel="preload" as="script" href="commun/france.js?v=a39903de">
+<link rel="preload" as="script" href="commun/portraits.js?v=a39903de">
+<link rel="preload" as="script" href="commun/site.js?v=a39903de">
+<link rel="preload" as="script" href="commun/frise.js?v=a39903de">
+<link rel="preload" as="script" href="commun/page-index.js?v=a39903de">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 /* ----- Galerie plein écran ----- */
@@ -124,7 +124,8 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
 .loin{background:var(--encre);color:#fff;padding:clamp(36px,6vw,72px) 0}
 .loin h3{font:800 clamp(26px,3.4vw,40px)/1.05 var(--titre);margin:0 0 8px}
 .loin>.wrap>p{color:#b9bdd3;max-width:60ch;margin:0 0 26px}
-.portes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#2a2e4a}
+.portes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#2a2e4a}
+@media (max-width:1100px){.portes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.portes{grid-template-columns:1fr}}
 .porte{background:var(--encre);padding:24px 24px 48px;color:#fff;text-decoration:none;display:block;position:relative}
 .porte:hover,.porte:focus-visible{background:#161a38}
@@ -171,22 +172,23 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
   <section class="loin">
     <div class="wrap">
       <h3>Aller plus loin</h3>
-      <p>Derrière ces chiffres, un modèle complet de l'économie française. Trois façons de le regarder de plus près.</p>
+      <p>Derrière ces chiffres, un modèle complet de l'économie française. Quatre façons de le regarder de plus près.</p>
       <div class="portes">
         <a class="porte" href="comparer.html"><b>Comparer les programmes</b><span>Tous les candidats sur la même échelle, question par question, de 2027 à 2032, avec leurs fourchettes.</span></a>
         <a class="porte" href="pour-vous.html"><b>Ce que ça change pour vous</b><span>Votre foyer, votre revenu : ce que chaque programme vous ferait gagner ou perdre, ligne par ligne.</span></a>
-        <a class="porte" id="p-expl" href="expliquer.html"><b>Comment expliquer ces résultats</b><span>La machine économique, les mesures à changer, les crises à déclencher, et comment on a construit tout ça.</span></a>
+        <a class="porte" id="p-expl" href="expliquer.html"><b>Comment expliquer ces résultats</b><span>La machine économique, les résultats selon six écoles d'économistes, et comment on a construit tout ça.</span></a>
+        <a class="porte" href="labo.html"><b>Le labo</b><span>Provoquez une crise, changez une mesure ou créez votre programme : le modèle recalcule tout.</span></a>
       </div>
     </div>
   </section>
 </section>
 
-<script src="commun/resultats.js?v=4e5f928d"></script>
-<script src="commun/reglages.js?v=4e5f928d"></script>
-<script src="commun/france.js?v=4e5f928d"></script>
-<script src="commun/portraits.js?v=4e5f928d"></script>
-<script src="commun/site.js?v=4e5f928d"></script>
-<script src="commun/frise.js?v=4e5f928d"></script>
-<script src="commun/page-index.js?v=4e5f928d"></script>
+<script src="commun/resultats.js?v=a39903de"></script>
+<script src="commun/reglages.js?v=a39903de"></script>
+<script src="commun/france.js?v=a39903de"></script>
+<script src="commun/portraits.js?v=a39903de"></script>
+<script src="commun/site.js?v=a39903de"></script>
+<script src="commun/frise.js?v=a39903de"></script>
+<script src="commun/page-index.js?v=a39903de"></script>
 </body>
 </html>

@@ -33,7 +33,10 @@ html.t-neuf .onglets-site a:hover{background:var(--surface2);color:var(--encre)}
 html.t-neuf .onglets-site a:active{scale:.96}
 html.t-neuf .onglets-site a[aria-current=page]{background:var(--nav-actif-fond);color:var(--nav-actif-txt)}
 @media (max-width:1100px){html.t-neuf .onglets-site a{margin:2px 0 8px}}
-@media (max-width:600px){html.t-neuf .onglets-site{gap:0}html.t-neuf .onglets-site a{padding:0 9px;font-size:14px;min-height:44px}}
+@media (max-width:600px){html.t-neuf .onglets-site{gap:0}html.t-neuf .onglets-site a{padding:0 6px;font-size:13.5px;min-height:44px}}
+@media (max-width:389px){html.t-neuf .onglets-site a{padding:0 5px;font-size:12.5px}}
+/* cinq onglets : entre le téléphone et le grand écran, les noms courts */
+@media (min-width:601px) and (max-width:1269px){html.t-neuf .onglets-site .long{display:none}html.t-neuf .onglets-site .court{display:inline}}
 
 /* Bandes : titre de page et accueil */
 html.t-neuf .titre-page{background:var(--bande);color:var(--sur);box-shadow:0 0 0 100vmax var(--bande);clip-path:inset(0 -100vmax);padding-bottom:clamp(34px,5vw,60px);margin-bottom:clamp(26px,3vw,42px);position:relative}
@@ -51,18 +54,18 @@ html.t-neuf .titre-page::before,html.t-neuf .titre-page::after,html.t-neuf .hero
 html.t-neuf .titre-page h1,html.t-neuf .hero h1,html.t-neuf .entete h2,html.t-neuf .capsules>h3,html.t-neuf .loin h2,html.t-neuf .creer h2,html.t-neuf .reponse h2,html.t-neuf .carte h2,html.t-neuf .tickets-zone h2,html.t-neuf .pays h2,html.t-neuf .compromis h2{font-family:var(--titre)}
 
 /* Commandes */
-html.t-neuf .bouton,html.t-neuf .chips button,html.t-neuf .personas button,html.t-neuf .segm button,html.t-neuf .annees button,html.t-neuf .tri>button,html.t-neuf .sous-nav a,html.t-neuf .ong button,html.t-neuf .vue-ent button,html.t-neuf .qui button,html.t-neuf td button,html.t-neuf .compteur button,html.t-neuf .bandeau .tous,html.t-neuf .ticket .plus,html.t-neuf .barre-outils button,html.t-neuf .res .annees button,html.t-neuf .ajout button{border:var(--b-bord);border-radius:var(--r-bouton);background:var(--b-fond);color:var(--b-txt);font-weight:600;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,translate .15s,scale .15s}
+html.t-neuf .bouton,html.t-neuf .chips button,html.t-neuf .personas button,html.t-neuf .segm button,html.t-neuf .annees button,html.t-neuf .tri>button,html.t-neuf .sous-nav a,html.t-neuf .ong button,html.t-neuf .vue-ent button,html.t-neuf .qui button,html.t-neuf td button,html.t-neuf .compteur button,html.t-neuf .bandeau .tous,html.t-neuf .ticket .plus{border:var(--b-bord);border-radius:var(--r-bouton);background:var(--b-fond);color:var(--b-txt);font-weight:600;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,translate .15s,scale .15s}
 html.t-neuf .chips button,html.t-neuf .segm button,html.t-neuf .annees button,html.t-neuf .tri>button,html.t-neuf .ong button,html.t-neuf .vue-ent button,html.t-neuf .qui button,html.t-neuf .bandeau .tous,html.t-neuf .sous-nav a{min-height:40px;padding-left:15px;padding-right:15px}
 @media (pointer:coarse){html.t-neuf .chips button,html.t-neuf .segm button,html.t-neuf .annees button,html.t-neuf .ong button,html.t-neuf .vue-ent button,html.t-neuf .qui button,html.t-neuf .sous-nav a{min-height:44px}}
-html.t-neuf .chips button:hover,html.t-neuf .personas button:hover,html.t-neuf .segm button:hover,html.t-neuf .annees button:hover,html.t-neuf .ong button:hover,html.t-neuf .tri>button:hover,html.t-neuf .qui button:hover,html.t-neuf .vue-ent button:hover,html.t-neuf .bandeau .tous:hover,html.t-neuf .barre-outils button:hover{border-color:var(--b-hover);color:var(--b-hover)}
+html.t-neuf .chips button:hover,html.t-neuf .personas button:hover,html.t-neuf .segm button:hover,html.t-neuf .annees button:hover,html.t-neuf .ong button:hover,html.t-neuf .tri>button:hover,html.t-neuf .qui button:hover,html.t-neuf .vue-ent button:hover,html.t-neuf .bandeau .tous:hover{border-color:var(--b-hover);color:var(--b-hover)}
 html.t-neuf .bouton:active,html.t-neuf .chips button:active,html.t-neuf .personas button:active,html.t-neuf .segm button:active,html.t-neuf .annees button:active,html.t-neuf .ong button:active,html.t-neuf .tri>button:active,html.t-neuf .qui button:active,html.t-neuf .vue-ent button:active,html.t-neuf .sous-nav a:active,html.t-neuf .compteur button:active,html.t-neuf .ticket .plus:active,html.t-neuf .porte:active,html.t-neuf .portrait:active,html.t-neuf .questions button:active{scale:.96}
-html.t-neuf .chips button[aria-pressed=true],html.t-neuf .personas button[aria-pressed=true],html.t-neuf .segm button[aria-pressed=true],html.t-neuf .annees button[aria-pressed=true],html.t-neuf .ong button[aria-selected=true],html.t-neuf .vue-ent button[aria-pressed=true],html.t-neuf .qui button[aria-pressed=true],html.t-neuf .res .annees button[aria-pressed=true],html.t-neuf .seg button[aria-pressed=true]{background:var(--actif-fond);border-color:var(--actif-fond);color:var(--actif-txt)}
+html.t-neuf .chips button[aria-pressed=true],html.t-neuf .personas button[aria-pressed=true],html.t-neuf .segm button[aria-pressed=true],html.t-neuf .annees button[aria-pressed=true],html.t-neuf .ong button[aria-selected=true],html.t-neuf .vue-ent button[aria-pressed=true],html.t-neuf .qui button[aria-pressed=true]{background:var(--actif-fond);border-color:var(--actif-fond);color:var(--actif-txt)}
 html.t-neuf .personas button[aria-pressed=true] small{color:inherit;opacity:.8}
 html.t-neuf .personas button{border-radius:var(--r-int);text-align:left}
 html.t-neuf .segm,html.t-neuf .annees,html.t-neuf .chips,html.t-neuf .ong,html.t-neuf .vue-ent{gap:8px;display:flex;flex-wrap:wrap;border:0;background:none;padding:0}
 html.t-neuf .ong{border-bottom:0;margin-bottom:14px}
 html.t-neuf .compteur button{background:var(--surface2);border-color:transparent}
-html.t-neuf .bouton,html.t-neuf .ajout button{background:var(--cta-fond);border-color:var(--cta-fond);color:var(--cta-txt);padding:13px 24px;box-shadow:var(--cta-ombre)}
+html.t-neuf .bouton{background:var(--cta-fond);border-color:var(--cta-fond);color:var(--cta-txt);padding:13px 24px;box-shadow:var(--cta-ombre)}
 html.t-neuf .bouton:hover{translate:0 -2px}
 html.t-neuf .titre-page .sous-nav a,html.t-neuf .titre-page .annees button{border-color:var(--sur-trait);background:transparent;color:var(--sur)}
 html.t-neuf .titre-page .sous-nav a:hover,html.t-neuf .titre-page .annees button:hover{background:color-mix(in srgb,var(--sur) 12%,transparent);color:var(--sur);border-color:var(--sur-trait)}
@@ -71,13 +74,12 @@ html.t-neuf .titre-page .annees-l,html.t-neuf .titre-page .apres-c,html.t-neuf .
 html.t-neuf input[type=checkbox],html.t-neuf input[type=range]{accent-color:var(--actif-fond)}
 
 /* Surfaces : tout ce qui était blanc devient la surface du thème */
-html.t-neuf .corps .pourquoi,html.t-neuf .capsule,html.t-neuf .carte,html.t-neuf .reponse,html.t-neuf .panneau,html.t-neuf .tab,html.t-neuf .faits{background:var(--surface);color:var(--encre);border:var(--carte-bord);border-radius:var(--r-carte);box-shadow:var(--carte-ombre)}
+html.t-neuf .corps .pourquoi,html.t-neuf .capsule,html.t-neuf .carte,html.t-neuf .reponse,html.t-neuf .tab,html.t-neuf .faits{background:var(--surface);color:var(--encre);border:var(--carte-bord);border-radius:var(--r-carte);box-shadow:var(--carte-ombre)}
 html.t-neuf .faits{padding:6px 22px}
 html.t-neuf .tab{overflow:auto}
 html.t-neuf .compromis,html.t-neuf .pays{background:none;border-top:0}
 html.t-neuf th:first-child,html.t-neuf td:first-child{background:var(--surface)}
-html.t-neuf .ajout select,html.t-neuf .ajout input,html.t-neuf .seg button{background:var(--surface);border-color:var(--trait);color:var(--encre)}
-html.t-neuf .raison,html.t-neuf .mini-t th,html.t-neuf .mini-t td,html.t-neuf .champ,html.t-neuf .mes,html.t-neuf .choc,html.t-neuf .var,html.t-neuf .kpi th,html.t-neuf .kpi td{border-color:var(--ligne)}
+html.t-neuf .raison,html.t-neuf .mini-t th,html.t-neuf .mini-t td,html.t-neuf .champ{border-color:var(--ligne)}
 html.t-neuf .raison .barre{border-radius:999px;height:10px;overflow:hidden;background:var(--surface2)}
 html.t-neuf .titre-ligne{border-bottom:0}
 
@@ -142,6 +144,8 @@ html.t-neuf .plan-bleu .segm button[aria-pressed=true]{background:#fff;border-co
 /* Sur téléphone, les formes de fond se font discrètes pour ne jamais gêner la lecture */
 @media (max-width:760px){html.t-neuf .titre-page::after{display:none}html.t-neuf .titre-page::before,html.t-neuf .hero::before{opacity:.55}}
 html.t-neuf input[type=range]{min-height:32px}
+/* Icônes au trait (conseil des économistes, labo) */
+.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* Nuit : le labo de crash-test, la nuit. Fond bleu nuit, écrans qui luisent, cyan pour ce qui monte, corail pour ce qui baisse.
    Titres en Unbounded, large et arrondi. Grille de piste au sol sur l'accueil. */
 html.t-nuit{
@@ -187,13 +191,8 @@ html.t-nuit .portrait .cadre{box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
 html.t-nuit .portrait:hover .cadre{background:#25307A}
 html.t-nuit .annee{box-shadow:0 0 40px -6px rgba(255,122,107,.6)}
 html.t-nuit .place{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(90,216,230,.25)}
-html.t-nuit .mes .src.e{background:#3A3216;color:#F2D98A}
 html.t-nuit select,html.t-nuit input[type=number],html.t-nuit input[type=text]{background:var(--surface);color:var(--encre);border-color:var(--trait)}
 html.t-nuit .pied-site{border-top:1px solid rgba(255,255,255,.06)}
-
-/* Barre de résultat collée en bas d'écran (Expliquer, sur téléphone) */
-html.t-nuit .barre-res{background:rgba(11,15,43,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top-color:var(--bleu);color:var(--encre)}
-html.t-nuit .barre-res .fl{color:var(--bleu)}
 
 /* Fiche candidat sur téléphone : le nom prend toute la largeur, « 2032 » passe dessous en pastille */
 @media (max-width:600px){

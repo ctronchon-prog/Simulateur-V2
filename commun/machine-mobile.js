@@ -1,6 +1,6 @@
 /* La machine France en hauteur : le plan (vue d'ensemble), un acteur à la fois, et la visite pas à pas.
    Utilisé par expliquer.html sur téléphone ; la visite sert aussi sur ordinateur.
-   Données attendues : D = { fl: [{ k, nom, court, de, a, v, v0, dv, sens }], ind: { men: { dec }, ent|apu|mar|rdm: { lab, v, v0 } } } */
+   Données attendues : D = { compare: { sans, france, titre }, fl: [{ k, nom, court, de, a, v, v0, dv, sens }], ind: { men: { dec }, ent|apu|mar|rdm: { lab, v, v0 } } } */
 (function () {
 const NS = 'http://www.w3.org/2000/svg';
 const el = (t, at, p) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); if (p) p.appendChild(e); return e; };
@@ -104,7 +104,7 @@ function listes(D, act, ouvert, textes) {
   const max = Math.max.apply(null, D.fl.map(f => f.v));
   const ligne = (f, autre, mot) => `<li class="${ouvert === f.k ? 'ouvert' : ''}"><button class="mm-l" data-k="${f.k}" aria-expanded="${ouvert === f.k}"><span class="nom">${f.nom}</span><span class="avec">${mot} ${ACTEURS[autre].le}</span>`
     + `<span class="val">${fmt(f.v)} Md€<small class="${f.sens > 0 ? 'up' : f.sens < 0 ? 'down' : 'flat'}">${fmtD(f)}${FR.icone(f.k, f.vd === 'neutre' ? null : f.vd, { span: true })}</small></span><span class="barre-v"><i style="width:${f.v / max * 100}%;background:${COUL[f.sens]}"></i></span></button>`
-    + `<div class="plus"><p>${textes[f.k][0]} ${textes[f.k][1]}</p><p class="vd-p">${FR.icone(f.k, f.vd || (FR.estNeutre(f.k) ? 'neutre' : null), { span: true })}<span>${f.vd ? '<b>' + FR.VERDICTS[f.vd] + '.</b> ' : FR.estNeutre(f.k) ? '<b>' + FR.VERDICTS.neutre + '.</b> ' : ''}${FR.SIGNES[f.k].t}</span></p><p>Sans programme : ${fmt(f.v0)} Md€.</p><button class="aller" data-aller="${autre}">Voir ${ACTEURS[autre].le} →</button></div></li>`;
+    + `<div class="plus"><p>${textes[f.k][0]} ${textes[f.k][1]}</p><p class="vd-p">${FR.icone(f.k, f.vd || (FR.estNeutre(f.k) ? 'neutre' : null), { span: true })}<span>${f.vd ? '<b>' + FR.VERDICTS[f.vd] + '.</b> ' : FR.estNeutre(f.k) ? '<b>' + FR.VERDICTS.neutre + '.</b> ' : ''}${FR.SIGNES[f.k].t}</span></p><p>${D.compare.sans} : ${fmt(f.v0)} Md€.</p><button class="aller" data-aller="${autre}">Voir ${ACTEURS[autre].le} →</button></div></li>`;
   const e = D.fl.filter(f => f.a === act).sort((a, b) => b.v - a.v).map(f => ligne(f, f.de, 'versé par'));
   const s = D.fl.filter(f => f.de === act).sort((a, b) => b.v - a.v).map(f => ligne(f, f.a, 'pour'));
   return `<h3 class="mm-sens">Ce qu'il reçoit</h3><ul class="mm-flux">${e.join('')}</ul><h3 class="mm-sens">Ce qu'il verse</h3><ul class="mm-flux">${s.join('')}</ul>`;
@@ -139,9 +139,9 @@ const ETAPES = [
   { a: ['men', 'ent', 'apu', 'rdm', 'mar'], y: [0, 632], h: ['emprunt', 'interets'], t: () => "Quand l'État dépense plus qu'il ne prélève",
     p: D => `Il emprunte la différence : <b>${V(D, 'emprunt')} milliards</b> cette année. Puis il paie des intérêts à ses prêteurs : <b>${V(D, 'interets')} milliards</b>. Plus la dette est grosse et les taux élevés, plus ce tuyau-là grossit, au détriment des autres dépenses.`,
     mot: ['Le déficit et la dette', "Le déficit, c'est ce que l'État emprunte en un an. La dette, c'est le total de tout ce qu'il a emprunté et pas encore remboursé. Un déficit, chaque année, fait grossir la dette."] },
-  { a: ['men', 'ent', 'apu', 'rdm', 'mar'], y: [0, 632], prog: true, t: (D, nom) => `Ce que change le programme de ${nom}`,
-    p: (D, nom, an) => { const top = D.fl.filter(f => f.sens !== 0).sort((a, b) => Math.abs(b.dv / b.v0) - Math.abs(a.dv / a.v0)).slice(0, 3), dec = D.ind.men.dec;
-      return `Maintenant, comparons avec une France sans programme, en ${an}. Les tuyaux <b class="up">en bleu</b> grossissent, ceux <b class="down">en rouge</b> rétrécissent. ` + (top.length ? 'Ce qui change le plus : ' + top.map(f => `<b class="${f.dv > 0 ? 'up' : 'down'}">${f.nom.toLowerCase()} ${f.dv > 0 ? '+' : '−'}${fmt(Math.abs(f.dv))} milliards</b>`).join(', ') + '. ' : 'Presque aucun tuyau ne change de taille. ')
+  { a: ['men', 'ent', 'apu', 'rdm', 'mar'], y: [0, 632], prog: true, t: D => D.compare.titre,
+    p: (D, an) => { const top = D.fl.filter(f => f.sens !== 0).sort((a, b) => Math.abs(b.dv / b.v0) - Math.abs(a.dv / a.v0)).slice(0, 3), dec = D.ind.men.dec;
+      return `Maintenant, comparons avec ${D.compare.france}, en ${an}. Les tuyaux <b class="up">en bleu</b> grossissent, ceux <b class="down">en rouge</b> rétrécissent. ` + (top.length ? 'Ce qui change le plus : ' + top.map(f => `<b class="${f.dv > 0 ? 'up' : 'down'}">${f.nom.toLowerCase()} ${f.dv > 0 ? '+' : '−'}${fmt(Math.abs(f.dv))} milliards</b>`).join(', ') + '. ' : 'Presque aucun tuyau ne change de taille. ')
         + `Pour les ménages, le pouvoir d'achat ${dec[0] >= 0 ? 'augmenterait' : 'baisserait'} de ${FR.fmt(Math.abs(dec[0]), 1)} % pour les 10 % les plus modestes et ${dec[9] >= 0 ? 'augmenterait' : 'baisserait'} de ${FR.fmt(Math.abs(dec[9]), 1)} % pour les 10 % les plus aisés : ce sont les petites barres dans la case des ménages.`; } },
   { a: ['men', 'ent', 'apu', 'rdm', 'mar'], y: [0, 632], fin: true, t: () => 'Vous savez lire la machine',
     p: () => "La taille de chaque tuyau, c'est l'argent qu'il transporte en un an. Sa couleur dit si le programme le fait grossir ou rétrécir. Vous pouvez maintenant explorer par vous-même : touchez un acteur pour voir tout ce qu'il reçoit et tout ce qu'il verse, ou un tuyau pour son explication." } ];
@@ -153,13 +153,13 @@ function visite(boite, D, o) {
   const svg = boite.querySelector('svg'), red = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cadrer = c => { const d = vb.slice(), t0 = performance.now(); const pas = t => { const k = red ? 1 : Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); vb = [d[0] + (c[0] - d[0]) * e, d[1] + (c[1] - d[1]) * e]; svg.setAttribute('viewBox', '0 ' + vb[0] + ' 360 ' + vb[1]); if (k < 1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); };
   const rendre = () => {
-    const E = ETAPES[n], nom = o.nom(), an = o.an();
+    const E = ETAPES[n], an = o.an();
     plan(svg, D, { acteurs: E.a, surligne: E.h || [], neutre: !E.prog && !E.fin, garderCadre: true, clic: E.fin ? k => o.explorer(k) : null });
     svg.setAttribute('viewBox', '0 ' + vb[0] + ' 360 ' + vb[1]); cadrer(E.y);
     svg.setAttribute('aria-label', 'Schéma : ' + E.a.map(k => ACTEURS[k].t).join(', '));
     boite.querySelector('.mm-prog i').style.width = ((n + 1) / ETAPES.length * 100) + '%';
     boite.querySelector('.mm-num').textContent = 'Étape ' + (n + 1) + ' sur ' + ETAPES.length;
-    boite.querySelector('.mm-v-texte').innerHTML = `<h2>${E.t(D, nom, an)}</h2><p>${E.p(D, nom, an)}</p>` + (E.mot ? `<aside class="mm-mot"><b>Le mot à retenir : ${E.mot[0]}</b>${E.mot[1]}</aside>` : '');
+    boite.querySelector('.mm-v-texte').innerHTML = `<h2>${E.t(D)}</h2><p>${E.p(D, an)}</p>` + (E.mot ? `<aside class="mm-mot"><b>Le mot à retenir : ${E.mot[0]}</b>${E.mot[1]}</aside>` : '');
     boite.querySelector('.mm-prec').disabled = n === 0;
     boite.querySelector('.mm-suiv').textContent = E.fin ? 'Explorer la machine' : n === ETAPES.length - 3 ? 'Voir le programme' : 'Suivant';
   };

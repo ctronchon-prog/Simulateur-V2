@@ -6,7 +6,7 @@
    FRISE.choisi            id du candidat choisi, ou null
    FRISE.choisir(id)       choisit un candidat (null : aucun) ; prévient les pages par FRISE.quandChange(fn)
    FRISE.marquer(id, oui)  petite marque « modifié » sur un portrait (programme dont on a changé des mesures)
-   FRISE.neutre(oui)       aucun bouton allumé, pas même « Sans changement » (la page blanche d'« Expliquer »)
+   FRISE.neutre(oui)       aucun bouton allumé, pas même « Sans changement » (le programme composé par le visiteur, dans le labo)
    FRISE.montrer(oui)      affiche ou retire la frise (la page de garde n'en a pas)
    FRISE.slug(id), FRISE.lien(page, id) : adresses lisibles (#melenchon, ?c=le-pen) */
 (function () {
@@ -32,8 +32,8 @@ function depart() {
 
 const ecouteurs = [], marques = {};
 let choisi = depart(), visible = !accueil;
-// ?p=vide : la page blanche d'« Expliquer » (composer son programme) ; aucun bouton allumé dans la frise
-let neutre = page === 'expliquer' && new URLSearchParams(location.search).get('p') === 'vide';
+// ?p=vide : le programme composé par le visiteur (« Le labo », et la machine quand elle le montre) ; aucun bouton allumé dans la frise
+let neutre = (page === 'expliquer' || page === 'labo') && new URLSearchParams(location.search).get('p') === 'vide';
 if (neutre) choisi = null;
 garder(choisi);
 
@@ -56,7 +56,7 @@ function panne(texte) {
 }
 function rappel() {
   if (!G || page === 'comparer') return;
-  if (page === 'expliquer' && !(window.CALCUL && window.MULTIPLICATEUR && window.MACHINE_MOBILE)) { rp.hidden = false; panne('<b>Calcul impossible</b> : le modèle ne s\'est pas chargé.'); return; } // sans modèle, cette page n'a rien à montrer
+  if (page === 'labo' && !window.CALCUL || page === 'expliquer' && !(window.CALCUL && window.MULTIPLICATEUR && window.MACHINE_MOBILE)) { rp.hidden = false; panne('<b>Calcul impossible</b> : le modèle ne s\'est pas chargé.'); return; } // sans modèle, ces pages n'ont rien à montrer
   rp.hidden = !G.actif; if (rp.hidden) { rp.innerHTML = ''; return; }
   // modèle non chargé (réseau coupé) : france.js montre alors les résultats du milieu, il faut le dire
   if (!window.CALCUL) { panne('<b>Calcul impossible avec vos réglages</b> : le modèle ne s\'est pas chargé. Les chiffres affichés sont ceux du milieu.'); return; }
@@ -74,7 +74,7 @@ function peindre() {
   fr.classList.toggle('avec-choix', !!choisi && !neutre);
   const c = choisi && F.QUI[choisi];
   rappel();
-  fr.querySelector('.frise-aide').innerHTML = neutre ? 'Votre programme, sur une page blanche'
+  fr.querySelector('.frise-aide').innerHTML = neutre ? 'Votre programme'
     : c ? `La France de <b>${c.prenom} ${c.nom}</b>${marques[choisi] ? ', programme modifié' : ''}` : 'Choisissez un candidat';
 }
 
