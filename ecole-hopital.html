@@ -5,17 +5,17 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{site} · L'école et l'hôpital</title>
-<link rel="stylesheet" href="commun/site.css?v=4a79cb2b">
-<link rel="stylesheet" href="commun/nuit.css?v=4a79cb2b">
+<link rel="stylesheet" href="commun/site.css?v=8f731356">
+<link rel="stylesheet" href="commun/nuit.css?v=8f731356">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=4a79cb2b">
-<link rel="preload" as="script" href="commun/reglages.js?v=4a79cb2b">
-<link rel="preload" as="script" href="commun/france.js?v=4a79cb2b">
-<link rel="preload" as="script" href="commun/portraits.js?v=4a79cb2b">
-<link rel="preload" as="script" href="commun/services.js?v=4a79cb2b">
-<link rel="preload" as="script" href="commun/site.js?v=4a79cb2b">
-<link rel="preload" as="script" href="commun/frise.js?v=4a79cb2b">
-<link rel="preload" as="script" href="commun/page-ecole-hopital.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/resultats.js?v=8f731356">
+<link rel="preload" as="script" href="commun/reglages.js?v=8f731356">
+<link rel="preload" as="script" href="commun/france.js?v=8f731356">
+<link rel="preload" as="script" href="commun/portraits.js?v=8f731356">
+<link rel="preload" as="script" href="commun/services.js?v=8f731356">
+<link rel="preload" as="script" href="commun/site.js?v=8f731356">
+<link rel="preload" as="script" href="commun/frise.js?v=8f731356">
+<link rel="preload" as="script" href="commun/page-ecole-hopital.js?v=8f731356">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 .bande{padding:clamp(30px,4vw,58px) 0}.bande.f{background:var(--tickets)}.bande.g{background:var(--loin)}
@@ -59,13 +59,14 @@
 .promesses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:24px}
 .promesse{border-radius:18px;background:var(--surface);padding:18px 20px}
 .promesse.choisi{box-shadow:inset 0 0 0 1.5px var(--bleu)}
-.promesse header{display:flex;align-items:center;gap:12px;margin-bottom:6px}.promesse header .p{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none}.promesse header .p svg{display:block;width:100%;height:100%}
+.promesse summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;min-height:44px}.promesse summary::-webkit-details-marker{display:none}.promesse summary::after{content:'';flex:none;width:9px;height:9px;margin:-4px 4px 0 auto;border:solid var(--encre2);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}.promesse [open] summary{margin-bottom:6px}.promesse [open] summary::after{rotate:225deg;margin-top:4px}.promesse summary .p{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none}.promesse summary .p svg{display:block;width:100%;height:100%}
 .promesse h3{font:700 17px/1.2 var(--titre);margin:0}
 .promesse dl{margin:0}.promesse dl div{padding:9px 0;border-top:1px solid var(--ligne)}.promesse dl div:first-child{border-top:0}
 .promesse dt{font-size:13.5px;color:var(--encre2)}.promesse dd{margin:1px 0 0;font-size:15px;line-height:1.45}.promesse dd.rien{color:var(--encre2)}
 .promesse .src{margin:8px 0 0;font-size:13.5px;color:var(--encre2)}
 .regles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px;margin:18px 0 0;padding-left:18px;color:var(--encre2);font-size:15px}
 @media (max-width:760px){.regles{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.promesses{gap:10px}.promesse{padding:12px 16px}}
 @media (prefers-reduced-motion:reduce){.el .tete,.el .corps{transition:none}.gens svg{animation:none!important}}
 </style>
 </head>
@@ -140,13 +141,13 @@
 </section>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pers" viewBox="0 0 20 30"><circle cx="10" cy="6" r="4.6"/><path d="M2.5 28V18.5A6 6 0 0 1 8.500 12.500h3a6 6 0 0 1 6 6V28z"/></symbol></svg>
 
-<script src="commun/resultats.js?v=4a79cb2b"></script>
-<script src="commun/reglages.js?v=4a79cb2b"></script>
-<script src="commun/france.js?v=4a79cb2b"></script>
-<script src="commun/portraits.js?v=4a79cb2b"></script>
-<script src="commun/services.js?v=4a79cb2b"></script>
-<script src="commun/site.js?v=4a79cb2b"></script>
-<script src="commun/frise.js?v=4a79cb2b"></script>
-<script src="commun/page-ecole-hopital.js?v=4a79cb2b"></script>
+<script src="commun/resultats.js?v=8f731356"></script>
+<script src="commun/reglages.js?v=8f731356"></script>
+<script src="commun/france.js?v=8f731356"></script>
+<script src="commun/portraits.js?v=8f731356"></script>
+<script src="commun/services.js?v=8f731356"></script>
+<script src="commun/site.js?v=8f731356"></script>
+<script src="commun/frise.js?v=8f731356"></script>
+<script src="commun/page-ecole-hopital.js?v=8f731356"></script>
 </body>
 </html>

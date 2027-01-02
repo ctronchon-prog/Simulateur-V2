@@ -7,8 +7,8 @@ const SLUGS = Object.keys(CANDIDATS);
 
 for (const [nom, taille] of [['ordinateur', ORDINATEUR], ['téléphone', TELEPHONE]])
   test('toutes les pages, sans candidat et avec chacun des huit, sur ' + nom, async () => {
-    const vues = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'expliquer.html#conseil', 'expliquer.html#coulisses', 'labo.html', 'labo.html#changer', 'labo.html?p=vide#creer', 'mentions.html'].map(u => [u, null]);
-    SLUGS.forEach(c => vues.push(['index.html#' + c, c], ['comparer.html?c=' + c, c], ['pour-vous.html?c=' + c, c], ['expliquer.html?c=' + c, c], ['expliquer.html?c=' + c + '#conseil', c], ['labo.html?c=' + c + '#crise', c], ['labo.html?c=' + c + '#changer', c]));
+    const vues = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'expliquer.html#euro', 'expliquer.html#conseil', 'expliquer.html#coulisses', 'labo.html', 'labo.html#changer', 'labo.html?p=vide#creer', 'ecole-hopital.html', 'mentions.html'].map(u => [u, null]);
+    SLUGS.forEach(c => vues.push(['index.html#' + c, c], ['comparer.html?c=' + c, c], ['pour-vous.html?c=' + c, c], ['expliquer.html?c=' + c, c], ['expliquer.html?c=' + c + '#conseil', c], ['labo.html?c=' + c + '#crise', c], ['labo.html?c=' + c + '#changer', c], ['ecole-hopital.html?c=' + c, c]));
     await enParallele(vues, async ([u, c]) => {
       const p = await site.page(u, { taille }), t = await texte(p, 'body');
       assert.deepEqual(p.erreurs, [], u);
@@ -81,6 +81,34 @@ test('pour vous : un exemple, puis ses propres réponses, gardées d\'une page �
   await p.click('#q-sit [data-v=retraite]'); assert.match(await texte(p, '#net-nom'), /pension/); await p.fill('#rev', '1400'); await p.fill('#age', '70');
   await p.goto(site.base + 'comparer.html'); await p.goto(site.base + 'pour-vous.html'); await calme(p); // rien n'est perdu en changeant de page
   assert.equal(await p.inputValue('#rev'), '1400'); assert.equal(await p.inputValue('#age'), '70'); assert.equal(await p.inputValue('#q-enfants select'), '15'); assert.equal(await p.locator('#q-sit [data-v=retraite]').getAttribute('aria-pressed'), 'true'); assert.deepEqual(p.erreurs, []);
+});
+
+test('le film des cinq ans : il part de 2026, finit en 2032 sur les chiffres du tableau, et se met en pause', async () => {
+  const p = await site.page('comparer.html?c=melenchon');
+  await p.locator('#film-t').evaluate(x => { x.value = 2032; x.dispatchEvent(new Event('input')); }); assert.equal(await p.locator('#film-an').textContent(), '2032');
+  const case_ = q => texte(p, `#tableau [data-q=${q}][data-i=lfi]`).then(t => t.replace(/[^\d]/g, '')), dit = (await texte(p, '#film-dit')).replace(/\s/g, '');
+  assert.ok(dit.includes(await case_('emploi')) && dit.includes('detteà' + await case_('dette') + '%'), dit);
+  await p.click('#film-vues [data-v="2"]'); assert.match(await texte(p, '#film-dit'), /plus aisés .*plus modestes/);
+  await p.click('#film-jouer'); assert.equal(await texte(p, '#film-jouer'), 'Pause'); await p.click('#film-jouer'); assert.notEqual(await texte(p, '#film-jouer'), 'Pause');
+  assert.deepEqual(p.erreurs, []);
+});
+
+test('où passe un euro : pour chaque décision, les étapes font cent centimes, et les pièces dessinées aussi', async () => {
+  const p = await site.page('expliquer.html#euro', { taille: TELEPHONE }), nb = t => +t.replace('−', '-').replace('+', '');
+  for (const d of await p.locator('#eu-d button').evaluateAll(l => l.map(b => b.dataset.d))) for (const [l, a] of [[0, 0], [1, 0], [2, 0], [1, 1]]) {
+    await p.evaluate(([d, l, a]) => { document.querySelector(`#eu-d [data-d=${d}]`).click(); document.querySelector(`#eu-l [data-l="${l}"]`).click(); document.querySelector(`#eu-a [data-a="${a}"]`).click(); }, [d, l, a]);
+    const r = await p.evaluate(() => ({ pas: [...document.querySelectorAll('#eu-pas b')].map(b => b.textContent), or: document.querySelectorAll('#eu-svg .reste').length, petites: document.querySelectorAll('#eu-svg .gain').length, manque: document.querySelectorAll('#eu-svg .manque').length, ligne: document.querySelector('#eu-huit [aria-pressed=true] b').textContent, dette: document.querySelector('#eu-dette').textContent }));
+    const n = r.pas.map(nb), fin = n.pop(); assert.equal(n.reduce((s, x) => s + x, 0), fin, d + ' ' + r.pas); assert.equal(r.or + r.petites - r.manque, fin, d); assert.equal(nb(r.ligne), fin, d); assert.doesNotMatch(r.dette, /NaN|undefined/);
+  }
+  assert.deepEqual(p.erreurs, []);
+});
+
+test('école et hôpital : la classe suit le curseur et le candidat, les soignants promis se voient', async () => {
+  const p = await site.page('ecole-hopital.html'), places = () => p.locator('#salle .el:not(.parti)').count(), depart = await places();
+  await p.click('#annonces [data-n="160000"]'); const plus = await places(); assert.ok(plus < depart, 'plus de professeurs, moins d\'élèves par classe'); assert.match(await texte(p, '#classe-dit'), new RegExp('à ' + plus + ' élèves'));
+  await p.locator('#postes').evaluate(x => { x.value = -100000; x.dispatchEvent(new Event('input', { bubbles: true })); }); assert.ok(await places() > depart);
+  await p.click('#hop-choix button[data-h=lfi]'); assert.ok(await p.locator('#gens .plus').count() > 0); assert.equal(await p.locator('#promesses article').count(), 8); assert.equal(await p.locator('#sal li').count(), 8);
+  assert.deepEqual(p.erreurs, []);
 });
 
 test('conseil des économistes : chaque école dit ce qu\'elle défend et donne ses résultats, puis un candidat vu par les six', async () => {
@@ -188,7 +216,7 @@ test('réglages conservés mais modèle non chargé : la page le dit', async () 
 
 test('tous les fichiers de commun/ demandés portent le même numéro de version, même en cours de route', async () => {
   const vus = new Set(), noter = q => q.on('request', r => { const m = r.url().match(/commun\/([^?]+\.(?:js|css))(.*)$/); if (m) vus.add(m[1] + ' ' + m[2]); });
-  for (const u of ['index.html#melenchon', 'pour-vous.html', 'comparer.html', 'expliquer.html', 'labo.html']) await (await site.page(u, { reglages: { l: 0, e: 1 }, avant: noter })).fermer();
+  for (const u of ['index.html#melenchon', 'pour-vous.html', 'comparer.html', 'expliquer.html', 'labo.html', 'ecole-hopital.html']) await (await site.page(u, { reglages: { l: 0, e: 1 }, avant: noter })).fermer();
   const versions = new Set([...vus].map(x => x.split(' ')[1]));
   assert.equal(versions.size, 1, [...vus].join('\n')); assert.match([...versions][0], /^\?v=[0-9a-f]{8}$/);
   ['moteur.js', 'programmes.js', 'calcul.js'].forEach(f => assert.ok([...vus].some(x => x.startsWith(f)), f));
@@ -237,7 +265,7 @@ test('modèle non chargé : « Comparer », « Expliquer » et le labo le disent
 });
 
 test('mentions légales : accessibles depuis le pied de chaque page, avec l\'hébergeur', async () => {
-  for (const u of ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'labo.html']) { const p = await site.page(u); assert.equal(await p.locator('.pied-site a[href="mentions.html"]').count(), 1, u); await p.fermer(); }
+  for (const u of ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'labo.html', 'ecole-hopital.html']) { const p = await site.page(u); assert.equal(await p.locator('.pied-site a[href="mentions.html"]').count(), 1, u); await p.fermer(); }
   const p = await site.page('mentions.html'), t = await texte(p, 'main'); assert.match(t, /GitHub, Inc\./); assert.match(t, /édité/); assert.deepEqual(p.erreurs, []);
 });
 
@@ -255,7 +283,7 @@ test('comparer : chaque question, pour chaque année, a sa réponse et son expli
 
 test('vie privée : aucune page ne contacte un autre site', async () => {
   const ailleurs = [], suivre = q => q.on('request', r => { if (!r.url().startsWith(site.base) && !/^(data|blob):/.test(r.url())) ailleurs.push(r.url()); });
-  for (const u of ['index.html#lisnard', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'expliquer.html#conseil', 'labo.html', 'mentions.html']) { const p = await site.page(u, { avant: suivre }); assert.ok(await p.evaluate(() => document.fonts.check('700 16px Inter') && document.fonts.check('800 40px Unbounded')), u); await p.fermer(); }
+  for (const u of ['index.html#lisnard', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'expliquer.html#euro', 'expliquer.html#conseil', 'labo.html', 'ecole-hopital.html', 'mentions.html']) { const p = await site.page(u, { avant: suivre }); assert.ok(await p.evaluate(() => document.fonts.check('700 16px Inter') && document.fonts.check('800 40px Unbounded')), u); await p.fermer(); }
   assert.deepEqual(ailleurs, []);
 });
 
@@ -302,7 +330,7 @@ test('clavier : le focus reste sur le bouton utilisé, Échap ferme la feuille d
 
 test('sécurité : une adresse ou une saisie piégée ne casse rien et n\'exécute rien', async () => {
   const X = encodeURIComponent('"><img src=x onerror=window.pirate=1>'), vues = [];
-  for (const nom of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', X]) { vues.push('index.html#' + nom); for (const pg of ['comparer', 'pour-vous', 'expliquer', 'labo']) vues.push(`${pg}.html?c=${nom}`, `${pg}.html?p=${nom}`); vues.push(`expliquer.html?c=lfi&essai=${nom}`); }
+  for (const nom of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', X]) { vues.push('index.html#' + nom); for (const pg of ['comparer', 'pour-vous', 'expliquer', 'labo', 'ecole-hopital']) vues.push(`${pg}.html?c=${nom}`, `${pg}.html?p=${nom}`); vues.push(`expliquer.html?c=lfi&essai=${nom}`); }
   const saine = async (p, ou) => { assert.deepEqual(p.erreurs, [], ou); assert.equal(await p.evaluate(() => !!window.pirate), false, ou); assert.doesNotMatch(await texte(p, 'body'), /NaN|undefined|Infinity/, ou); await p.fermer(); };
   await enParallele(vues, async u => saine(await site.page(u), u));
   for (const v of ['pas du json', '{"l":"<img src=x onerror=window.pirate=1>","e":0}', '{"l":0.3}', '{"l":5,"e":0}']) await saine(await site.page('pour-vous.html', { avant: p => p.addInitScript(s => sessionStorage.setItem('crash-test-reglages', s), v) }), v);
@@ -318,7 +346,7 @@ test('sécurité : une adresse ou une saisie piégée ne casse rien et n\'exécu
 });
 
 test('sécurité : le navigateur bloque le code étranger dans toutes les pages', async () => {
-  for (const u of ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'labo.html', 'mentions.html']) {
+  for (const u of ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'labo.html', 'ecole-hopital.html', 'mentions.html']) {
     const p = await site.page(u);
     await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<img src="x" onerror="window.pirate=1">'); const s = document.createElement('script'); s.textContent = 'window.pirate=2'; document.body.append(s); const t = document.createElement('script'); t.src = 'https://example.com/pirate.js'; document.body.append(t); });
     await p.waitForTimeout(300); assert.equal(await p.evaluate(() => window.pirate), undefined, u); assert.ok(p.erreurs.filter(e => /Content Security Policy/i.test(e)).length >= 3, u); await p.fermer();

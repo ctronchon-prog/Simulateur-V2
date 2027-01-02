@@ -8,7 +8,7 @@ Lancer tous les contrôles : `node --test tests/*.test.js`
 
 | Standard | Cible | Comment le vérifier |
 |---|---|---|
-| Parcours testés automatiquement | 6 pages, 8 candidats, ordinateur et téléphone | `tests/parcours.test.js` |
+| Parcours testés automatiquement | 7 pages, 8 candidats, ordinateur et téléphone | `tests/parcours.test.js` |
 | Résultats fidèles au modèle | Fichiers générés identiques à un nouveau calcul | `tests/donnees.test.js` |
 | Aucune erreur à l'écran | 0 erreur, 0 débordement en largeur | `tests/parcours.test.js` |
 | Accessibilité | 0 défaut de niveau AA relevé par l'outil axe, tout s'utilise au clavier | `npm pack axe-core` dans un dossier à part, le décompresser, puis `node outils/controler-accessibilite.js chemin/vers/axe.min.js` ; clavier dans les tests |
@@ -22,7 +22,7 @@ Lancer tous les contrôles : `node --test tests/*.test.js`
 | Ni mot de passe, ni clé, ni adresse mail personnelle dans le code et son historique | 0 | Recherche dans `git log --all -p` |
 | Adresses et saisies anormales sans effet | 0 page cassée | tests |
 | Aucun visiteur signalé à un tiers | 0 service extérieur contacté | tests |
-| Code étranger bloqué par le navigateur | Règle (Content-Security-Policy) dans les 6 pages | tests |
+| Code étranger bloqué par le navigateur | Règle (Content-Security-Policy) dans les 7 pages | tests |
 | Seules les pages utiles sont publiées | 0 maquette | Liste des fichiers |
 
 ## Performance

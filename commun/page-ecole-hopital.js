@@ -49,10 +49,12 @@ function hopital() {
 }
 $('#hop-choix').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.hop = b.dataset.h || null; hopital(); };
 
-/* ---------- Les promesses ---------- */
+/* ---------- Les promesses ----------
+   Dépliées sur grand écran ; au téléphone, une ligne par candidat, et celle du candidat choisi dépliée. */
+const grand = matchMedia('(min-width:761px)');
 function promesses() {
   const l = (t, x) => `<div><dt>${t}</dt><dd${x ? '' : ' class="rien"'}>${x || 'Rien trouvé'}</dd></div>`;
-  $('#promesses').innerHTML = IDS.map(i => { const c = D.c[i]; return `<article class="promesse${i === FRISE.choisi ? ' choisi' : ''}"><header><span class="p">${F.portrait(i)}</span><h3>${F.nomComplet(i)}</h3></header><dl>${l('Les classes', (c.prof ? mille(c.prof) + ' professeurs recrutés. ' : '') + c.classe + (c.vieux ? ' Texte de 2022.' : ''))}${l('Le salaire des professeurs', c.sal + (c.vieux ? ' Texte de 2022.' : ''))}${l('Les soignants', c.sante)}${l('Ce que vous payez pour vos soins', c.reste)}${l('L\'installation des médecins', c.med)}</dl><p class="src">Sources : ${c.u.map(lien).join(', ')}.</p></article>`; }).join('');
+  $('#promesses').innerHTML = IDS.map(i => { const c = D.c[i]; return `<article class="promesse${i === FRISE.choisi ? ' choisi' : ''}"><details${grand.matches || i === FRISE.choisi ? ' open' : ''}><summary><span class="p">${F.portrait(i)}</span><h3>${F.nomComplet(i)}</h3></summary><dl>${l('Les classes', (c.prof ? mille(c.prof) + ' professeurs recrutés. ' : '') + c.classe + (c.vieux ? ' Texte de 2022.' : ''))}${l('Le salaire des professeurs', c.sal + (c.vieux ? ' Texte de 2022.' : ''))}${l('Les soignants', c.sante)}${l('Ce que vous payez pour vos soins', c.reste)}${l('L\'installation des médecins', c.med)}</dl><p class="src">Sources : ${c.u.map(lien).join(', ')}.</p></details></article>`; }).join('');
 }
 
 // Le candidat choisi dans la frise règle la classe et l'hôpital

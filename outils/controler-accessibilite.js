@@ -4,7 +4,7 @@
 'use strict';
 const { ORDINATEUR, TELEPHONE, ouvrirSite } = require('../tests/navigateur.js');
 const AXE = process.argv[2]; if (!AXE) { console.error('Indiquer le chemin de axe.min.js'); process.exit(2); }
-const VUES = ['index.html', 'index.html#melenchon', 'pour-vous.html', 'pour-vous.html?c=philippe', 'comparer.html', 'comparer.html?c=philippe', 'expliquer.html', 'expliquer.html#conseil', 'expliquer.html?c=melenchon#conseil', 'expliquer.html#coulisses', 'labo.html?c=melenchon#crise', 'labo.html#changer', 'labo.html?c=melenchon#changer', 'labo.html?p=vide#creer', 'mentions.html'];
+const VUES = ['index.html', 'index.html#melenchon', 'pour-vous.html', 'pour-vous.html?c=philippe', 'comparer.html', 'comparer.html?c=philippe', 'expliquer.html', 'expliquer.html#conseil', 'expliquer.html?c=melenchon#conseil', 'expliquer.html#coulisses', 'expliquer.html#euro', 'ecole-hopital.html', 'ecole-hopital.html?c=melenchon', 'labo.html?c=melenchon#crise', 'labo.html#changer', 'labo.html?c=melenchon#changer', 'labo.html?p=vide#creer', 'mentions.html'];
 
 (async () => {
   const site = await ouvrirSite(); let defauts = 0;
