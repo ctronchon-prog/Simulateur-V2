@@ -123,6 +123,12 @@ function suppose(id) {
   const x = prog(id).flou, mot = '<span class="mot" data-g="flou" tabindex="0">sans mécanisme</span>';
   return 'Ces résultats supposent que son programme est appliqué en entier et à temps. ' + (x ? 'Il compte sur environ ' + mdAn(x) + " d'économies ou de recettes annoncées " + mot + '.' : "Aucune de ses économies ni de ses recettes n'est annoncée " + mot + '.');
 }
+// Ce que le site a estimé lui-même, faute de chiffre du candidat, et qui change le plus un résultat. Même critère pour tous : les mesures non chiffrées par le candidat, classées selon leur apport
+function estimees(id, k, a, n) {
+  return apports(id, k, a).liste.filter(m => m.src !== 'c' && Math.abs(m.v) >= (k === 'dE' ? 50 : 0.2)).sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, n || 2).map(m => ({ nom: m.nom, sans: (k === 'bas10' || k === 'bas50' || k === 'haut10' ? groupe(id, k, a) : val(id, k, a)) - m.v }));
+}
+// La dette, prêts des banques publiques compris, pour les programmes qui en prévoient (calcul aux réglages du milieu, en 2032)
+const notePrets = () => { const l = CANDIDATS.filter(c => fin(c.id).prets >= 0.5); return l.length ? 'Cette dette ne compte pas les prêts des banques publiques, en principe remboursés. Avec eux, en 2032 et aux réglages du milieu : ' + l.map(c => QUI[c.id].nom + ' ' + pct(R.programmes.find(p => p.id === c.id).central.debt[ti(2032)] + fin(c.id).prets, 0)).join(', ').replace(/, ([^,]*)$/, ' et $1') + '.' : ''; };
 function resume(id, a) {
   a = a || 2032;
   const y = val(id, 'y', a), u = val(id, 'u', a), uR = val('ref', 'u', a), dE = val(id, 'dE', a);
@@ -412,7 +418,7 @@ document.head.appendChild(vdSt);
 
 const SEC_COURT = { indus: 'Autre industrie', aero: 'Aéronautique', energie: 'Énergie, eau', transp: 'Transports', hr: 'Hôtels, restaurants', tech: 'Numérique', finimmo: 'Finance, immobilier', servent: 'Services aux entreprises', nonmar: 'Services publics', autres: 'Autres services' };
 const secNom = s => SEC_COURT[s.id] || s.nom;
-window.FR = { SEC_COURT, secNom, R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, regler, pret, preparer, serie, val, bande, groupe, apports, raisons, court, resume, suppose, titre,
+window.FR = { SEC_COURT, secNom, R, A, CANDIDATS, REPERES, TOUS, QUI, nomComplet, prog, regler, pret, preparer, serie, val, bande, groupe, apports, raisons, court, resume, suppose, estimees, notePrets, titre,
   fmt, sgn, pct, spct, milliers, euros, seuros, md, NB, GLOSSAIRE, POURQUOI, fmtApport, SEUILS, dixiemeDe, uc, courbes, dixiemes, fourchettes, bulle, avertissement,
   SIGNES, VERDICTS, GLYPHE, legendeSignes, estNeutre, signe, signeSens, signeDette, icone, iconeVal, iconeDette,  texteSigne };
 })();

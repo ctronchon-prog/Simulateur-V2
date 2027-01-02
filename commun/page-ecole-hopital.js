@@ -11,11 +11,11 @@ $('#etat').innerHTML = D.etat.map(e => `<div><b>${e.n}</b><span>${e.t}</span><p>
 const taille = n => D.classe * (D.eleves.an2032 * 1e6 / (D.profs + n)) / (D.eleves.an2025 * 1e6 / D.profs), STABLE = Math.round((D.profs * D.eleves.an2032 / D.eleves.an2025 - D.profs) / 1000) * 1000; // postes qui suivraient la baisse du nombre d'élèves
 $('#salle').innerHTML = '<rect class="tab" x="110" y="8" width="180" height="44" rx="6"/><text class="tab-t" x="200" y="35" text-anchor="middle" id="tab-t"></text>' + Array.from({ length: 25 }, (_, i) => { const x = 40 + (i % 5) * 80, y = 92 + Math.floor(i / 5) * 58; return `<g class="el"><rect class="corps" x="${x - 11}" y="${y + 1}" width="22" height="18" rx="8"/><circle class="tete" cx="${x}" cy="${y - 8}" r="9"/><rect class="bur" x="${x - 25}" y="${y + 15}" width="50" height="13" rx="4"/></g>`; }).join('');
 // Les places se vident du fond vers le tableau
-const PROFS = IDS.filter(i => D.c[i].prof), ORDRE = Array.from({ length: 25 }, (_, i) => i);
+const PROFS = IDS.filter(i => D.c[i].prof);
 $('#annonces').innerHTML = `<button type="button" class="seul" data-n="0">Aucun recrutement</button>` + PROFS.map(i => `<button type="button" data-n="${D.c[i].prof}"><span class="p">${F.portrait(i)}</span>${F.QUI[i].nom}, ${mille(D.c[i].prof)} de plus</button>`).join('') + `<button type="button" class="seul" data-n="${STABLE}">Les postes baissent avec les élèves</button>`;
 function classe() {
   const t = taille(S.postes), r = Math.round(t), n = S.postes, c = FRISE.choisi;
-  $('#classe-n').textContent = F.fmt(t, 0); $('#tab-t').textContent = r + ' élèves'; document.querySelectorAll('#salle .el').forEach((g, i) => g.classList.toggle('parti', ORDRE[i] >= Math.min(25, r)));
+  $('#classe-n').textContent = F.fmt(t, 0); $('#tab-t').textContent = r + ' élèves'; document.querySelectorAll('#salle .el').forEach((g, i) => g.classList.toggle('parti', i >= Math.min(25, r)));
   const cout = Math.abs(n) * D.poste / 1e9;
   $('#classe-dit').textContent = n === 0 ? 'Avec autant de professeurs qu\'aujourd\'hui, la classe passerait de 25 à ' + r + ' élèves, parce que les naissances ont baissé.'
     : n > 0 ? 'Avec ' + mille(n) + ' professeurs de plus, la classe passerait de 25 à ' + r + ' élèves. Coût : environ ' + milliards(cout) + ' par an.'

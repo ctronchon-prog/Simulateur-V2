@@ -25,7 +25,7 @@ const f = document.createElement('footer'); f.className = 'pied-site';
 f.innerHTML = '<div class="wrap"><div><p>Les programmes sont saisis par extrapolation à partir de ce que les candidats ont publié : ce ne sont pas des chiffrages officiels. Tous les résultats sont des projections, comparées à une France où rien ne change (budget 2027 prolongé).</p>' +
   '<p>Par défaut, pour ne pas prendre parti, le modèle donne autant de poids à l\'offre qu\'à la demande et considère que chaque mesure coûte et rapporte autant qu\'annoncé : ces deux réglages se changent sur la page <a href="comparer.html" style="display:inline">Comparer</a>.</p>' +
   '<p>Construit par un journaliste économique avec Claude, l\'intelligence artificielle d\'Anthropic. <a href="expliquer.html#coulisses">Comment on l\'a construit</a></p></div>' +
-  '<div><p><a href="https://ctronchon-prog.github.io/Simulateur-economie-France-/">Le simulateur complet</a></p><p><a href="https://ctronchon-prog.github.io/Simulateur-economie-France-/methode.html">Méthode et sources</a></p><p><a href="mentions.html">Mentions légales</a></p><p>Candidats dans l\'ordre alphabétique.</p></div></div>';
+  '<div><p><a href="ecole-hopital.html">L\'école et l\'hôpital</a></p><p><a href="expliquer.html#coulisses">Méthode et sources</a></p><p><a href="https://ctronchon-prog.github.io/Simulateur-economie-France-/">Le simulateur complet</a></p><p><a href="mentions.html">Mentions légales</a></p><p>Candidats dans l\'ordre alphabétique.</p></div></div>';
 document.body.appendChild(f);
 document.title = document.title.replace('{site}', NOM_SITE);
 
@@ -47,8 +47,9 @@ document.addEventListener('focusout', e => { if (vdDe(e)) cacheVd(); });
 document.addEventListener('click', e => { const b = vdDe(e); if (b && b.tagName === 'BUTTON') { e.preventDefault(); e.stopPropagation(); montreVd(b); } else cacheVd(); }, true);
 window.addEventListener('scroll', () => { if (vdOuvert && Math.abs(window.scrollY - vdY) > 60) cacheVd(); }, { passive: true });
 // Typographie française : espaces insécables avant ? ! ; : et à l'intérieur des guillemets, y compris dans le texte ajouté plus tard
-const TYPO = [[/ ([?!;])/g, '\u202f$1'], [/ :/g, '\u00a0:'], [/« /g, '«\u00a0'], [/ »/g, '\u00a0»']];
-const typo = n => { if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName)) return; let v = n.nodeValue; if (!/ [?!;:»]|« /.test(v)) return; TYPO.forEach(r => v = v.replace(r[0], r[1])); if (v !== n.nodeValue) n.nodeValue = v; }
+// et à l'intérieur des nombres (643 600, 12 %, 1 478 €), pour qu'aucun chiffre ne soit coupé en fin de ligne
+const TYPO = [[/ ([?!;])/g, '\u202f$1'], [/ :/g, '\u00a0:'], [/« /g, '«\u00a0'], [/ »/g, '\u00a0»'], [/(\d) (?=\d{3}(?!\d))/g, '$1\u202f'], [/(\d) (?=[€%])/g, '$1\u202f'], [/(\d) (?=Md€)/g, '$1\u00a0']];
+const typo = n => { if (n.nodeType === 3) { const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName)) return; let v = n.nodeValue; if (!/ [?!;:»]|« |\d [\d€%M]/.test(v)) return; TYPO.forEach(r => v = v.replace(r[0], r[1])); if (v !== n.nodeValue) n.nodeValue = v; }
   else if (n.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(n.nodeName)) n.childNodes.forEach(typo); };
 typo(document.body);
 new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') typo(m.target); else m.addedNodes.forEach(typo); })).observe(document.body, { childList: true, subtree: true, characterData: true });

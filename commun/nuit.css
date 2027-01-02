@@ -48,8 +48,6 @@ html.t-neuf .hero>.wrap{position:relative;z-index:1}
 html.t-neuf .hero h1{color:var(--sur)}
 html.t-neuf .hero h1 span{color:var(--point)}
 html.t-neuf .hero .consigne{color:var(--sur2)}
-html.t-neuf .raccourcis{color:var(--sur2)}
-html.t-neuf .raccourcis a{color:var(--sur);font-weight:700}
 html.t-neuf .titre-page::before,html.t-neuf .titre-page::after,html.t-neuf .hero::before,html.t-neuf .hero::after,html.t-neuf .loin::before,html.t-neuf .tickets-zone::before,html.t-neuf .creer::before{content:"";position:absolute;pointer-events:none}
 html.t-neuf .titre-page h1,html.t-neuf .hero h1,html.t-neuf .entete h2,html.t-neuf .capsules>h3,html.t-neuf .loin h2,html.t-neuf .creer h2,html.t-neuf .reponse h2,html.t-neuf .carte h2,html.t-neuf .tickets-zone h2,html.t-neuf .pays h2,html.t-neuf .compromis h2{font-family:var(--titre)}
 

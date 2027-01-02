@@ -50,7 +50,7 @@ function reponse() {
     <h3 class="sec">En ${an}</h3>
     <div class="tri"><div class="lecture"><span><i class="pt"></i>avec vos réglages</span><span><i class="bd"></i>fourchette complète, tous réglages confondus</span><span><i class="rf"></i>France sans changement</span></div>
     <button id="alpha">${alpha ? 'Classer par résultat' : 'Ordre alphabétique'}</button></div>
-    <div id="g-an"></div>
+    <div id="g-an"></div>${x.id === 'dette' && F.notePrets() ? '<p class="sec-l">' + F.notePrets() + '</p>' : ''}
     <h3 class="sec">De 2027 à ${an === 2037 ? '2037' : '2032'}</h3><p class="sec-l">${choisi ? 'En couleur, la trajectoire de <b>' + nom(choisi) + '</b> et sa fourchette ; les autres candidats en gris.' : 'Choisissez un candidat en haut de page, ou touchez une ligne du classement, pour suivre sa trajectoire et sa fourchette.'}</p>
     <div id="g-tr"></div>
     <div class="verdict">${ctr}</div><div id="detail"></div>`;
@@ -82,11 +82,12 @@ function detail() {
 }
 function ecrireDetail() {
   const x = QQ[q], k = x.k, P = F.POURQUOI[k] || { haut: 'Ce qui le fait monter', bas: 'Ce qui le fait baisser' };
-  const r = F.raisons(choisi, k, F.R.anneesApport.indexOf(an) >= 0 ? an : 2032, 3);
+  const a2 = F.R.anneesApport.indexOf(an) >= 0 ? an : 2032, r = F.raisons(choisi, k, a2, 3), est = F.estimees(choisi, k, a2, 2).filter(m => fv(x, m.sans) !== fv(x, v(x, choisi, a2)));
   const li = l => l.map(m => `<li>${F.court(m.nom, 90)} : <b>${F.fmtApport(k, m.v)}</b></li>`).join('');
   const ic = d => { const vd = F.signeSens(k, d); return vd === 'neutre' ? '' : F.icone(k, vd); };
   $('#detail').innerHTML = `<div class="detail"><h3>Pourquoi ${nom(choisi)} arrive là en ${an}</h3>
     ${r.hausse.length ? '<p><b>' + P.haut + '</b>' + ic(1) + '</p><ul>' + li(r.hausse) + '</ul>' : ''}${r.baisse.length ? '<p><b>' + P.bas + '</b>' + ic(-1) + '</p><ul>' + li(r.baisse) + '</ul>' : ''}
+    ${est.length ? '<p><b>Ce que le site a estimé lui-même, et qui pèse le plus sur ce chiffre</b></p><ul>' + est.map(m => `<li>${F.court(m.nom, 110)}. Sans cette mesure : <b>${fv(x, m.sans)}</b> au lieu de ${fv(x, v(x, choisi, a2))}</li>`).join('') + '</ul>' : ''}
     <p class="ast">Chaque mesure est retirée à tour de rôle du programme ; la différence est son apport, avec vos réglages. <a href="${FRISE.lien('labo.html', choisi)}#changer">Modifier ce programme</a></p></div>`;
 }
 function tableau() {
@@ -100,7 +101,7 @@ function tableau() {
   $('#tableau').innerHTML = h + '</tbody>';
 }
 $('#tableau').onclick = e => { const b = e.target.closest('button'); if (!b) return; q = b.dataset.q; if (b.dataset.i !== choisi) FRISE.choisir(b.dataset.i, { silence: true }); choisi = b.dataset.i; tout(); VIVANT.marquer(); $('#reponse').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-function tout() { $('#rappel').textContent = VIVANT.reglages(); document.querySelectorAll('#questions button').forEach(b => b.setAttribute('aria-current', b.dataset.q === q)); reponse(); tableau(); $('#l-prog').href = FRISE.lien('labo.html', choisi) + '#changer'; $('#l-prog').textContent = choisi ? 'Changer le programme de ' + F.QUI[choisi].nom : 'Changer un programme'; FILM.maj(); }
+function tout() { $('#rappel').textContent = VIVANT.reglages(); document.querySelectorAll('#questions button').forEach(b => b.setAttribute('aria-current', b.dataset.q === q)); reponse(); tableau(); $('#l-prog').href = FRISE.lien('labo.html', choisi) + '#changer'; $('#l-eh').href = FRISE.lien('ecole-hopital.html', choisi); $('#l-prog').textContent = choisi ? 'Changer le programme de ' + F.QUI[choisi].nom : 'Changer un programme'; FILM.maj(); }
 $('#leg-t').innerHTML = F.legendeSignes();
 FRISE.quandChange(id => { choisi = id; tout(); VIVANT.marquer(); });
 $('#changer').onclick = e => { e.preventDefault(); $('.desaccord').scrollIntoView({ behavior: 'smooth' }); $('#cv-l').focus({ preventScroll: true }); };

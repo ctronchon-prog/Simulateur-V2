@@ -5,19 +5,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{site} · Ce que ça change pour vous</title>
-<link rel="stylesheet" href="commun/site.css?v=39f6bf44">
-<link rel="stylesheet" href="commun/nuit.css?v=39f6bf44">
+<link rel="stylesheet" href="commun/site.css?v=4a79cb2b">
+<link rel="stylesheet" href="commun/nuit.css?v=4a79cb2b">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/reglages.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/france.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/portraits.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/foyer-moyennes.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/foyer.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/foyer-mesures.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/site.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/frise.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/page-pour-vous.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/resultats.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/reglages.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/france.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/portraits.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/foyer-moyennes.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/foyer.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/foyer-mesures.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/site.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/frise.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/page-pour-vous.js?v=4a79cb2b">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 .exemples{padding-bottom:18px}
@@ -188,7 +188,7 @@ html.t-neuf .ticket:hover{translate:none}
     <details class="affiner" id="affiner"><summary><span>Affiner mon calcul<small>Facultatif : travail, retraite, factures, impôts, patrimoine</small></span></summary><div id="champs"></div></details>
   </div>
 
-  <aside class="carte auj" aria-live="polite" aria-label="Votre budget aujourd'hui">
+  <aside class="carte auj" aria-label="Votre budget aujourd'hui">
     <span class="drap" id="drap"></span>
     <h2>Aujourd'hui, d'après le calcul</h2>
     <p class="sous">Les règles de janvier 2027, appliquées à vos réponses.</p>
@@ -227,21 +227,21 @@ html.t-neuf .ticket:hover{translate:none}
     <div class="cols">
       <div><h3>Votre situation, leurs règles</h3><p>On garde votre âge, votre revenu et votre famille, et on leur applique les règles promises pour 2032. Chaque mesure est ajoutée à son tour, puis l'impôt, la prime d'activité et les aides sont recalculés : une hausse de salaire peut donc faire baisser une aide. La somme des lignes est exactement le total.</p></div>
       <div><h3>Chiffre du candidat ou hypothèse du site</h3><p>Quand un candidat donne une règle ou un montant, on l'applique tel quel. Quand il ne dit pas combien, le site pose une hypothèse, la même pour tous, et l'écrit sous la ligne. Les économies annoncées sans dire qui les paie sont réparties en proportion de ce que vous touchez.</p></div>
-      <div><h3>Ce que le calcul laisse de côté</h3><ul><li>La qualité de l'école, de l'hôpital et des services publics.</li><li>Les effets sur l'économie, montrés à part car ils ne dépendent pas de vous.</li><li>Les cas particuliers : garde alternée, pension alimentaire, handicap d'un enfant, colocation, outre-mer.</li><li>Ce que les candidats n'ont pas encore écrit.</li></ul></div>
+      <div><h3>Ce que le calcul laisse de côté</h3><ul><li>La qualité de l'école, de l'hôpital et des services publics. <a href="ecole-hopital.html">Une page leur est consacrée</a>.</li><li>Les effets sur l'économie, montrés à part car ils ne dépendent pas de vous.</li><li>Les cas particuliers : garde alternée, pension alimentaire, handicap d'un enfant, colocation, outre-mer.</li><li>Ce que les candidats n'ont pas encore écrit.</li></ul></div>
     </div>
     <p style="margin-top:20px">Barèmes de janvier 2027, programmes relevés le 2 janvier 2027. Ce calcul donne un ordre de grandeur, pas un droit.</p>
   </div>
 </section>
 
-<script src="commun/resultats.js?v=39f6bf44"></script>
-<script src="commun/reglages.js?v=39f6bf44"></script>
-<script src="commun/france.js?v=39f6bf44"></script>
-<script src="commun/portraits.js?v=39f6bf44"></script>
-<script src="commun/foyer-moyennes.js?v=39f6bf44"></script>
-<script src="commun/foyer.js?v=39f6bf44"></script>
-<script src="commun/foyer-mesures.js?v=39f6bf44"></script>
-<script src="commun/site.js?v=39f6bf44"></script>
-<script src="commun/frise.js?v=39f6bf44"></script>
-<script src="commun/page-pour-vous.js?v=39f6bf44"></script>
+<script src="commun/resultats.js?v=4a79cb2b"></script>
+<script src="commun/reglages.js?v=4a79cb2b"></script>
+<script src="commun/france.js?v=4a79cb2b"></script>
+<script src="commun/portraits.js?v=4a79cb2b"></script>
+<script src="commun/foyer-moyennes.js?v=4a79cb2b"></script>
+<script src="commun/foyer.js?v=4a79cb2b"></script>
+<script src="commun/foyer-mesures.js?v=4a79cb2b"></script>
+<script src="commun/site.js?v=4a79cb2b"></script>
+<script src="commun/frise.js?v=4a79cb2b"></script>
+<script src="commun/page-pour-vous.js?v=4a79cb2b"></script>
 </body>
 </html>

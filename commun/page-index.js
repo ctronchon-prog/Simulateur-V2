@@ -32,7 +32,14 @@ function rendre() {
   faits(); boutonsK(); pourquoi(); onglets(); montrer();
   if (!F.pret(choisi)) { const id = choisi; F.preparer(id).then(ok => { if (ok && id === choisi) rendre(); }); } // réglages gardés : l'apport des mesures arrive juste après
   $('#p-expl').href = lien('expliquer.html', choisi) + '#machine';
-  ['pour-vous', 'comparer', 'labo'].forEach(p => { const a = document.querySelector('.porte[href^="' + p + '"]'); if (a) a.href = lien(p + '.html', choisi); });
+  ['pour-vous', 'comparer', 'labo', 'ecole-hopital'].forEach(p => document.querySelectorAll('.porte[href^="' + p + '"],.vous[href^="' + p + '"]').forEach(a => a.href = lien(p + '.html', choisi)));
+  $('#vous-t').textContent = 'Et pour vous, que changerait le programme de ' + c.prenom + ' ' + c.nom + ' ?';
+}
+// Les mesures que le candidat n'a pas chiffrées et qui pèsent le plus sur la richesse produite
+function estime(id, a) {
+  if (!F.pret(id)) return '';
+  const l = F.estimees(id, 'y', a, 2); if (!l.length) return '';
+  return '<div class="suppose"><b>Ce que le site a estimé lui-même, et qui pèse le plus</b><ul>' + l.map(m => '<li>' + F.court(m.nom, 110) + '. Sans cette mesure : ' + F.spct(m.sans) + ' de richesse, au lieu de ' + F.spct(F.val(id, 'y', a)) + '.</li>').join('') + '</ul></div>';
 }
 function faits() {
   const id = choisi, a = 2032, y = F.val(id, 'y', a), by = F.bande(id, 'y', a), ph = F.resume(id, a), b10 = F.groupe(id, 'bas10', a);
@@ -42,7 +49,7 @@ function faits() {
     [F.pct(F.val(id, 'debt', a), 0), 'dette publique', ph[2].t, ph[2].f, 'dette', F.iconeDette(F.serie(id, 'debt'), F.val('ref', 'debt', a), F.A.indexOf(a))],
     [F.spct(b10), '10 % les plus modestes', ph[3].t, '', 'pa', F.icone('bas10', 'neutre')]
   ];
-  $('#f-faits').innerHTML = L.map(l => `<li class="fait"><div class="chiffre">${l[0]}${l[5]}<small><span class="mot" data-g="${l[4]}" tabindex="0">${l[1]}</span></small></div><p>${l[2]}${l[3] ? '<span class="f">' + l[3] + '</span>' : ''}</p></li>`).join('') + '<li class="fait-leg"><p class="suppose">' + F.suppose(id) + '</p>' + F.legendeSignes() + '</li>';
+  $('#f-faits').innerHTML = L.map(l => `<li class="fait"><div class="chiffre">${l[0]}${l[5]}<small><span class="mot" data-g="${l[4]}" tabindex="0">${l[1]}</span></small></div><p>${l[2]}${l[3] ? '<span class="f">' + l[3] + '</span>' : ''}</p></li>`).join('') + '<li class="fait-leg"><p class="suppose">' + F.suppose(id) + '</p>' + estime(id, a) + F.legendeSignes() + '</li>';
 }
 const KS = [['y', 'Activité'], ['dE', 'Emploi'], ['debt', 'Dette'], ['bas10', 'Plus modestes'], ['haut10', 'Plus aisés']];
 function boutonsK() {
@@ -97,7 +104,8 @@ function montrer() {
       <div class="txt"><h4>Les entreprises</h4>
       <p>Le <span class="mot" data-g="marge" tabindex="0">taux de marge</span> des entreprises serait de <b>${F.pct(F.val(id, 'margin', a))}</b> en 2032 (${F.pct(F.val('ref', 'margin', a))} sans changement) ; la <span class="mot" data-g="salaires" tabindex="0">part des salaires</span>, de ${F.pct(F.val(id, 'wsh', a))} (${F.pct(F.val('ref', 'wsh', a))}).${F.icone('wsh', 'neutre')}</p>
       <table class="mini-t"><thead><tr><th>Taux de marge 2032</th><th>${nomC}</th><th>Sans changement</th></tr></thead><tbody>
-      ${T.map(x => `<tr><td>${x.nom}</td><td>${F.pct(mg(x.id))}</td><td>${F.pct(mgR(x.id))}</td></tr>`).join('')}</tbody></table></div>`;
+      ${T.map(x => `<tr><td>${x.nom}</td><td>${F.pct(mg(x.id))}</td><td>${F.pct(mgR(x.id))}</td></tr>`).join('')}</tbody></table>
+      <p class="note" style="margin-top:12px">TPE : moins de 10 salariés. PME : de 10 à 249. ETI : de 250 à 4 999. La marge des TPE baisse dans les huit programmes : les uns augmentent les salaires ou réduisent le temps de travail, les autres suppriment des aides aux entreprises. Les TPE emploient plus de personnes au SMIC que les grandes entreprises, et gagnent moins aux baisses d'impôts de production.</p></div>`;
     if (vueEnt === 'taille') F.fourchettes($('#g1'), T.map(x => ({ id: x.id, nom: x.nom, v: sz(x.id) })), { ref: 0, unite: '%', signe: true });
     else F.fourchettes($('#g1'), secs, { ref: 0, unite: '%', signe: true, ligne: 26 });
     el.querySelector('.vue-ent').onclick = e => { const b = e.target.closest('button'); if (!b) return; vueEnt = b.dataset.v; montrer(); };

@@ -9,16 +9,16 @@
 <meta property="og:title" content="Le Crash-test des programmes">
 <meta property="og:description" content="La France de 2032 selon le programme de chaque candidat : emploi, pouvoir d'achat, dette. Avec les fourchettes, et ce que ça change pour vous.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="commun/site.css?v=39f6bf44">
-<link rel="stylesheet" href="commun/nuit.css?v=39f6bf44">
+<link rel="stylesheet" href="commun/site.css?v=4a79cb2b">
+<link rel="stylesheet" href="commun/nuit.css?v=4a79cb2b">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/reglages.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/france.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/portraits.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/site.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/frise.js?v=39f6bf44">
-<link rel="preload" as="script" href="commun/page-index.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/resultats.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/reglages.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/france.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/portraits.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/site.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/frise.js?v=4a79cb2b">
+<link rel="preload" as="script" href="commun/page-index.js?v=4a79cb2b">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 /* ----- Galerie plein écran ----- */
@@ -42,7 +42,7 @@ html .hero .portrait{width:auto;min-width:0;padding-bottom:12px}
 html .hero .portrait .nom{font-size:clamp(12px,1.12vw,14.5px);margin-left:10px;margin-right:8px}html .hero .portrait .parti{margin-left:10px;margin-right:8px}.hero .portrait .parti{font-size:12.5px}
 @media (min-width:900px){
 .hero>.wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:1fr auto 1fr;column-gap:clamp(28px,4vw,56px)}
-html.t-nuit .hero h1{align-self:end;font-size:clamp(40px,4.7vw,76px)}.hero .raccourcis{align-self:start}
+html.t-nuit .hero h1{align-self:end;font-size:clamp(40px,4.7vw,76px)}.hero .entrees{align-self:start}
 html .hero .galerie{grid-column:2;grid-row:1/4;margin:0}
 }
 /* écran bas (petit portable) : la grille rétrécit pour garder les deux rangées entières */
@@ -54,7 +54,7 @@ html .hero .portrait .nom{font-size:12px;margin-top:8px}html .hero .portrait .pa
 /* téléphone couché ou écran très bas : une seule rangée */
 @media (min-width:601px) and (max-height:560px){
 .hero>.wrap{display:block}
-html.t-nuit .hero h1{font-size:40px}.hero{padding:14px 0}.hero .consigne{margin-top:8px}.hero .raccourcis{margin-top:10px}
+html.t-nuit .hero h1{font-size:40px}.hero{padding:14px 0}.hero .consigne{margin-top:8px}.hero .entrees{margin-top:10px}
 html .hero .galerie{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px}html .hero .portrait{padding-bottom:4px}
 html .hero .portrait .nom{font:600 11px/1.25 var(--texte);margin:6px 1px;text-align:center}
 .hero .portrait .prenom,.hero .portrait .parti{display:none}
@@ -65,8 +65,7 @@ html .hero .galerie{gap:10px 8px}html .hero .portrait{padding-bottom:4px}
 html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);letter-spacing:-.01em;margin:7px 1px;text-align:center}
 .hero .portrait .prenom,.hero .portrait .parti{display:none}
 }
-.raccourcis{margin-top:clamp(18px,3vh,32px);font-size:15px;color:var(--encre2)}
-.raccourcis a{margin-left:6px}
+.entrees{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(18px,3vh,32px)}
 
 /* ----- Fiche 2032 ----- */
 .fiche[hidden]{display:none}
@@ -94,11 +93,14 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
 .raison{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-top:1px solid #eef0f5;font-size:14px}
 .raison .barre{grid-column:1/-1;height:5px;background:#eef0f5;position:relative}
 .raison .barre i{position:absolute;top:0;bottom:0;left:0;border-radius:0 3px 3px 0}
-.fait-leg{list-style:none;padding:12px 0 0}.suppose{margin:0 0 12px;font-size:14.5px;line-height:1.45}.fait .chiffre .vd{width:22px;height:22px;border-width:2px;vertical-align:.3em;margin-left:8px}
+.fait-leg{list-style:none;padding:12px 0 0}.suppose{margin:0 0 12px;font-size:14.5px;line-height:1.45}.suppose ul{margin:6px 0 0;padding-left:18px}.suppose li+li{margin-top:4px}.fait .chiffre .vd{width:22px;height:22px;border-width:2px;vertical-align:.3em;margin-left:8px}
 .r-neutre{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--encre2);margin:12px 0 0}.r-neutre .vd{margin:1px 0 0}
 .raison .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ensemble{font-size:13px;color:var(--encre2);margin-top:12px}
 
+.vous{display:block;position:relative;margin-top:clamp(30px,4vw,48px);padding:20px 64px 20px 22px;border-radius:var(--r-carte,20px);background:var(--surface2);color:var(--encre);text-decoration:none;transition:background .2s,scale .12s}
+.vous:hover{background:var(--trait)}.vous:active{scale:.99}.vous b{display:block;color:var(--encre);font:700 clamp(18px,2vw,24px)/1.25 var(--titre);letter-spacing:-.02em;text-wrap:balance}.vous span{display:block;color:var(--encre2);font-size:15px;margin-top:6px}
+.vous::after{content:'';position:absolute;right:26px;top:50%;width:11px;height:11px;margin-top:-7px;border:solid var(--bleu);border-width:3px 3px 0 0;transform:rotate(45deg)}
 .capsules{margin-top:clamp(40px,6vw,72px)}
 .capsules>h3{font:800 clamp(24px,3vw,34px)/1.1 var(--titre);margin:0 0 6px}
 .capsules>p{color:var(--encre2);margin:0 0 18px;max-width:60ch}
@@ -124,7 +126,7 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
 .loin{background:var(--encre);color:#fff;padding:clamp(36px,6vw,72px) 0}
 .loin h3{font:800 clamp(26px,3.4vw,40px)/1.05 var(--titre);margin:0 0 8px}
 .loin>.wrap>p{color:#b9bdd3;max-width:60ch;margin:0 0 26px}
-.portes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#2a2e4a}
+.portes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#2a2e4a}
 @media (max-width:1100px){.portes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.portes{grid-template-columns:1fr}}
 .porte{background:var(--encre);padding:24px 24px 48px;color:#fff;text-decoration:none;display:block;position:relative}
@@ -141,7 +143,7 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
     <h1>La France de<span>…</span></h1>
     <p class="consigne">Choisissez un candidat : voici la France que son programme dessinerait en 2032, à la fin du mandat, comparée à une France où rien ne change.</p>
     <div class="galerie" id="galerie" role="list"></div>
-    <p class="raccourcis">Vous préférez partir de votre situation ?<a href="pour-vous.html">Ce que ça change pour vous</a> · <a href="comparer.html">Comparer les programmes</a></p>
+    <p class="entrees"><a class="bouton" href="pour-vous.html">Et pour moi ?</a><a class="bouton sec" href="comparer.html">Comparer les huit</a></p>
   </div>
 </section>
 
@@ -162,6 +164,7 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
         <div class="raisons" id="f-raisons"></div>
       </aside>
     </div>
+    <a class="vous" href="pour-vous.html"><b id="vous-t">Et pour vous ?</b><span>Six questions, et la réponse en euros par mois, ligne par ligne.</span></a>
     <div class="capsules">
       <h3>Dans le détail</h3>
       <p>Cinq capsules pour comprendre qui gagne, qui perd et ce que deviennent les comptes du pays.</p>
@@ -172,23 +175,25 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
   <section class="loin">
     <div class="wrap">
       <h3>Aller plus loin</h3>
-      <p>Derrière ces chiffres, un modèle complet de l'économie française. Quatre façons de le regarder de plus près.</p>
+      <p>Derrière ces chiffres, un modèle complet de l'économie française. Six façons de le regarder de plus près.</p>
       <div class="portes">
         <a class="porte" href="comparer.html"><b>Comparer les programmes</b><span>Tous les candidats sur la même échelle, question par question, de 2027 à 2032, avec leurs fourchettes.</span></a>
-        <a class="porte" href="pour-vous.html"><b>Ce que ça change pour vous</b><span>Votre foyer, votre revenu : ce que chaque programme vous ferait gagner ou perdre, ligne par ligne.</span></a>
+        <a class="porte" href="pour-vous.html"><b>Ce que ça change pour vous</b><span>Six questions sur votre foyer : ce que chaque programme vous ferait gagner ou perdre par mois, ligne par ligne.</span></a>
+        <a class="porte" href="ecole-hopital.html"><b>L'école et l'hôpital</b><span>Combien d'élèves par classe, quel salaire pour un professeur, combien de soignants : les promesses en chiffres.</span></a>
         <a class="porte" id="p-expl" href="expliquer.html"><b>Comment expliquer ces résultats</b><span>La machine économique, les résultats selon six écoles d'économistes, et comment on a construit tout ça.</span></a>
+        <a class="porte" href="expliquer.html#euro"><b>Où passe un euro ?</b><span>L'État gagne un euro sur le papier. Combien en garde-<span style="white-space:nowrap">t-il</span> ? Suivez les cent centimes, décision par décision.</span></a>
         <a class="porte" href="labo.html"><b>Le labo</b><span>Provoquez une crise, changez une mesure ou créez votre programme : le modèle recalcule tout.</span></a>
       </div>
     </div>
   </section>
 </section>
 
-<script src="commun/resultats.js?v=39f6bf44"></script>
-<script src="commun/reglages.js?v=39f6bf44"></script>
-<script src="commun/france.js?v=39f6bf44"></script>
-<script src="commun/portraits.js?v=39f6bf44"></script>
-<script src="commun/site.js?v=39f6bf44"></script>
-<script src="commun/frise.js?v=39f6bf44"></script>
-<script src="commun/page-index.js?v=39f6bf44"></script>
+<script src="commun/resultats.js?v=4a79cb2b"></script>
+<script src="commun/reglages.js?v=4a79cb2b"></script>
+<script src="commun/france.js?v=4a79cb2b"></script>
+<script src="commun/portraits.js?v=4a79cb2b"></script>
+<script src="commun/site.js?v=4a79cb2b"></script>
+<script src="commun/frise.js?v=4a79cb2b"></script>
+<script src="commun/page-index.js?v=4a79cb2b"></script>
 </body>
 </html>
