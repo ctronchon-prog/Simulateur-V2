@@ -73,12 +73,14 @@ test('réglages conservés : la fiche donne le même chiffre que « Comparer »,
   assert.ok(!(await texte(p, '#f-faits .chiffre')).startsWith(pib)); assert.deepEqual(p.erreurs, []);
 });
 
-test('pour vous : un foyer type, puis un revenu et une composition choisis', async () => {
+test('pour vous : un exemple, puis ses propres réponses, gardées d\'une page à l\'autre', async () => {
   const p = await site.page('pour-vous.html');
-  await p.click('#personas [data-i="4"]'); assert.match(await texte(p, '#place-txt'), /950 €/);
-  await p.fill('#rev', '9000'); assert.match(await texte(p, '#place-txt'), /9 000 €.*10e dixième/);
-  await p.click('.compteur[data-k=enfants] button[aria-label=Plus]'); assert.match(await texte(p, '#place-txt'), /foyer de 2 personnes/);
-  assert.equal(await p.locator('#tickets .ticket').count(), 8); assert.deepEqual(p.erreurs, []);
+  await p.click('#personas [data-i="0"]'); assert.equal(await p.inputValue('#rev'), '450'); assert.match(await texte(p, '#net-nom'), /en travaillant/); assert.match(await texte(p, '#auj-lignes'), /Bourse/); assert.match(await texte(p, '#drap'), /^Exemple/);
+  await p.click('#q-sit [data-v=prive]'); await p.fill('#rev', '9000'); assert.match(await texte(p, '#place-txt'), /10e dixième/); assert.match(await texte(p, '#drap'), /Votre situation/);
+  await p.click('.pas[data-k=enfants] button[aria-label=Plus]'); assert.match(await texte(p, '#place-txt'), /foyer de 2 personnes/); await p.selectOption('#q-enfants select', '15');
+  await p.click('#q-sit [data-v=retraite]'); assert.match(await texte(p, '#net-nom'), /pension/); await p.fill('#rev', '1400'); await p.fill('#age', '70');
+  await p.goto(site.base + 'comparer.html'); await p.goto(site.base + 'pour-vous.html'); await calme(p); // rien n'est perdu en changeant de page
+  assert.equal(await p.inputValue('#rev'), '1400'); assert.equal(await p.inputValue('#age'), '70'); assert.equal(await p.inputValue('#q-enfants select'), '15'); assert.equal(await p.locator('#q-sit [data-v=retraite]').getAttribute('aria-pressed'), 'true'); assert.deepEqual(p.erreurs, []);
 });
 
 test('conseil des économistes : chaque école dit ce qu\'elle défend et donne ses résultats, puis un candidat vu par les six', async () => {
@@ -206,20 +208,17 @@ test('même chiffre partout : « Comparer », la fiche, le labo, la machine et l
   }, 3);
 });
 
-test('« Pour vous » : le total de chaque ticket est celui du modèle, du plus modeste au plus aisé', async () => {
-  // les résultats sont relus dans le fichier généré, sans passer par le code de la page
-  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'), { RACINE } = require('./navigateur.js'), bac = { window: {} };
-  vm.runInNewContext(fs.readFileSync(path.join(RACINE, 'commun/resultats.js'), 'utf8'), bac);
-  const R = bac.window.RESULTATS, p = await site.page('pour-vous.html'), vus = new Set();
-  for (const rev of [900, 1500, 2300, 4000, 9000]) {
-    await p.fill('#rev', String(rev)); await calme(p);
-    for (const t of await p.locator('#tickets .ticket').all()) {
-      const id = await t.getAttribute('data-id'), txt = (await t.innerText()).replace(/[\s]+/g, ' '), d = +txt.match(/(\d+)er? dixième/i)[1] - 1; vus.add(d);
-      const total = +txt.match(/TOTAL PAR AN ([+−]?[\d ]+)/)[1].replace(/ /g, '').replace('−', '-').replace('+', ''), attendu = rev * 12 * R.programmes.find(x => x.id === id).central.dec[d][R.annees.indexOf(2032)] / 100;
-      assert.ok(Math.abs(total - attendu) <= 5.01, `${id}, ${rev} € : ${total} au lieu de ${attendu.toFixed(1)}`);
+test('« Pour vous » : lignes, total, tableau des huit et revenu d\'aujourd\'hui donnent la même addition', async () => {
+  const p = await site.page('pour-vous.html'), euros = t => +t.replace(/par mois/, '').replace(/−/, '-').replace(/[^\d-]/g, ''); await p.evaluate(() => document.documentElement.style.scrollBehavior = 'auto');
+  for (const i of [0, 2, 4, 6, 8]) {
+    await p.click(`#personas [data-i="${i}"]`); const jour = euros(await texte(p, '#auj-total')), postes = (await p.locator('#auj-lignes b').allInnerTexts()).map(euros); assert.equal(postes.reduce((a, b) => a + b, 0), jour, 'exemple ' + i);
+    for (const rang of await p.locator('#rangs .rang').all()) {
+      const id = await rang.getAttribute('data-id'), m = euros(await rang.locator('.m').innerText()); await rang.click(); const ou = `${id}, exemple ${i}`;
+      assert.equal(euros(await texte(p, '.ticket .total .m')), m, ou); assert.equal((await p.locator('.ticket summary .m').allInnerTexts()).map(euros).reduce((a, b) => a + b, 0), m, ou + ' : somme des lignes');
+      const fin = (await texte(p, '.ticket .fin')).replace(/\s/g, ''); assert.ok(fin.includes('Aujourd\'hui:' + jour + '€') || fin.includes('Aujourd’hui:' + jour + '€'), ou + ' ' + fin); assert.ok(Math.abs(euros(fin.match(/Avecceprogramme:([^.]*)/)[1]) - jour - m) <= 1, ou + ' ' + fin);
     }
   }
-  assert.ok(vus.size >= 4, 'dixièmes essayés : ' + [...vus]); assert.deepEqual(p.erreurs, []);
+  assert.deepEqual(p.erreurs, []);
 });
 
 test('modèle non chargé : « Comparer », « Expliquer » et le labo le disent, et « Réessayer » répare', async () => {
@@ -229,7 +228,7 @@ test('modèle non chargé : « Comparer », « Expliquer » et le labo le disent
   assert.match(await texte(c, '#detail'), /Pourquoi .*Mélenchon/);
   const s = await site.page('comparer.html', { avant: coupe }); await s.locator('#cv-l').fill('0'); await s.waitForTimeout(500); assert.match(await texte(s, '#detail'), /pas chargé/, 'sans candidat');
   await s.focus('#detail button'); await s.keyboard.press('Enter'); await s.waitForTimeout(500); assert.equal(await s.evaluate(() => document.activeElement.textContent), 'Réessayer', 'le focus reste sur le bouton si la panne dure');
-  for (const f of ['programmes', 'calcul']) for (const u of ['index.html#philippe', 'pour-vous.html']) { const p = await site.page(u, { reglages: { l: 0, e: -1 }, avant: q => q.route(`**/${f}.js*`, r => r.abort()) }); assert.match(await texte(p, '.frise-regl'), /Calcul impossible/, f + ' ' + u); assert.ok(await p.locator(u[0] === 'i' ? '#f-faits .chiffre' : '#tickets .ticket').count() > 3, f + ' ' + u); await p.fermer(); }
+  for (const f of ['programmes', 'calcul']) for (const u of ['index.html#philippe', 'pour-vous.html']) { const p = await site.page(u, { reglages: { l: 0, e: -1 }, avant: q => q.route(`**/${f}.js*`, r => r.abort()) }); assert.match(await texte(p, '.frise-regl'), /Calcul impossible/, f + ' ' + u); assert.ok(await p.locator(u[0] === 'i' ? '#f-faits .chiffre' : '#rangs .rang').count() > 3, f + ' ' + u); await p.fermer(); }
   for (const f of ['programmes', 'calcul', 'multiplicateur', 'machine-mobile']) { const p = await site.page('expliquer.html', { avant: q => q.route(`**/${f}.js*`, r => r.abort()) }); assert.match(await texte(p, '.frise-regl'), /Calcul impossible/, f); await p.fermer(); }
   for (const f of ['moteur', 'programmes', 'calcul']) { const p = await site.page('labo.html', { avant: q => q.route(`**/${f}.js*`, r => r.abort()) }); assert.match(await texte(p, '.frise-regl'), /Calcul impossible/, f); assert.equal(await p.locator('#la-corps').isVisible(), false); await p.unroute(`**/${f}.js*`); await p.click('.frise-regl button'); await p.waitForLoadState(); await calme(p); assert.ok(await p.locator('#r-corps tr').count() > 5, f); await p.fermer(); }
   const e = await site.page('expliquer.html', { avant: coupe }); assert.match(await texte(e, '.frise-regl'), /Calcul impossible/);
@@ -306,7 +305,8 @@ test('sécurité : une adresse ou une saisie piégée ne casse rien et n\'exécu
   const saine = async (p, ou) => { assert.deepEqual(p.erreurs, [], ou); assert.equal(await p.evaluate(() => !!window.pirate), false, ou); assert.doesNotMatch(await texte(p, 'body'), /NaN|undefined|Infinity/, ou); await p.fermer(); };
   await enParallele(vues, async u => saine(await site.page(u), u));
   for (const v of ['pas du json', '{"l":"<img src=x onerror=window.pirate=1>","e":0}', '{"l":0.3}', '{"l":5,"e":0}']) await saine(await site.page('pour-vous.html', { avant: p => p.addInitScript(s => sessionStorage.setItem('crash-test-reglages', s), v) }), v);
-  for (const v of ['-500', '0', '1e9', '']) { const p = await site.page('pour-vous.html'); await p.fill('#rev', v); await saine(p, 'revenu ' + v); }
+  for (const v of ['-500', '0', '1e9', '']) { const p = await site.page('pour-vous.html?c=melenchon'); await p.fill('#rev', v); await saine(p, 'revenu ' + v); }
+  for (const v of ['null', '[]', '"x"', 'pas du json', '{"sit":"<img src=x onerror=window.pirate=1>","net":"x","age":1e9,"enfants":["<img src=x onerror=window.pirate=1>",-3,2.5],"bourse":"constructor"}', '{"enfants":{"length":9},"zone":"__proto__","secteur":"<b>","couple":1}', '{"__proto__":{"net":5},"net":1e99,"trois":null,"km":"x"}']) await saine(await site.page('pour-vous.html?c=le-pen', { avant: p => p.addInitScript(s => sessionStorage.setItem('crash-test-foyer', s), v) }), v);
   for (const v of ['1e12', '-1e12', '']) { const p = await site.page('labo.html?p=vide#creer'); await p.click('[data-t=exact]'); await p.fill('#la-form [data-f=value]', v); await p.click('#la-ajouter'); await calme(p); await saine(p, 'montant ' + v); }
   // ce que le navigateur a gardé du labo, abîmé ou piégé : ignoré, sans rien casser
   const P = '<img src=x onerror=window.pirate=1>', v = await site.page('labo.html'), version = await v.evaluate(() => REGLAGES.version); await v.fermer();
@@ -329,7 +329,7 @@ test('retour arrière : les champs et les résultats restent d\'accord', async (
   const sansMemoire = p => p.route('**/*.html*', async r => { const x = await r.fetch(); await r.fulfill({ response: x, headers: { ...x.headers(), 'cache-control': 'no-store' } }); });
   const p = await site.page('pour-vous.html', { avant: sansMemoire }); await p.fill('#rev', '1500');
   await p.goto(site.base + 'mentions.html'); await p.goBack(); await calme(p);
-  const rev = await p.inputValue('#rev'); assert.ok((await texte(p, '#place-txt')).replace(/\s/g, '').includes('avec' + rev + '€'), rev);
+  const rev = +await p.inputValue('#rev'), autre = +await p.inputValue('#net2'); assert.ok((await texte(p, '#auj-lignes')).replace(/\s/g, '').includes('travail' + (rev + autre) + '€'), rev);
   const q = await site.page('comparer.html', { avant: sansMemoire }); await q.locator('#cv-l').fill('100'); await q.waitForTimeout(400); await calme(q);
   await q.goto(site.base + 'mentions.html'); await q.goBack(); await calme(q);
   assert.equal(await q.inputValue('#cv-l') === '50', /autant à l'offre qu'à la demande/.test(await texte(q, '#rappel')));

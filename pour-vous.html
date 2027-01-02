@@ -5,150 +5,243 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{site} · Ce que ça change pour vous</title>
-<link rel="stylesheet" href="commun/site.css?v=826b2e04">
-<link rel="stylesheet" href="commun/nuit.css?v=826b2e04">
+<link rel="stylesheet" href="commun/site.css?v=88622982">
+<link rel="stylesheet" href="commun/nuit.css?v=88622982">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=826b2e04">
-<link rel="preload" as="script" href="commun/reglages.js?v=826b2e04">
-<link rel="preload" as="script" href="commun/france.js?v=826b2e04">
-<link rel="preload" as="script" href="commun/portraits.js?v=826b2e04">
-<link rel="preload" as="script" href="commun/site.js?v=826b2e04">
-<link rel="preload" as="script" href="commun/frise.js?v=826b2e04">
-<link rel="preload" as="script" href="commun/page-pour-vous.js?v=826b2e04">
+<link rel="preload" as="script" href="commun/resultats.js?v=88622982">
+<link rel="preload" as="script" href="commun/reglages.js?v=88622982">
+<link rel="preload" as="script" href="commun/france.js?v=88622982">
+<link rel="preload" as="script" href="commun/portraits.js?v=88622982">
+<link rel="preload" as="script" href="commun/foyer-moyennes.js?v=88622982">
+<link rel="preload" as="script" href="commun/foyer.js?v=88622982">
+<link rel="preload" as="script" href="commun/foyer-mesures.js?v=88622982">
+<link rel="preload" as="script" href="commun/site.js?v=88622982">
+<link rel="preload" as="script" href="commun/frise.js?v=88622982">
+<link rel="preload" as="script" href="commun/page-pour-vous.js?v=88622982">
 <meta name="theme-color" content="#0B0F2B">
 <style>
-.foyer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start;padding-bottom:clamp(28px,4vw,48px)}
-@media (max-width:900px){.foyer{grid-template-columns:1fr}}
-.carte{background:#fff;border:1px solid var(--trait);padding:clamp(18px,2.6vw,30px)}
-.carte h2,.place h2{font:700 24px/1.15 var(--titre);margin:0 0 4px}
-.carte .sous{color:var(--encre2);margin:0 0 18px;font-size:14px}
-.personas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.personas button{border:1.5px solid var(--trait);background:#fff;padding:7px 11px;cursor:pointer;font-size:14px;text-align:left}
-.personas button[aria-pressed=true]{border-color:var(--bleu2);background:var(--pale)}
-.personas button small{display:block;color:var(--encre2);font-size:12px}
-.champ{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:12px 0;border-top:1px solid #eef0f5}
-.champ label{font-weight:600}
-.champ .aide{grid-column:1/-1;font-size:12.5px;color:var(--encre2)}
-.revenu{display:flex;align-items:baseline;gap:6px}
-.revenu input{width:120px;text-align:right;font:800 26px/1 var(--titre);border:0;border-bottom:2px solid var(--encre);padding:2px 4px;font-variant-numeric:tabular-nums}
-.compteur{display:flex;align-items:center;border:1.5px solid var(--trait)}
-.compteur button{width:40px;height:40px;border:0;background:#f4f5f8;cursor:pointer;font-size:18px;font-weight:700}
-.compteur output{min-width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--bleu2)}
+.exemples{padding-bottom:18px}
+.exemples p{margin:0 0 10px;color:var(--encre2);font-size:14.5px}
+.personas{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin;scrollbar-color:var(--trait) transparent}
+.personas button{flex:0 0 auto;padding:9px 14px;cursor:pointer;font-size:14px;line-height:1.3}
+.personas button small{display:block;color:var(--encre2);font-size:12.5px}
 
-.place{background:var(--bleu);color:#fff;padding:clamp(18px,2.6vw,30px)}
-.echelle{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:30px 0 8px}
-.echelle span{height:60px;background:rgba(255,255,255,.16);position:relative}
-.echelle span.vous{background:#fff}
-.echelle span.vous::after{content:'vous';position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700}
-.echelle-l{display:flex;justify-content:space-between;font-size:12.5px;color:#c3c9f5}
-.place p{margin:14px 0 0;color:#e3e6ff}
-.place b{color:#fff}
-.parts{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25);font-size:14px;color:#cdd3f7}
+.foyer{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start;padding-bottom:clamp(34px,4vw,60px)}
+@media (max-width:940px){.foyer{grid-template-columns:minmax(0,1fr)}}
+.carte{padding:clamp(18px,2.4vw,30px)}
+.carte h2{font-size:clamp(20px,2vw,25px);line-height:1.15;margin:0 0 6px}
+.carte .sous{color:var(--encre2);margin:0;font-size:14.5px}
+.q{border:0;margin:0;padding:20px 0 0;min-width:0}
+.q+.q{margin-top:20px;border-top:1px solid var(--ligne)}
+.q legend,.q .titre-q{display:flex;align-items:baseline;gap:10px;padding:0;font-weight:700;font-size:16.5px;margin:0 0 10px}
+.q legend{float:left;width:100%}.q legend+*{clear:both}
+.q legend i,.q .titre-q i{font:700 13px/1 var(--titre);color:var(--bleu);font-style:normal;min-width:18px}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.choix button{min-height:42px;padding:8px 15px;border:var(--b-bord);border-radius:var(--r-bouton);background:var(--b-fond);color:var(--b-txt);font-weight:600;font-size:14.5px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s,scale .15s}
+.choix button:hover{border-color:var(--bleu)}.choix button:active{scale:.96}
+.choix button[aria-pressed=true]{background:var(--actif-fond);border-color:var(--actif-fond);color:var(--actif-txt)}
+.valeur{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 18px}
+.valeur .n{display:flex;align-items:baseline;gap:6px;font-weight:600}
+.valeur input[type=number]{width:118px;text-align:right;font:700 24px/1 var(--titre);border:0;border-bottom:2px solid var(--encre2);border-radius:0;padding:4px;background:transparent;font-variant-numeric:tabular-nums}
+.valeur .aide,.aide{grid-column:1/-1;font-size:13.5px;color:var(--encre2);margin:4px 0 0}
+.valeur input[type=range]{width:100%;min-width:0}
+.ligne-ch{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin-top:14px}
+.ch{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:14px}
+.ch>span,.ch>label{font-weight:600}
+.ch small{color:var(--encre2);font-weight:400;font-size:13px}
+.ch select,.ch input[type=number]{min-height:42px;padding:8px 11px;border:1px solid var(--trait);border-radius:10px;font-size:15px;max-width:100%}
+.ch input[type=number]{width:128px;text-align:right}
+.ch .u{display:flex;align-items:center;gap:7px;color:var(--encre2)}
+.coche{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;min-height:32px;cursor:pointer}
+.coche input{margin:2px 0 0;flex:none}
+.enfants{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pas{display:inline-flex;align-items:center;border:1px solid var(--trait);border-radius:var(--r-bouton);overflow:hidden}
+.pas button{width:44px;height:42px;border:0;background:var(--surface2);color:var(--encre);font-size:19px;font-weight:700;cursor:pointer}
+.pas output{min-width:40px;text-align:center;font-weight:700}
+.enfants select{min-height:42px;padding:8px 10px;border:1px solid var(--trait);border-radius:10px;font-size:14.5px}
+.affiner{margin-top:24px;border-top:1px solid var(--ligne);padding-top:6px}
+.affiner>summary{display:flex;align-items:center;gap:12px;min-height:54px;cursor:pointer;font-weight:700;font-size:16.5px;list-style:none}
+.affiner>summary::-webkit-details-marker{display:none}
+.affiner>summary span{display:block}.affiner>summary small{display:block;font-weight:400;color:var(--encre2);font-size:14px}
+.affiner>summary::before{content:'+';display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--surface2);color:var(--bleu);font-size:21px;line-height:1;transition:rotate .2s}
+.affiner[open]>summary::before{rotate:45deg}
+.gr{padding:8px 0 18px}.gr h3{font:600 14.5px/1.3 var(--texte);color:var(--bleu);margin:10px 0 12px}
+.gr .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px 20px;align-items:start}
+@media (max-width:560px){.gr .grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}.gr .ch:has(select),.gr .coche{grid-column:1/-1}.ch input[type=number]{width:100%;max-width:128px}}
+[hidden]{display:none!important}.nb{white-space:nowrap}
 
-.tickets-zone{background:#16227A;color:#fff;padding:clamp(28px,4vw,56px) 0 clamp(36px,5vw,64px)}
-.tickets-zone h2{font:800 clamp(30px,4.4vw,54px)/1 var(--titre);margin:0}
-.tickets-zone .chapeau{margin:10px 0 0;color:#cfd5f7;max-width:62ch}
-.tickets{display:flex;gap:clamp(14px,2vw,24px);overflow-x:auto;padding:28px 4px 18px;scroll-snap-type:x proximity;align-items:flex-start}
-.ticket{flex:0 0 clamp(270px,22vw,300px);scroll-snap-align:start;background:#fff;color:#17181f;font:14px/1.45 'Courier Prime','Courier New',monospace;padding:26px 20px 30px;position:relative;cursor:pointer;
-  --dent:9px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/calc(2*var(--dent)) var(--dent) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--dent)) no-repeat;
-  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/calc(2*var(--dent)) var(--dent) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--dent)) no-repeat;transition:transform .2s,opacity .2s}
-.ticket:hover{transform:translateY(-4px)}
-.ticket.ouvert{transform:translateY(-8px) rotate(-.6deg)}
-.tickets.avec-choix .ticket:not(.ouvert){opacity:.55}
-.tickets.avec-choix .ticket:not(.ouvert):hover{opacity:.9}
-.ticket .en-tete{text-align:center;border-bottom:1px dashed #9a9ca8;padding-bottom:12px;margin-bottom:12px}
-.ticket .en-tete .mini{width:56px;height:56px;border-radius:50%;overflow:hidden;margin:0 auto 8px}
-.ticket .en-tete .mini svg{display:block;width:100%;height:100%}
-.ticket .en-tete b{display:block;font-size:16px;letter-spacing:.02em}
-.ticket .en-tete small{display:block;color:#6a6c78;font-size:12px}
-.ticket ul{list-style:none;margin:0;padding:0}
-.ticket li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:4px 0;align-items:baseline}
-.ticket li .m{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
-.ticket li.moins .m{color:var(--rouge)}
-.ticket li.autre{color:#6a6c78}
-.ticket .total{border-top:2px solid #17181f;margin-top:10px;padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
-.ticket .total b{font-size:15px}
-.ticket .total .m{font:800 28px/1 var(--titre);font-variant-numeric:tabular-nums}
-.ticket .total .m.moins{color:var(--rouge)}
-.ticket .mois{text-align:right;font-size:13px;color:#6a6c78;margin-top:4px}
-.ticket .fin{border-top:1px dashed #9a9ca8;margin-top:14px;padding-top:10px;font-size:12px;color:#6a6c78}
-.ticket .plus{display:block;margin:14px auto 0;background:none;border:1.5px solid #17181f;padding:6px 12px;font:600 13px var(--texte);cursor:pointer}
+.auj{position:sticky;top:calc(var(--h-vu) + 16px)}
+@media (max-width:940px){.auj{position:static}}
+.auj ul{list-style:none;margin:14px 0 0;padding:0}
+.auj li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--ligne);font-size:15px}
+.auj li b{white-space:nowrap;font-weight:600}
+.auj .reste{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;font-weight:700}
+.auj .reste b{font:800 30px/1 var(--titre);white-space:nowrap}
+.auj .reste+p{margin:6px 0 0}
+.auj p{font-size:13.5px;color:var(--encre2);margin:12px 0 0}
+.echelle{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:16px 0 0}
+.echelle span{height:14px;border-radius:4px;background:var(--surface2)}
+.echelle span.vous{background:var(--bleu)}
+.drap{display:inline-block;margin:0 0 10px;padding:5px 11px;border-radius:999px;background:var(--surface2);color:var(--encre);font-size:13px;font-weight:600}
 
-.pays{background:#fff;padding:clamp(28px,4vw,56px) 0}
-.pays h2{font:800 clamp(26px,3.4vw,40px)/1.05 var(--titre);margin:0 0 6px}
-.pays .sous{color:var(--encre2);margin:0 0 24px;max-width:62ch}
-.pays-grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid var(--encre)}
-@media (max-width:820px){.pays-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pays-grille div{padding:16px 16px 16px 0;border-bottom:1px solid var(--trait)}
-.pays-grille b{display:block;font:800 32px/1.05 var(--titre);font-variant-numeric:tabular-nums}
-.pays-grille span{font-size:13.5px;color:var(--encre2)}
-.pourquoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:32px}
-@media (max-width:820px){.pourquoi{grid-template-columns:1fr}}
-.pourquoi h3{font:700 19px/1.25 var(--titre);margin:0 0 10px}
-.pourquoi p{margin:0 0 10px}
-.suite{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.suite [hidden]{display:none}
-.note{font-size:13px;color:var(--encre2);margin-top:22px;max-width:80ch}
+.huit{background:var(--tickets);padding:clamp(30px,4vw,58px) 0 clamp(30px,4vw,52px);position:relative}
+.huit h2,.detail h2,.methode h2{font:700 clamp(26px,3.5vw,44px)/1.06 var(--titre);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.huit .chapeau{margin:12px 0 0;color:var(--encre2);max-width:66ch}
+.rangs{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:6px}
+.rang{display:grid;grid-template-columns:48px 176px minmax(0,1fr) 112px 158px;align-items:center;gap:0 16px;width:100%;padding:7px 16px 7px 8px;border:1px solid transparent;border-radius:16px;background:var(--surface);color:var(--encre);text-align:left;cursor:pointer;transition:background-color .15s,border-color .15s,scale .15s}
+.rang:hover{border-color:rgba(90,216,230,.5)}.rang:active{scale:.99}
+.rang[aria-pressed=true]{border-color:var(--bleu);background:var(--surface2)}
+.rang .p{width:46px;height:46px;border-radius:50%;overflow:hidden;display:block}.rang .p svg{display:block;width:100%;height:100%}
+.rang .nom{font-weight:700;font-size:16px;line-height:1.2}
+.rang .piste{position:relative;height:22px;display:block}
+.rang .piste::before{content:'';position:absolute;left:var(--zero);top:-6px;bottom:-6px;width:1px;background:#7A81B8}
+.rang .bar{position:absolute;top:4px;height:14px;transition:left .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1)}
+.rang .bar.gain{background:var(--bleu);border-radius:0 4px 4px 0}.rang .bar.perte{background:var(--rouge);border-radius:4px 0 0 4px}
+.rang .m{font:700 19px/1.1 var(--titre);text-align:right;white-space:nowrap}.rang .par{display:block;font:500 12.5px/1.3 var(--texte);color:var(--encre2)}
+.rang .age{font-size:13.5px;line-height:1.3;color:var(--encre2)}.rang .age b{color:var(--encre);font-weight:600}
+@media (max-width:860px){.rang{grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;padding:9px 12px 10px 9px}.rang .p{width:42px;height:42px;grid-row:1/3}.rang .piste{grid-column:2/4;grid-row:3;height:14px;margin-top:6px}.rang .bar{top:3px;height:8px}.rang .age{grid-column:2/4}.rang .m{font-size:18px}.rang .nom{font-size:15.5px}}
+.huit .option{margin:16px 0 0;max-width:80ch;color:var(--encre2)}
+
+.detail{padding:clamp(30px,4vw,56px) 0 clamp(30px,4vw,56px)}
+.detail .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start;margin-top:24px}
+@media (max-width:940px){.detail .cols{grid-template-columns:minmax(0,1fr)}}
+.ticket{--papier:#F6F3EA;--ink:#1a1b24;--ink2:#565866;--haut:#0B6472;--bas:#B3261E;background:var(--papier);color:var(--ink);font:15px/1.45 'Courier Prime','Courier New',monospace;padding:28px clamp(16px,2.4vw,30px) 36px;--dent:9px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/calc(2*var(--dent)) var(--dent) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--dent)) no-repeat;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/calc(2*var(--dent)) var(--dent) repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - var(--dent)) no-repeat}
+html.t-neuf .ticket:hover{translate:none}
+.ticket.sort{animation:sort .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes sort{from{transform:translateY(-14px);opacity:.25}}
+.ticket .tete{text-align:center;border-bottom:1px dashed #8c8d99;padding-bottom:14px}
+.ticket .tete .mini{width:62px;height:62px;border-radius:50%;overflow:hidden;margin:0 auto 9px}.ticket .tete .mini svg{display:block;width:100%;height:100%}
+.ticket .tete h3{font:700 19px/1.15 'Courier Prime',monospace;letter-spacing:.02em;margin:2px 0 3px}
+.ticket .tete p{margin:0;color:var(--ink2);font-size:14px}
+.ticket h4{font:700 14px/1.3 'Courier Prime',monospace;margin:18px 0 4px;color:var(--ink2)}
+.ticket details{border-bottom:1px dotted #b9b7ad}
+.ticket summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:10px 0;cursor:pointer;list-style:none;align-items:baseline}
+.ticket summary::-webkit-details-marker{display:none}
+.ticket summary .t::after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 3px 10px;border:solid var(--ink2);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}
+.ticket details[open] summary .t::after{rotate:225deg;margin-bottom:-1px}
+.ticket .m{white-space:nowrap;font-weight:700;color:var(--haut);font-variant-numeric:tabular-nums}.ticket .m.moins{color:var(--bas)}
+.ticket .hyp{display:block;font-size:13px;color:var(--ink2)}
+.ticket .calc{padding:0 0 14px;font:14px/1.5 var(--texte)}
+.ticket .calc p{margin:0 0 7px}.ticket .calc .somme{font-weight:600}.ticket .calc a{color:#0B5566}
+.ticket .total{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px;border-top:2px solid var(--ink);margin-top:18px;padding-top:13px;font-weight:700}
+.ticket .total .m{font:800 clamp(26px,3vw,36px)/1 var(--titre)}
+.ticket .fin{margin:8px 0 0;color:var(--ink2);font-size:14px}
+.ticket .vide{padding:26px 6px;text-align:center}
+.non{margin-top:16px}.non>summary,.repli>summary{cursor:pointer;min-height:42px;display:flex;align-items:center;font-weight:600}
+.non ul{margin:4px 0 0;padding:0;list-style:none}.non li{padding:9px 0;border-top:1px solid var(--ligne);font-size:14.5px}.non li span{display:block;color:var(--encre2)}
+.cote{display:grid;gap:clamp(16px,2vw,24px)}
+.cote h3{font:700 clamp(17px,1.5vw,20px)/1.2 var(--titre);margin:0 0 4px}
+.droits{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}
+.droits li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;font-size:15px}
+.droits .ico{width:34px;height:34px;padding:7px;border-radius:50%;background:var(--surface2);color:var(--bleu)}
+.droits b{display:block;font-weight:600}.droits span{color:var(--encre2);font-size:14px}
+.depart{margin-top:14px}.depart .gros{font:700 23px/1.15 var(--titre)}
+.axe{position:relative;height:58px;margin:16px 12px 4px}
+.axe::before{content:'';position:absolute;left:0;right:0;top:14px;height:3px;border-radius:2px;background:var(--trait)}
+.axe i{position:absolute;top:33px;translate:-50% 0;font:500 12.5px/1 var(--texte);color:var(--encre2);font-style:normal}
+.axe .pt{position:absolute;top:8px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:#7A81B8;box-shadow:0 0 0 3px var(--surface);transition:left .35s cubic-bezier(.2,.8,.2,1)}
+.axe .pt.neuf{background:var(--encre)}
+.axe .seg{position:absolute;top:14px;height:3px;background:var(--bleu)}.axe .seg.tard{background:var(--rouge)}
+.eco{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 0}
+@media (max-width:420px){.eco{grid-template-columns:minmax(0,1fr)}}
+.eco div b{display:block;font:700 21px/1.1 var(--titre)}.eco div span{display:block;font-size:13.5px;color:var(--encre2);margin-top:5px}
+.cote .note{font-size:14px;color:var(--encre2);margin:14px 0 0}
+
+.methode{background:var(--loin);padding:clamp(30px,4vw,56px) 0}
+.methode .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:22px}
+@media (max-width:860px){.methode .cols{grid-template-columns:minmax(0,1fr)}}
+.methode h3{font:700 17px/1.25 var(--titre);margin:0 0 8px}
+.methode p,.methode li{color:var(--encre2);font-size:15px}.methode p{margin:0 0 10px}.methode ul{margin:0;padding-left:18px}.methode li{margin:0 0 7px}
+.suite{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+@media print{.site,.frise,.pied-site,.exemples,.foyer,.huit,.methode,.suite{display:none!important}body{background:#fff}}
 </style>
 </head>
 <body data-page="pour-vous">
 <header class="titre-page wrap">
   <h1>Ce que ça change pour vous</h1>
-  <p>Dites qui vit chez vous et ce que gagne votre foyer. Pour chaque candidat, on imprime le ticket de votre foyer en 2032 : ce que vous gagneriez ou perdriez par an, mesure par mesure.</p>
+  <p>Répondez à six questions. Le site applique chaque programme à votre situation : salaire, impôt, allocations, loyer, factures, retraite. Ce n'est pas une moyenne, c'est votre calcul, ligne par ligne.</p>
 </header>
 
-<section class="foyer wrap" aria-label="Votre foyer">
-  <div class="carte">
-    <h2>Votre foyer</h2>
-    <p class="sous">Rien n'est enregistré ni envoyé : le calcul se fait dans votre navigateur.</p>
-    <div class="personas" id="personas" role="group" aria-label="Exemples de foyers"></div>
-    <div class="champ"><label for="rev">Revenu net du foyer, par mois</label>
-      <span class="revenu"><input id="rev" type="number" autocomplete="off" inputmode="numeric" min="0" max="40000" step="50"> €</span>
-      <input type="range" id="rev-r" autocomplete="off" min="500" max="15000" step="50" aria-label="Revenu net du foyer">
-      <span class="aide">Tout ce qui entre chaque mois, pour tout le foyer : salaires, pensions, allocations, revenus du patrimoine, après impôt sur le revenu.</span></div>
-    <div class="champ"><label>Adultes</label><span class="compteur" data-k="adultes"></span></div>
-    <div class="champ"><label>Jeunes de 14 ans et plus</label><span class="compteur" data-k="ados"></span></div>
-    <div class="champ"><label>Enfants de moins de 14 ans</label><span class="compteur" data-k="enfants"></span></div>
+<section class="exemples wrap" aria-label="Exemples de foyers">
+  <p>Pour aller vite, partez de l'exemple le plus proche de vous, puis corrigez-le.</p>
+  <div class="personas" id="personas" role="group" aria-label="Exemples de foyers"></div>
+</section>
+
+<section class="foyer wrap" aria-label="Votre situation">
+  <div class="carte" id="formulaire">
+    <h2>Votre situation</h2>
+    <p class="sous">Vos réponses restent dans votre navigateur. Rien n'est envoyé ni enregistré ailleurs.</p>
+
+    <fieldset class="q"><legend><i>1</i>Vous êtes</legend><div class="choix" id="q-sit" role="group" aria-label="Votre activité"></div></fieldset>
+    <div class="q"><label class="titre-q" for="age"><i>2</i>Votre âge</label>
+      <div class="valeur"><span class="n"><input id="age" type="number" inputmode="numeric" autocomplete="off" min="16" max="100" step="1"> ans</span><input type="range" id="age-r" min="16" max="95" step="1" autocomplete="off" aria-label="Votre âge"></div></div>
+    <div class="q" id="bloc-net"><label class="titre-q" for="rev"><i>3</i><span id="net-nom">Votre salaire net par mois</span></label>
+      <div class="valeur"><span class="n"><input id="rev" type="number" inputmode="numeric" autocomplete="off" min="0" max="60000" step="10"> €</span><input type="range" id="rev-r" min="0" max="9000" step="50" autocomplete="off" aria-label="Montant par mois"><span class="aide" id="net-aide"></span></div></div>
+    <fieldset class="q"><legend><i>4</i>Vous vivez</legend><div class="choix" id="q-couple" role="group" aria-label="Seul ou en couple"></div>
+      <div class="ligne-ch" id="bloc-couple"><label class="ch"><span>L'autre personne est</span><select id="sit2"></select></label><label class="ch" id="bloc-net2"><span>Elle touche par mois, avant impôt</span><span class="u"><input id="net2" type="number" inputmode="numeric" autocomplete="off" min="0" max="60000" step="10"> €</span></label></div></fieldset>
+    <fieldset class="q"><legend><i>5</i>Enfants à votre charge</legend><div class="enfants" id="q-enfants"></div></fieldset>
+    <fieldset class="q"><legend><i>6</i>Votre logement</legend><div class="choix" id="q-loge" role="group" aria-label="Votre logement"></div>
+      <div class="ligne-ch"><label class="ch" id="bloc-loyer"><span>Loyer par mois, sans les charges</span><span class="u"><input id="loyer" type="number" inputmode="numeric" autocomplete="off" min="0" max="9000" step="10"> €</span></label><label class="ch"><span>Vous habitez</span><select id="zone"><option value="1">Paris et sa région</option><option value="2">une ville de plus de 100 000 habitants</option><option value="3">une petite ville ou la campagne</option></select></label></div></fieldset>
+
+    <details class="affiner" id="affiner"><summary><span>Affiner mon calcul<small>Facultatif : travail, retraite, factures, impôts, patrimoine</small></span></summary><div id="champs"></div></details>
   </div>
-  <div class="place" aria-live="polite">
-    <h2>Votre place dans le pays</h2>
+
+  <aside class="carte auj" aria-live="polite" aria-label="Votre budget aujourd'hui">
+    <span class="drap" id="drap"></span>
+    <h2>Aujourd'hui, d'après le calcul</h2>
+    <p class="sous">Les règles de janvier 2027, appliquées à vos réponses.</p>
+    <ul id="auj-lignes"></ul>
+    <div class="reste"><span>Il reste par mois</span><b id="auj-total"></b></div>
+    <p>Avant loyer et factures.</p>
     <div class="echelle" id="echelle" aria-hidden="true"></div>
-    <div class="echelle-l"><span>10 % les plus modestes</span><span>10 % les plus aisés</span></div>
     <p id="place-txt"></p>
-    <p class="parts" id="parts"></p>
+    <p>Une aide manque, ou apparaît à tort ? Affinez vos réponses. Pour vos droits exacts, le site officiel est <a href="https://www.mesdroitssociaux.gouv.fr/" rel="noopener">mesdroitssociaux.gouv.fr</a>.</p>
+  </aside>
+</section>
+
+<section class="huit" id="huit" aria-label="Les huit programmes pour vous">
+  <div class="wrap">
+    <h2>Les huit programmes, pour vous</h2>
+    <p class="chapeau">Ce que vous gagneriez ou perdriez chaque mois avec les règles de 2032, en euros d'aujourd'hui. Point de comparaison : les règles actuelles. Touchez un candidat pour lire son ticket.</p>
+    <ul class="rangs" id="rangs"></ul>
+    <label class="coche option"><input type="checkbox" id="flou" checked> <span>Compter les économies annoncées sans dire qui les paie. Décochez pour voir le calcul sans elles : un programme flou paraît alors plus généreux qu'il ne l'est.</span></label>
   </div>
 </section>
 
-<section class="tickets-zone" aria-label="Les tickets de votre foyer">
+<section class="detail" id="detail" aria-label="Le ticket du candidat choisi">
   <div class="wrap">
-    <h2>Votre ticket 2032</h2>
-    <p class="chapeau">Ce que gagnerait ou perdrait votre foyer en 2032, en euros d'aujourd'hui et par an, par rapport à une France où rien ne change. <span id="chapeau-choix"></span></p>
-    <div class="tickets" id="tickets"></div>
-  </div>
-</section>
-
-<section class="pays" id="pays">
-  <div class="wrap">
-    <h2 id="pays-titre"></h2>
-    <p class="sous">Votre ticket dépend aussi de l'état du pays : emplois, prix, comptes publics. Voici ce que le modèle projette pour 2032.</p>
-    <div class="pays-grille" id="pays-grille"></div>
-    <div class="pourquoi" id="pays-pourquoi"></div>
-    <div class="suite">
-      <a class="bouton" id="l-fiche" href="index.html">Voir toute la France de ce candidat</a>
-      <a class="bouton sec" href="comparer.html">Comparer les programmes</a>
-      <a class="bouton sec" id="l-prog" href="labo.html#changer">Changer ce programme</a>
+    <h2 id="detail-titre"></h2>
+    <div class="cols">
+      <div><div id="tickets"></div><div id="non"></div></div>
+      <div class="cote" id="cote"></div>
     </div>
-    <p class="note">Le modèle calcule un écart moyen pour chaque dixième de ménages : votre foyer réel peut s'en écarter (statut, patrimoine, logement). Seuils des dixièmes : Insee, niveaux de vie 2024 (1<sup>er</sup> dixième, médiane, 9<sup>e</sup> dixième), seuils intermédiaires approchés.</p>
+    <div class="suite"><a class="bouton" id="l-fiche" href="index.html">Voir toute la France de ce candidat</a><a class="bouton sec" href="comparer.html">Comparer les programmes</a></div>
   </div>
 </section>
 
-<script src="commun/resultats.js?v=826b2e04"></script>
-<script src="commun/reglages.js?v=826b2e04"></script>
-<script src="commun/france.js?v=826b2e04"></script>
-<script src="commun/portraits.js?v=826b2e04"></script>
-<script src="commun/site.js?v=826b2e04"></script>
-<script src="commun/frise.js?v=826b2e04"></script>
-<script src="commun/page-pour-vous.js?v=826b2e04"></script>
+<section class="methode" aria-label="Comment c'est calculé">
+  <div class="wrap">
+    <h2>Comment c'est calculé</h2>
+    <div class="cols">
+      <div><h3>Votre situation, leurs règles</h3><p>On garde votre âge, votre revenu et votre famille, et on leur applique les règles promises pour 2032. Chaque mesure est ajoutée à son tour, puis l'impôt, la prime d'activité et les aides sont recalculés : une hausse de salaire peut donc faire baisser une aide. La somme des lignes est exactement le total.</p></div>
+      <div><h3>Chiffre du candidat ou hypothèse du site</h3><p>Quand un candidat donne une règle ou un montant, on l'applique tel quel. Quand il ne dit pas combien, le site pose une hypothèse, la même pour tous, et l'écrit sous la ligne. Les économies annoncées sans dire qui les paie sont réparties en proportion de ce que vous touchez.</p></div>
+      <div><h3>Ce que le calcul laisse de côté</h3><ul><li>La qualité de l'école, de l'hôpital et des services publics.</li><li>Les effets sur l'économie, montrés à part car ils ne dépendent pas de vous.</li><li>Les cas particuliers : garde alternée, pension alimentaire, handicap d'un enfant, colocation, outre-mer.</li><li>Ce que les candidats n'ont pas encore écrit.</li></ul></div>
+    </div>
+    <p style="margin-top:20px">Barèmes de janvier 2027, programmes relevés le 2 janvier 2027. Ce calcul donne un ordre de grandeur, pas un droit.</p>
+  </div>
+</section>
+
+<script src="commun/resultats.js?v=88622982"></script>
+<script src="commun/reglages.js?v=88622982"></script>
+<script src="commun/france.js?v=88622982"></script>
+<script src="commun/portraits.js?v=88622982"></script>
+<script src="commun/foyer-moyennes.js?v=88622982"></script>
+<script src="commun/foyer.js?v=88622982"></script>
+<script src="commun/foyer-mesures.js?v=88622982"></script>
+<script src="commun/site.js?v=88622982"></script>
+<script src="commun/frise.js?v=88622982"></script>
+<script src="commun/page-pour-vous.js?v=88622982"></script>
 </body>
 </html>

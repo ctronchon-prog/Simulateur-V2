@@ -1,110 +1,229 @@
-/* Script de la page pour-vous.html (« Pour vous »), à part pour que la page refuse tout code écrit dans le HTML (Content-Security-Policy). */
+/* Script de la page pour-vous.html (« Pour vous »), à part pour que la page refuse tout code écrit dans le HTML (Content-Security-Policy).
+   Le visiteur décrit sa situation ; commun/foyer.js calcule son budget avec la loi de janvier 2027, commun/foyer-mesures.js avec les règles de chaque candidat.
+   Les réponses restent dans l'onglet du navigateur (sessionStorage) : rien n'est envoyé. */
 {
-const F = FR, $ = s => document.querySelector(s), a = 2032;
-const PERSONAS = [
-  { nom: 'Aide-soignante, seule avec un enfant', rev: 1900, adultes: 1, ados: 0, enfants: 1 },
-  { nom: 'Couple sans enfant', rev: 4000, adultes: 2, ados: 0, enfants: 0 },
-  { nom: 'Couple de retraités', rev: 3300, adultes: 2, ados: 0, enfants: 0 },
-  { nom: 'Couple, deux enfants, un salaire et demi', rev: 3400, adultes: 2, ados: 0, enfants: 2 },
-  { nom: 'Étudiant', rev: 950, adultes: 1, ados: 0, enfants: 0 },
-  { nom: 'Couple de cadres, deux enfants', rev: 8200, adultes: 2, ados: 1, enfants: 1 }
+const F = FR, M = FOYER_MESURES, $ = s => document.querySelector(s), AN = 2032, CLE = 'crash-test-foyer', NB = F.NB;
+const eur = x => F.fmt(Math.round(x), 0) + NB + '€', seur = x => F.sgn(Math.round(x), 0) + NB + '€';
+const pluriel = (n, s, p) => n + ' ' + (n > 1 ? p : s), de = id => /^[AEÉIOU]/.test(F.QUI[id].prenom) ? 'd\'' : 'de ';
+
+/* ---------- Questions ---------- */
+const SIT = [['prive', 'Salarié du privé'], ['public', 'Agent public'], ['indep', 'Indépendant'], ['chomage', 'Au chômage indemnisé'], ['sans', 'Sans emploi, ou au RSA'], ['etudiant', 'Étudiant'], ['retraite', 'À la retraite'], ['aah', 'Allocation handicap']];
+const MONTANT = { // libellé et aide de la troisième question, selon la situation
+  prive: ['Votre salaire net par mois', 'La ligne « net à payer avant impôt sur le revenu » de votre fiche de paie.'],
+  public: ['Votre salaire net par mois', 'Primes comprises, avant l\'impôt sur le revenu.'],
+  indep: ['Votre revenu net par mois', 'Ce qui vous reste après charges et cotisations, avant l\'impôt sur le revenu.'],
+  chomage: ['Votre allocation chômage par mois', 'Avant l\'impôt sur le revenu.'],
+  etudiant: ['Ce que vous gagnez en travaillant, par mois', 'Mettez 0 si vous ne travaillez pas. La bourse se renseigne plus bas, dans « Affiner mon calcul ».'],
+  retraite: ['Votre pension nette par mois', 'Retraite de base et complémentaire, avant l\'impôt sur le revenu.']
+};
+const TEMPS = [[1, 'Temps plein'], [0.8, 'Quatre cinquièmes'], [0.5, 'Mi-temps'], [0.3, 'Moins d\'un mi-temps']], salarie = s => s === 'prive' || s === 'public', actif = s => salarie(s) || s === 'indep';
+// [clé, type, libellé, unité ou choix, à afficher si…, précision]
+const GROUPES = [
+  ['Votre travail', [
+    ['quotite', 'liste', 'Votre temps de travail', TEMPS, s => salarie(s.sit)],
+    ['quotite2', 'liste', 'Temps de travail de l\'autre personne', TEMPS, s => s.couple && salarie(s.sit2)],
+    ['debut', 'nombre', 'Âge de votre premier emploi', 'ans', s => s.sit !== 'retraite', 'Il sert à calculer votre âge de départ.'],
+    ['trous', 'nombre', 'Années sans cotiser depuis', 'ans', s => s.sit !== 'retraite' && s.sit !== 'etudiant', 'Le chômage indemnisé et les congés maternité comptent comme cotisés.'],
+    ['grande', 'liste', 'Votre entreprise compte', [['', 'Je ne sais pas'], ['oui', '50 salariés ou plus'], ['non', 'moins de 50 salariés']], s => s.sit === 'prive'],
+    ['hsup', 'nombre', 'Heures supplémentaires par mois', 'heures', s => s.sit === 'prive'],
+    ['prof', 'coche', 'Je suis enseignant', '', s => s.sit === 'public'],
+    ['penible', 'coche', 'Je travaille de nuit, ou mon travail est pénible', '', s => salarie(s.sit)]]],
+  ['Votre retraite', [
+    ['trous', 'nombre', 'Années qui manquent à votre carrière', 'ans', s => s.sit === 'retraite'],
+    ['trois', 'liste', 'Avez-vous eu trois enfants ou plus ?', [['', 'Non'], ['mere', 'Oui, je suis leur mère'], ['pere', 'Oui, je suis leur père']], s => s.sit === 'retraite'],
+    ['veuf', 'coche', 'Je suis veuf ou veuve', '', s => s.sit === 'retraite' && !s.couple],
+    ['benevole', 'coche', 'Je suis bénévole dans une association', '', s => s.sit === 'retraite']]],
+  ['Vos études', [
+    ['bourse', 'liste', 'Votre bourse', [['', 'Pas de bourse'], ['0', 'Échelon 0 bis'], ['1', 'Échelon 1'], ['2', 'Échelon 2'], ['3', 'Échelon 3'], ['4', 'Échelon 4'], ['5', 'Échelon 5'], ['6', 'Échelon 6'], ['7', 'Échelon 7']], s => s.sit === 'etudiant']]],
+  ['Votre déclaration d\'impôts', [
+    ['rattache', 'coche', 'Je suis encore sur la déclaration d\'impôts de mes parents', '', s => s.age < 25 && !s.couple && !s.enfants.length]]],
+  ['Vos factures et vos déplacements', [
+    ['elec', 'nombre', 'Électricité par mois', '€', () => true, 'Vide : le site l\'estime.'],
+    ['gaz', 'nombre', 'Gaz par mois', '€', () => true],
+    ['moteur', 'liste', 'Votre voiture', [['essence', 'Essence'], ['gazole', 'Gazole'], ['elec', 'Électrique'], ['aucun', 'Pas de voiture']], () => true],
+    ['km', 'nombre', 'Kilomètres par an, pour tout le foyer', 'km', s => s.moteur === 'essence' || s.moteur === 'gazole', 'Vide : le site l\'estime.'],
+    ['transport', 'nombre', 'Transports en commun par mois', '€', () => true, 'Ce que vous payez, aide de l\'employeur déduite.']]],
+  ['Vos impôts', [
+    ['domicile', 'nombre', 'Emploi à domicile, par an', '€', () => true, 'Ménage, garde, aide à domicile.'],
+    ['garde', 'nombre', 'Garde hors de la maison, par an', '€', s => s.enfants.some(e => e < 6), 'Crèche ou assistante maternelle.'],
+    ['dons', 'nombre', 'Dons aux associations, par an', '€', () => true]]],
+  ['Votre patrimoine', [
+    ['logement', 'nombre', 'Valeur de votre logement', '€', s => s.loge === 'proprio'],
+    ['immo', 'nombre', 'Autres biens immobiliers', '€', () => true],
+    ['epargne', 'nombre', 'Épargne et placements', '€', () => true],
+    ['revcap', 'nombre', 'Intérêts et dividendes imposables, par an', '€', () => true, 'Sans le livret A ni le LDD.'],
+    ['loyers', 'nombre', 'Loyers que vous touchez, par an', '€', () => true]]],
+  ['Votre nationalité', [
+    ['nation', 'liste', 'Vous êtes', [['', 'français, ou en France depuis plus de dix ans'], ['cinq', 'étranger, en France depuis cinq à dix ans'], ['nouveau', 'étranger, en France depuis moins de cinq ans']], () => true, 'Deux programmes réservent des aides selon ce critère.']]]
 ];
-const st = Object.assign({}, PERSONAS[1]); let persona = 1, ouvert = FRISE.choisi; // ticket mis en avant : le candidat choisi dans la frise, sinon aucun
-const pluriel = (n, s, p) => n + ' ' + (n > 1 ? p : s);
+const NOMBRES = { age: [16, 100], net: [0, 60000], net2: [0, 60000], loyer: [0, 9000], debut: [14, 45], trous: [0, 45], hsup: [0, 80], transport: [0, 900], km: [0, 120000], elec: [0, 1500], gaz: [0, 1500], logement: [0, 3e7], immo: [0, 1e8], epargne: [0, 1e9], revcap: [0, 2e7], loyers: [0, 2e7], domicile: [0, 1e5], garde: [0, 1e5], dons: [0, 1e6] };
+const VIDES = ['km', 'elec', 'gaz']; // laissés vides, ils sont estimés
+const LISTES = { sit: SIT, sit2: SIT, loge: [['locataire', 'Locataire'], ['proprio', 'Propriétaire'], ['gratuit', 'Logé gratuitement']], zone: [[1], [2], [3]], secteur: [['']].concat(F.R.secteurs.map(s => [s.id])) };
+GROUPES.forEach(g => g[1].forEach(c => { if (c[1] === 'liste') LISTES[c[0]] = c[3]; }));
+const COCHES = ['couple', 'prof', 'penible', 'veuf', 'benevole', 'rattache'];
+const VIERGE = { sit: 'prive', age: 32, net: 2200, couple: false, sit2: 'prive', net2: 1800, enfants: [], loge: 'locataire', loyer: 700, zone: 2, quotite: 1, quotite2: 1, debut: 21, trous: 0, grande: '', hsup: 0, prof: false, penible: false, trois: '', veuf: false, benevole: false,
+  bourse: '', rattache: true, elec: null, gaz: null, moteur: 'essence', km: null, transport: 0, domicile: 0, garde: 0, dons: 0, logement: 0, immo: 0, epargne: 0, revcap: 0, loyers: 0, nation: '', secteur: '' };
+const EXEMPLES = [
+  { nom: 'Étudiante boursière, petit boulot', mois: 450, sit: 'etudiant', age: 20, net: 450, loyer: 420, bourse: '4', moteur: 'aucun', transport: 30 },
+  { nom: 'Couple sans enfant', mois: 4000, sit: 'prive', age: 32, net: 2200, couple: true, sit2: 'prive', net2: 1800, loyer: 850 },
+  { nom: 'Aide-soignante, seule avec un enfant', mois: 1900, sit: 'public', age: 38, net: 1900, enfants: [8], loyer: 620 },
+  { nom: 'Employé au SMIC, seul', mois: 1502, sit: 'prive', age: 29, net: 1502, loyer: 520 },
+  { nom: 'Couple, deux enfants, un salaire et demi', mois: 3400, sit: 'prive', age: 41, net: 2300, couple: true, sit2: 'prive', net2: 1100, quotite2: 0.5, enfants: [10, 6], loyer: 780 },
+  { nom: 'Artisan, en couple, un enfant', mois: 3600, sit: 'indep', age: 47, net: 2000, couple: true, sit2: 'public', net2: 1600, enfants: [13], loge: 'proprio', logement: 210000, zone: 3 },
+  { nom: 'Couple de cadres, deux enfants', mois: 8200, sit: 'prive', age: 45, net: 4700, couple: true, sit2: 'prive', net2: 3500, enfants: [15, 12], loge: 'proprio', logement: 620000, zone: 1, epargne: 90000, grande: 'oui' },
+  { nom: 'Au chômage à 56 ans', mois: 1300, sit: 'chomage', age: 56, net: 1300, loyer: 560 },
+  { nom: 'Couple de retraités', mois: 3300, sit: 'retraite', age: 71, net: 1900, couple: true, sit2: 'retraite', net2: 1400, loge: 'proprio', logement: 220000, zone: 3 }
+];
+const copie = x => { const o = Object.assign({}, VIERGE, x); o.enfants = (x.enfants || []).slice(); delete o.nom; delete o.mois; return o; };
+// Réponses gardées dans l'onglet : on ne reprend que des valeurs attendues
+function lire() {
+  let o; try { o = JSON.parse(sessionStorage.getItem(CLE)); } catch (e) { return null; }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const s = copie({}), a = k => Object.prototype.hasOwnProperty.call(o, k);
+  Object.keys(NOMBRES).forEach(k => { if (a(k) && typeof o[k] === 'number' && o[k] >= NOMBRES[k][0] && o[k] <= NOMBRES[k][1]) s[k] = o[k]; });
+  Object.keys(LISTES).forEach(k => { if (a(k) && LISTES[k].some(x => x[0] === o[k])) s[k] = o[k]; });
+  COCHES.forEach(k => { if (a(k) && typeof o[k] === 'boolean') s[k] = o[k]; });
+  if (Array.isArray(o.enfants)) s.enfants = o.enfants.filter(e => Number.isInteger(e) && e >= 0 && e <= 20).slice(0, 8);
+  return s;
+}
+const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(st)); } catch (e) { /* navigation privée : tant pis */ } };
+let exemple = 1, st = lire(), sansFlou = false, ouvert = FRISE.choisi; if (st) exemple = -1; else st = copie(EXEMPLES[1]);
 
-$('#personas').innerHTML = PERSONAS.map((p, i) => `<button data-i="${i}" aria-pressed="${i === persona}">${p.nom}<small>${F.fmt(p.rev, 0)} € par mois</small></button>`).join('');
-$('#personas').onclick = e => { const b = e.target.closest('button'); if (!b) return; persona = +b.dataset.i; Object.assign(st, PERSONAS[persona]); maj(); };
-document.querySelectorAll('.compteur').forEach(c => { const k = c.dataset.k; c.innerHTML = '<button aria-label="Moins">−</button><output></output><button aria-label="Plus">+</button>';
-  c.onclick = e => { const b = e.target.closest('button'); if (!b) return; const min = k === 'adultes' ? 1 : 0; st[k] = Math.max(min, Math.min(6, st[k] + (b.textContent === '+' ? 1 : -1))); persona = -1; maj(); }; });
-$('#rev').oninput = e => { st.rev = Math.max(0, +e.target.value || 0); persona = -1; maj(true); };
-$('#rev-r').oninput = e => { st.rev = +e.target.value; persona = -1; maj(); };
+/* ---------- Formulaire ---------- */
+const AGE_ENFANT = e => e === 0 ? 'moins d\'un an' : pluriel(e, 'an', 'ans');
+$('#personas').innerHTML = EXEMPLES.map((p, i) => `<button type="button" data-i="${i}">${p.nom}<small>${eur(p.mois)} par mois</small></button>`).join('');
+$('#q-sit').innerHTML = SIT.map(s => `<button type="button" data-k="sit" data-v="${s[0]}">${s[1]}</button>`).join('');
+$('#sit2').innerHTML = SIT.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
+$('#q-couple').innerHTML = [['', 'Seul'], ['1', 'En couple']].map(s => `<button type="button" data-k="couple" data-v="${s[0]}">${s[1]}</button>`).join('');
+$('#q-loge').innerHTML = LISTES.loge.map(s => `<button type="button" data-k="loge" data-v="${s[0]}">${s[1]}</button>`).join('');
+[['#age', 'age'], ['#rev', 'net'], ['#net2', 'net2'], ['#loyer', 'loyer'], ['#sit2', 'sit2'], ['#zone', 'zone']].forEach(x => $(x[0]).dataset.k = x[1]);
+$('#champs').innerHTML = GROUPES.map((g, i) => `<div class="gr" data-g="${i}"><h3>${g[0]}</h3><div class="grille">${g[1].map((c, j) => { const id = 'c-' + i + '-' + j, aide = c[5] ? `<small>${c[5]}</small>` : '';
+  return c[1] === 'coche' ? `<label class="coche" data-c="${j}"><input type="checkbox" id="${id}" data-k="${c[0]}"> <span>${c[2]}${aide ? '<br>' + aide : ''}</span></label>`
+    : `<label class="ch" data-c="${j}"><span>${c[2]}</span>${c[1] === 'liste' ? `<select id="${id}" data-k="${c[0]}">${c[3].map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>` : `<span class="u"><input type="number" inputmode="decimal" autocomplete="off" min="${NOMBRES[c[0]][0]}" max="${NOMBRES[c[0]][1]}" id="${id}" data-k="${c[0]}"> ${c[3]}</span>`}${aide}</label>`; }).join('')}</div></div>`).join('');
 
-/* Niveau de vie au sens de l'Insee : revenu du foyer divisé par le nombre d'unités de consommation */
-const parts = () => F.uc(st.adultes, st.ados, st.enfants);
-const equivalent = () => st.rev / parts(); // revenu mensuel d'une personne seule qui vivrait aussi bien
-const dixieme = () => F.dixiemeDe(equivalent() * 12);
+const nombre = (k, brut) => { if (brut === '' && VIDES.includes(k)) return null; const x = +String(brut).replace(',', '.'); return Math.min(NOMBRES[k][1], Math.max(NOMBRES[k][0], isFinite(x) ? x : 0)); };
+function change(k, v, saisie) { st[k] = v; exemple = -1; maj(saisie); }
+$('#personas').onclick = e => { const b = e.target.closest('button'); if (!b) return; exemple = +b.dataset.i; st = copie(EXEMPLES[exemple]); maj(); };
+$('#formulaire').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k) change(b.dataset.k, b.dataset.k === 'couple' ? !!b.dataset.v : b.dataset.v);
+  else if (b.closest('.pas')) { const l = st.enfants.slice(); if (b.dataset.n === '1') { if (l.length < 8) l.push(l.length ? Math.max(0, l[l.length - 1] - 2) : 8); } else l.pop(); change('enfants', l); }
+});
+$('#formulaire').addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'age-r') return change('age', +t.value); if (t.id === 'rev-r') return change('net', +t.value);
+  if (t.dataset.enfant) { st.enfants[+t.dataset.enfant] = +t.value; return change('enfants', st.enfants); }
+  const k = t.dataset.k; if (!k) return;
+  if (t.type === 'checkbox') change(k, t.checked); else if (t.tagName === 'SELECT') change(k, typeof LISTES[k][0][0] === 'number' ? +t.value : t.value); else { if (k === 'age' && t.value.length < 2) return; change(k, nombre(k, t.value), t); }
+});
+// En quittant une case, on y remet la valeur retenue (bornée)
+$('#formulaire').addEventListener('change', e => { if (e.target.type === 'number') maj(); });
 
-function maj(saisie) {
-  document.querySelectorAll('#personas button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === persona));
-  if (!saisie) $('#rev').value = st.rev; $('#rev-r').value = Math.min(15000, st.rev);
-  document.querySelectorAll('.compteur').forEach(c => c.querySelector('output').textContent = st[c.dataset.k]);
-  const d = dixieme(), n = st.adultes + st.ados + st.enfants, eq = Math.round(equivalent() / 10) * 10, pt = parts();
+function formulaire(saisie) {
+  document.querySelectorAll('#personas button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === exemple));
+  document.querySelectorAll('#formulaire .choix button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === 'couple' ? !!b.dataset.v === st.couple : b.dataset.v === st[b.dataset.k]));
+  document.querySelectorAll('#formulaire [data-k]:not(button)').forEach(c => { if (c === saisie) return; if (c.type === 'checkbox') c.checked = st[c.dataset.k]; else c.value = st[c.dataset.k] === null ? '' : st[c.dataset.k]; });
+  $('#age-r').value = st.age; $('#rev-r').value = Math.min(9000, st.net);
+  const m = MONTANT[st.sit]; $('#bloc-net').hidden = !m; if (m) { $('#net-nom').textContent = m[0]; $('#net-aide').textContent = salarie(st.sit) && st.net > 0 && st.net < 0.93 * FOYER.SMIC * st.quotite ? 'C\'est moins que le SMIC (' + eur(FOYER.SMIC) + ' à temps plein) : le site compte un temps partiel.' : m[1]; }
+  $('#bloc-couple').hidden = !st.couple; $('#bloc-net2').hidden = !MONTANT[st.sit2]; $('#bloc-loyer').hidden = st.loge !== 'locataire';
+  const z = $('#q-enfants'), n = st.enfants.length;
+  if (+z.dataset.n !== n || !z.firstChild) { z.dataset.n = n;
+    z.innerHTML = `<span class="pas" data-k="enfants" role="group" aria-label="Nombre d'enfants"><button type="button" data-n="-1" aria-label="Moins">−</button><output>${n}</output><button type="button" data-n="1" aria-label="Plus">+</button></span>` + st.enfants.map((e, i) => `<select data-enfant="${i}" aria-label="Âge de l'enfant ${i + 1}">${Array.from({ length: 21 }, (_, a) => `<option value="${a}">${AGE_ENFANT(a)}</option>`).join('')}</select>`).join(''); }
+  z.querySelectorAll('select').forEach((s, i) => s.value = st.enfants[i]);
+  document.querySelectorAll('#champs .gr').forEach(g => { const l = GROUPES[+g.dataset.g][1]; let un = false; g.querySelectorAll('[data-c]').forEach(c => { const oui = l[+c.dataset.c][4](st); c.hidden = !oui; un = un || oui; }); g.hidden = !un; });
+  $('#drap').textContent = exemple >= 0 ? 'Exemple : ' + EXEMPLES[exemple].nom.charAt(0).toLowerCase() + EXEMPLES[exemple].nom.slice(1) : 'Votre situation';
+}
+
+/* ---------- Aujourd'hui ---------- */
+const NOM_POSTE = { sal: 'Revenus du travail', pens: 'Pensions', cho: 'Allocation chômage', alloc: 'Allocation handicap', bourse: 'Bourse', cap: 'Placements et loyers, impôts déduits', fam: 'Aides pour les enfants', apl: 'Aide au logement', pa: 'Prime d\'activité', min: 'RSA', ir: 'Impôt sur le revenu', fortune: 'Impôt sur la fortune' };
+const phrase = d => d === 0 ? 'parmi les 10 % les plus modestes' : d === 9 ? 'parmi les 10 % les plus aisés' : (d * 10) + ' % des Français vivent avec moins que vous';
+// Arrondit des montants à l'euro sans que leur somme s'écarte du total arrondi
+function repartir(l, total) { const bas = l.map(Math.floor), manque = Math.round(total) - bas.reduce((s, x) => s + x, 0), rang = l.map((x, i) => [x - bas[i], i]).sort((a, b) => b[0] - a[0]); for (let i = 0; i < manque && i < rang.length; i++) bas[rang[i][1]]++; return bas; }
+function aujourdhui(v) {
+  const b = v.base, k = Object.keys(NOM_POSTE).filter(k => Math.abs(b[k]) >= 6), m = repartir(k.map(x => b[x] / 12), b.total / 12), d = F.dixiemeDe(v.niveau), n = v.personnes, vieux = v.adultes.some(a => a.age >= 65 && a.sit !== 'sans');
+  $('#auj-lignes').innerHTML = k.map((x, i) => `<li><span>${x === 'ir' && b.ir > 0 ? 'Crédits d\'impôt' : x === 'min' && vieux ? 'Minimum vieillesse' : NOM_POSTE[x]}</span><b>${x === 'ir' || x === 'fortune' ? seur(m[i]) : eur(m[i])}</b></li>`).join('') || '<li><span>Aucun revenu ni aide d\'après vos réponses</span></li>';
+  $('#auj-total').textContent = eur(b.total / 12);
   $('#echelle').innerHTML = Array.from({ length: 10 }, (_, i) => `<span class="${i === d ? 'vous' : ''}"></span>`).join('');
-  $('#place-txt').innerHTML = n === 1
-    ? `Vous vivez seul avec ${F.fmt(st.rev, 0)} € par mois. Vous êtes dans le <b>${d + 1}${d ? 'e' : 'er'} dixième</b> : ${phrase(d)}.`
-    : `Votre foyer de ${n} personnes vit avec ${F.fmt(st.rev, 0)} € par mois. C'est le même niveau de vie qu'<b>une personne seule qui gagnerait ${F.fmt(eq, 0)} € par mois</b>. Vous êtes dans le <b>${d + 1}${d ? 'e' : 'er'} dixième</b> : ${phrase(d)}.`;
-  $('#parts').innerHTML = n === 1 ? "Pour comparer des foyers de tailles différentes, l'Insee compte 1 part pour le premier adulte, 0,5 pour chaque autre personne de 14 ans ou plus, 0,3 par enfant plus jeune."
-    : `Pourquoi pas ${F.fmt(st.rev / n, 0)} € par personne ? À plusieurs, on partage le loyer, l'énergie, la voiture : il ne faut pas ${n} fois le revenu d'une personne seule pour vivre aussi bien. L'Insee compte 1 part pour le premier adulte, 0,5 pour chaque autre personne de 14 ans ou plus, 0,3 par enfant plus jeune. Votre foyer compte ${F.fmt(pt, pt % 1 ? 1 : 0)} parts : ${F.fmt(st.rev, 0)} € divisés par ${F.fmt(pt, pt % 1 ? 1 : 0)}, cela fait ${F.fmt(eq, 0)} €.`;
-  tickets();
+  $('#place-txt').innerHTML = `${n === 1 ? 'Vous êtes' : 'Votre foyer de ' + n + ' personnes est'} dans le <b>${d + 1}${d ? 'e' : 'er'} dixième</b> de la population : ${phrase(d)}.`;
 }
-const phrase = d => d === 0 ? 'parmi les 10 % des Français les plus modestes' : d === 9 ? 'parmi les 10 % les plus aisés' : (d * 10) + ' % des Français vivent avec moins que vous';
 
-function ticket(id) {
-  const d = dixieme(), k = 'd' + (d + 1), an = st.rev * 12, c = F.QUI[id];
-  const tot = F.val(id, 'dec.' + d, a), b = F.bande(id, k, a);
-  const pret = F.pret(id), r = F.raisons(id, k, a, 30).toutes, montrees = r.slice(0, 6), reste = r.slice(6);
-  const eur = v => an * v / 100, arr = v => Math.round(eur(v) / 10) * 10;
-  const ligne = (nom, v, cls) => `<li class="${cls || ''}${arr(v) < 0 ? ' moins' : ''}"><span>${nom}</span><span class="m">${F.seuros(eur(v))}</span></li>`;
-  let h = `<div class="en-tete"><div class="mini">${F.portrait(id)}</div><small>La France de</small><b>${(c.prenom + ' ' + c.nom).toUpperCase()}</b><small>Ticket 2032 · votre foyer · ${d + 1}${d ? 'e' : 'er'} dixième</small></div><ul>`;
-  montrees.forEach(m => h += ligne(F.court(m.nom, 48), m.v));
-  if (!pret) h += '<li class="autre"><span>Détail par mesure : calcul en cours avec vos réglages…</span></li>';
-  const vReste = pret ? reste.reduce((s, m) => s + m.v, 0) + F.prog(id).interactions[a][F.R.cles.indexOf(k)] : 0;
-  if (Math.abs(arr(vReste)) >= 10) h += ligne(pluriel(reste.length, 'autre mesure', 'autres mesures') + " et effets d'ensemble", vReste, 'autre');
-  h += `</ul><div class="total"><b>TOTAL PAR AN</b><span class="m${arr(tot) < 0 ? ' moins' : ''}">${F.seuros(eur(tot))}</span></div>
-    <div class="mois">soit ${F.seuros(eur(tot) / 12)} par mois</div>
-    <div class="fin">Fourchette : de ${F.seuros(eur(b[0]))} à ${F.seuros(eur(b[1]))} par an, cas extrêmes compris.</div>
-    <button class="plus" type="button">Voir le pays de ce ticket</button>`;
-  return h;
+/* ---------- Les huit programmes ---------- */
+let v, T = {};
+const moisRetraite = t => { const r = t.retraite; if (!r) return ''; if (r.apres === null) return 'Départ à <b>l\'âge choisi</b>'; return 'Départ à <b>' + M.ageTxt(r.apres) + '</b>' + (Math.abs(r.apres - r.avant) < 0.1 ? ', comme aujourd\'hui' : ''); };
+function rangs() {
+  const ids = F.CANDIDATS.map(c => c.id), x = ids.map(i => Math.round(T[i].total / 12)), haut = Math.max(50, ...x), bas = Math.min(0, ...x), large = haut - bas, zero = -bas / large * 100, z = $('#rangs');
+  if (!z.firstChild) z.innerHTML = ids.map(i => `<li><button type="button" class="rang" data-id="${i}"><span class="p">${F.portrait(i)}</span><span class="nom">${F.nomComplet(i)}</span><span class="piste" aria-hidden="true"><span class="bar"></span></span><span class="m"></span><span class="age"></span></button></li>`).join('');
+  z.querySelectorAll('.rang').forEach((b, i) => { const m = x[i], w = Math.abs(m) / large * 100, r = b.querySelector('.bar');
+    b.setAttribute('aria-pressed', ids[i] === ouvert); b.querySelector('.piste').style.setProperty('--zero', zero + '%');
+    r.className = 'bar ' + (m < 0 ? 'perte' : 'gain'); r.style.left = (m < 0 ? zero - w : zero) + '%'; r.style.width = w + '%';
+    b.querySelector('.m').innerHTML = seur(m) + '<span class="par"> par mois</span>'; b.querySelector('.age').innerHTML = moisRetraite(T[ids[i]]) || pluriel(T[ids[i]].lignes.length, 'mesure vous touche', 'mesures vous touchent'); });
 }
-function tickets() {
-  $('#tickets').innerHTML = F.CANDIDATS.map(c => `<article class="ticket${c.id === ouvert ? ' ouvert' : ''}" data-id="${c.id}" tabindex="0" aria-label="Ticket : ${c.prenom} ${c.nom}">${ticket(c.id)}</article>`).join('');
-  ouvrir();
-}
-// Le ticket du candidat choisi passe devant, les autres s'effacent ; sans candidat, tous au même niveau
-function ouvrir(defiler) {
-  const z = $('#tickets'); z.classList.toggle('avec-choix', !!ouvert);
-  z.querySelectorAll('.ticket').forEach(x => x.classList.toggle('ouvert', x.dataset.id === ouvert));
-  $('#chapeau-choix').innerHTML = ouvert ? 'Le ticket de <b>' + F.nomComplet(ouvert) + '</b> est mis en avant. Touchez un autre ticket, ou un autre portrait en haut de page, pour changer.' : '<b>Choisissez un candidat</b> en haut de page, ou touchez un ticket, pour voir le pays qui va avec.';
-  const t = ouvert && z.querySelector('.ticket[data-id="' + ouvert + '"]');
-  if (t && defiler !== false) z.scrollTo({ left: t.offsetLeft - z.offsetLeft - 4, behavior: defiler ? 'smooth' : 'auto' });
-  pays();
-}
-$('#tickets').addEventListener('click', e => { const t = e.target.closest('.ticket'); if (!t) return; if (t.dataset.id !== ouvert) { ouvert = t.dataset.id; FRISE.choisir(ouvert, { silence: true }); ouvrir(false); } if (e.target.closest('.plus')) $('#pays').scrollIntoView({ behavior: 'smooth' }); });
-FRISE.quandChange(id => { ouvert = id; ouvrir(true); });
-$('#tickets').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.ticket')) e.target.closest('.ticket').click(); });
 
-// Réglages gardés : les tickets s'affichent avec leur total, puis le détail arrive candidat par candidat (celui qu'on regarde d'abord)
-let tour = 0;
-async function details() {
-  const n = ++tour, file = F.CANDIDATS.map(c => c.id).sort((x, y) => (y === ouvert) - (x === ouvert));
-  for (const id of file) { if (F.pret(id)) continue; if (!await F.preparer(id) || n !== tour) return;
-    const t = $('#tickets .ticket[data-id="' + id + '"]'); if (t) t.innerHTML = ticket(id); if (id === ouvert) pays(); }
+/* ---------- Le ticket du candidat choisi ---------- */
+const ICONES = { temps: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', une: '<path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5S10.8 3.5 8.3 3.5a2 2 0 0 0 0 4zM12 7.5s1.2-4 3.7-4a2 2 0 0 1 0 4z"/>', pret: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', epargne: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>', emploi: '<rect x="3.5" y="8" width="17" height="11.5" rx="2"/><path d="M9 8V5.5h6V8M3.5 13h17"/>', droit: '<path d="M5 12.5l4.5 4.5L19 7.5"/>' };
+const SORTE = { une: 'Une seule fois. ', pret: 'Un prêt ou une location. ', epargne: 'Argent bloqué. ' };
+const icone = k => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`;
+function ligne(l, m) {
+  const marque = l.flou ? 'Économie annoncée sans dire qui paie, répartie par le site' : l.moy ? 'Effet moyen, pas votre cas précis' : l.s === 'h' ? 'Hypothèse du site' : l.s === 'n' ? 'Chiffre non vérifié à la source' : '';
+  return `<details data-l="${l.id}"><summary><span class="l"><span class="t">${l.n}</span>${marque ? `<span class="hyp">${marque}</span>` : ''}</span><span class="m${m < 0 ? ' moins' : ''}">${seur(m)}</span></summary><div class="calc">${l.x ? `<p>${l.x}</p>` : ''}${l.detail.length > 1 ? `<p class="somme">Le calcul : ${l.detail.map(d => d.nom + ' ' + seur(d.an / 12)).join(', ')}.</p>` : ''}${l.u.length ? `<p>${l.u.length > 1 ? 'Sources' : 'Source'} : ${l.u.map(u => u[1] ? `<a href="${u[1]}" rel="noopener">${u[0]}</a>` : u[0]).join(', ')}.</p>` : ''}</div></details>`;
 }
-REGLAGES.quandChange(() => { F.regler(REGLAGES.l, REGLAGES.e); tickets(); details(); });
-function pays() {
-  const id = ouvert, d = dixieme(), k = 'd' + (d + 1), vr = kk => F.val('ref', kk, a);
-  $('#l-fiche').hidden = !id;
-  if (!id) { // aucun candidat choisi : la France sans changement, point de comparaison de tous les tickets
-    $('#pays-titre').textContent = 'La France sans changement, en 2032';
-    $('#pays-grille').innerHTML = [[F.pct(vr('u')), 'de chômage'], [F.pct(vr('infl')), "d'inflation en 2032"], [F.pct(vr('def')), 'de déficit public, en % du PIB'], [F.pct(vr('debt'), 0), 'de dette publique, en % du PIB']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-    $('#pays-pourquoi').innerHTML = `<div><h3>Le point de comparaison</h3><p>Une France où rien ne change : le budget 2027 prolongé à politique inchangée. Chaque ticket mesure ce que votre foyer gagnerait ou perdrait par rapport à elle.</p></div>
-      <div><h3>Et avec un candidat ?</h3><p>Choisissez un candidat en haut de page, ou touchez son ticket : vous verrez ici le pays que dessinerait son programme, et pourquoi votre ticket ressemble à ça.</p></div>`;
-    $('#l-prog').href = 'labo.html#changer'; $('#l-prog').textContent = 'Changer un programme';
-    return;
-  }
-  const c = F.QUI[id];
-  $('#pays-titre').textContent = 'Le pays de ' + c.prenom + ' ' + c.nom + ', en 2032';
-  const v = kk => F.val(id, kk, a);
-  const cases = [[F.spct(v('y')), "de richesse produite par rapport à une France sans changement"], [F.pct(v('u')), 'de chômage (' + F.pct(vr('u')) + ' sans changement)'],
-    [F.pct(v('infl')), "d'inflation en 2032 (" + F.pct(vr('infl')) + ')'], [F.pct(v('debt'), 0), 'de dette publique (' + F.pct(vr('debt'), 0) + ')']];
-  $('#pays-grille').innerHTML = cases.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  const r = F.raisons(id, k, a, 2), P = F.POURQUOI[k], att = !F.pret(id);
-  const lst = l => l.map(m => '<b>' + F.court(m.nom, 70) + '</b> (' + F.fmtApport(k, m.v) + ')').join(', ');
-  $('#pays-pourquoi').innerHTML = `<div><h3>Pourquoi votre ticket ressemble à ça</h3>${att ? '<p>Calcul en cours avec vos réglages…</p>' : ''}
-    ${r.hausse.length ? '<p>' + P.haut + ' : ' + lst(r.hausse) + '.</p>' : ''}${r.baisse.length ? '<p>' + P.bas + ' : ' + lst(r.baisse) + '.</p>' : ''}</div>
-    <div><h3>Et pour tout le monde</h3><p>${F.resume(id, a).slice(1).map(p => p.t).join(' ')}</p></div>`;
-  $('#l-fiche').href = FRISE.lien('index.html', id);
-  $('#l-prog').href = FRISE.lien('labo.html', id) + '#changer'; $('#l-prog').textContent = 'Changer ce programme';
+function ticket() {
+  const id = ouvert, z = $('#tickets');
+  $('#l-fiche').href = id ? FRISE.lien('index.html', id) : 'index.html'; $('#l-fiche').textContent = id ? 'Voir toute la France ' + de(id) + F.nomComplet(id) : 'Voir la France de chaque candidat';
+  if (!id) { $('#detail-titre').textContent = 'Le ticket, ligne par ligne'; z.innerHTML = '<article class="ticket"><div class="vide"><b>Choisissez un candidat</b> dans la liste ci-dessus : son ticket s\'imprime ici, mesure par mesure, avec le calcul et la source de chacune.</div></article>'; $('#non').innerHTML = ''; $('#cote').innerHTML = ''; return; }
+  const t = T[id], total = t.total / 12, m = repartir(t.lignes.map(l => l.an / 12), total), L = t.lignes.map((l, i) => [l, m[i]]), plus = L.filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1]), moins = L.filter(x => x[1] < 0).sort((a, b) => a[1] - b[1]);
+  const ouverts = [...z.querySelectorAll('details[open]')].map(d => d.dataset.l), meme = z.dataset.id === id; z.dataset.id = id;
+  $('#detail-titre').innerHTML = 'Le programme ' + de(id) + '<span class="nb">' + F.QUI[id].prenom + '</span> ' + F.QUI[id].nom + ', pour vous';
+  const flou = L.filter(x => x[0].flou).reduce((s, x) => s + x[1], 0);
+  z.innerHTML = `<article class="ticket${meme ? '' : ' sort'}"><div class="tete"><div class="mini">${F.portrait(id)}</div><p>Programme de</p><h3>${F.nomComplet(id).toUpperCase()}</h3><p>${exemple >= 0 ? 'Foyer d\'exemple' : 'Votre foyer'}, par mois, avec les règles de 2032</p></div>
+    ${plus.length ? '<h4>En plus</h4>' + plus.map(x => ligne(...x)).join('') : ''}${moins.length ? '<h4>En moins</h4>' + moins.map(x => ligne(...x)).join('') : ''}
+    ${L.length ? '' : '<div class="vide">Aucune mesure chiffrable de ce programme ne change votre budget, d\'après vos réponses.</div>'}
+    <div class="total"><span>TOTAL PAR MOIS</span><span class="m${Math.round(total) < 0 ? ' moins' : ''}">${seur(total)}</span></div>
+    <p class="fin">Environ ${F.sgn(Math.round(t.total / 10) * 10, 0) + NB}€ par an. Aujourd'hui : ${eur(v.base.total / 12)} par mois. Avec ce programme : ${eur(v.base.total / 12 + total)}.${flou ? ' Dont ' + seur(flou) + ' d\'économies annoncées sans dire qui les paie.' : ''}</p>
+    ${L.length ? '<p class="fin">Touchez une ligne pour voir le calcul et la source. Sans mention, le chiffre est celui du candidat.</p>' : ''}</article>`;
+  if (meme) ouverts.forEach(l => { const d = z.querySelector('details[data-l="' + l + '"]'); if (d) d.open = true; });
+  const non = $('#non'), replie = !non.querySelector('details[open]');
+  non.innerHTML = t.non.length ? `<details class="non"${meme && !replie ? ' open' : ''}><summary>${pluriel(t.non.length, 'mesure ne change rien', 'mesures ne changent rien')} pour vous</summary><ul>${t.non.map(x => `<li>${x.n}<span>${x.x}</span></li>`).join('')}</ul></details>` : '';
+  cote(t);
 }
-maj(); details();
+function cote(t) {
+  const r = t.retraite, h = []; let vie = '';
+  if (r) { const pos = a => Math.max(0, Math.min(100, (a - 58) / 10 * 100)), d = r.apres === null ? 0 : r.apres - r.avant, avant = pos(r.avant), apres = r.apres === null ? avant : pos(r.apres);
+    vie += `<div class="depart"><div class="gros">${r.apres === null ? 'Retraite à l\'âge choisi' : 'Retraite à ' + M.ageTxt(r.apres)}</div><p class="sous">${r.apres === null ? 'La pension dépendrait de points : on ne peut pas encore calculer ce que vous toucheriez. Loi actuelle : ' + M.ageTxt(r.avant) + '.' : Math.abs(d) < 0.1 ? 'Comme avec la loi actuelle.' : duree(Math.abs(d)) + (d < 0 ? ' plus tôt' : ' plus tard') + ' qu\'avec la loi actuelle (' + M.ageTxt(r.avant) + ').'}</p>
+      <div class="axe" aria-hidden="true"><span class="seg${d > 0 ? ' tard' : ''}" style="left:${Math.min(avant, apres)}%;width:${Math.abs(apres - avant)}%"></span><span class="pt" style="left:${avant}%"></span>${r.apres === null ? '' : `<span class="pt neuf" style="left:${apres}%"></span>`}${[58, 60, 62, 64, 66, 68].map(a => `<i style="left:${pos(a)}%">${a}</i>`).join('')}</div>
+      <p class="note">Premier âge où vous auriez une pension complète si vous travaillez sans interruption. Point blanc : ce programme. Point gris : la loi actuelle.</p></div>`; }
+  const l = t.droits.slice(), c = t.chomage;
+  if (c && Math.abs(c.apres - c.avant) > 0.1) l.unshift({ k: 'temps', n: 'Chômage indemnisé ' + F.fmt(c.apres, c.apres % 1 ? 1 : 0) + ' mois au plus, contre ' + F.fmt(c.avant, c.avant % 1 ? 1 : 0), s: c.s, x: c.s === 'h' ? 'Le candidat veut revenir aux durées d\'avant 2023. À votre âge.' : 'À votre âge.' });
+  if (l.length) vie += `<ul class="droits">${l.map(d => `<li>${icone(d.k)}<div><b>${d.n}</b><span>${SORTE[d.k] || ''}${d.s === 'h' ? 'Hypothèse du site. ' : ''}${d.x}</span></div></li>`).join('')}</ul>`;
+  if (vie) h.push(`<section class="carte"><h3>Votre vie, pas seulement votre argent</h3><p class="sous">Ce que le total ne compte pas.</p>${vie}</section>`);
+  h.push('<section class="carte" id="eco"></section>'); $('#cote').innerHTML = h.join(''); economie(t.id);
+}
+const duree = a => { const ans = Math.floor(a + 0.01), m = Math.round((a - ans) * 12); return [ans ? pluriel(ans, 'an', 'ans') : '', m ? m + ' mois' : ''].filter(Boolean).join(' et '); };
+// Effets sur l'économie : moyennes nationales du modèle, avec les réglages du visiteur s'il en a gardé
+function valeursEco(id) {
+  if (REGLAGES.actif && window.CALCUL) { const c = CALCUL.contexte(REGLAGES.l, REGLAGES.e), p = CALCUL.programmes().find(x => x.id === id); return Object.assign({ ref: c.ref.u[CALCUL.YEARS.indexOf(AN)] }, M.economie(CALCUL.simuler(p.measures, REGLAGES.l, REGLAGES.e), c.ref, CALCUL.YEARS.indexOf(AN))); }
+  return Object.assign({ ref: FOYER_MOY.economie.ref.u }, FOYER_MOY.economie[id]);
+}
+function economie(id) {
+  const z = $('#eco'); if (!z) return; const e = valeursEco(id), s = F.R.secteurs.find(x => x.id === st.secteur), n = s ? F.val(id, 'sec.' + s.id + '.emp', AN) : 0, prix = F.fmt(Math.abs(e.prix), 1), marge = F.val(id, 'size.tpe.margin', AN) - F.val('ref', 'size.tpe.margin', AN);
+  z.innerHTML = `<h3>Et l'économie ? À part du total</h3><p class="sous">Moyennes de tout le pays en 2032, face à une France sans changement. Elles viennent du modèle du site, pas de votre situation.</p>
+    <div class="eco"><div><b>${F.spct(e.prix)}</b><span>les prix, en niveau</span></div><div><b>${F.spct(e.salaires)}</b><span>le salaire moyen, prix déduits</span></div><div><b>${F.pct(e.u)}</b><span>de chômage (${F.pct(e.ref)} sans changement)</span></div></div>
+    <p class="note">${Math.abs(e.prix) < 0.3 ? 'Les prix seraient presque les mêmes.' : e.prix > 0 ? 'Avec des prix plus hauts de ' + prix + ' %, les montants du ticket achèteraient un peu moins que ce que vous achetez aujourd\'hui avec la même somme.' : 'Avec des prix plus bas de ' + prix + ' %, la même somme achèterait un peu plus.'} La hausse moyenne des salaires contient déjà celles du ticket : il ne faut pas les additionner.</p>
+    ${st.sit === 'indep' ? `<p class="note">Marge moyenne des entreprises de moins de dix salariés : ${F.sgn(marge)} ${Math.abs(marge) >= 2 ? 'points' : 'point'} de leur valeur ajoutée.</p>` : ''}
+    <label class="ch" style="margin-top:16px"><span>L'emploi dans votre secteur</span><select id="secteur"><option value="">Choisir un secteur</option>${F.R.secteurs.map(x => `<option value="${x.id}"${x.id === st.secteur ? ' selected' : ''}>${x.nom}</option>`).join('')}</select></label>
+    ${s ? `<p class="note"><b>${s.nom}</b> : ${Math.abs(n) < 5 ? 'presque autant d\'emplois' : (n > 0 ? '+' : '−') + F.milliers(n) + ' emplois'} en 2032, pour tout le pays.</p>` : ''}`;
+}
+$('#cote').addEventListener('change', e => { if (e.target.id === 'secteur') { st.secteur = e.target.value; garder(); economie(ouvert); } });
+
+/* ---------- Tout remettre à jour ---------- */
+function maj(saisie) {
+  formulaire(saisie); v = FOYER.foyer(Object.assign({}, st, { carriere: st.trous > 0 ? 'incomplete' : 'complete' }));
+  F.CANDIDATS.forEach(c => T[c.id] = M.ticket(c.id, v, { sansFlou })); aujourdhui(v); rangs(); ticket(); if (exemple < 0) garder(); else { try { sessionStorage.removeItem(CLE); } catch (e) { /* idem */ } }
+}
+const doux = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+$('#rangs').addEventListener('click', e => { const b = e.target.closest('.rang'); if (!b) return; ouvert = b.dataset.id; FRISE.choisir(ouvert, { silence: true }); rangs(); ticket(); $('#detail').scrollIntoView({ behavior: doux(), block: 'start' }); });
+$('#flou').addEventListener('change', e => { sansFlou = !e.target.checked; maj(); });
+FRISE.quandChange(id => { ouvert = id; rangs(); ticket(); });
+REGLAGES.quandChange(() => { F.regler(REGLAGES.l, REGLAGES.e); if (ouvert) economie(ouvert); });
+maj();
 }
