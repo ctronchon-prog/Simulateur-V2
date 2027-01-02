@@ -28,7 +28,7 @@ function rendre() {
   $('#f-nom').innerHTML = '<small>La France de</small>' + c.prenom + ' ' + c.nom;
   $('#f-titre').textContent = F.titre(choisi);
   const av = F.avertissement(choisi, 2032), ea = $('#f-avert'); ea.hidden = !av;
-  if (av) ea.innerHTML = '<b>Hypothèse forte</b>' + av.texte + (av.sans ? ' Sans elle, en 2032 : richesse produite ' + F.spct(av.sans.y) + ', chômage ' + F.pct(av.sans.u) + ', dette ' + F.pct(av.sans.debt, 0) + '. Pour la retirer, allez dans <a href="' + lien('labo.html', choisi) + '#changer">Changer un programme</a>.' : '');
+  if (av) ea.innerHTML = '<b>Hypothèse forte</b>' + av.texte + (av.sans ? ' Sans cette hypothèse, en 2032 : richesse produite ' + F.spct(av.sans.y) + ', chômage ' + F.pct(av.sans.u) + ', dette ' + F.pct(av.sans.debt, 0) + '. Pour retirer cette hypothèse du calcul, allez dans <a href="' + lien('labo.html', choisi) + '#changer">Changer un programme</a>.' : '');
   faits(); boutonsK(); pourquoi(); onglets(); montrer();
   if (!F.pret(choisi)) { const id = choisi; F.preparer(id).then(ok => { if (ok && id === choisi) rendre(); }); } // réglages gardés : l'apport des mesures arrive juste après
   $('#p-expl').href = lien('expliquer.html', choisi) + '#machine';
@@ -39,7 +39,7 @@ function rendre() {
 function estime(id, a) {
   if (!F.pret(id)) return '';
   const l = F.estimees(id, 'y', a, 2); if (!l.length) return '';
-  return '<div class="suppose"><b>Ce que le site a estimé lui-même, et qui pèse le plus</b><ul>' + l.map(m => '<li>' + F.court(m.nom, 110) + '. Sans cette mesure : ' + F.spct(m.sans) + ' de richesse, au lieu de ' + F.spct(F.val(id, 'y', a)) + '.</li>').join('') + '</ul></div>';
+  return '<div class="suppose"><b>Ce que le site a estimé lui-même, et qui pèse le plus</b><ul>' + l.map(m => '<li>' + F.court(m.nom, 110).replace(/[^…]$/, '$&.') + ' Sans cette mesure : ' + F.spct(m.sans) + ' de richesse, au lieu de ' + F.spct(F.val(id, 'y', a)) + '.</li>').join('') + '</ul></div>';
 }
 function faits() {
   const id = choisi, a = 2032, y = F.val(id, 'y', a), by = F.bande(id, 'y', a), ph = F.resume(id, a), b10 = F.groupe(id, 'bas10', a);
@@ -105,7 +105,7 @@ function montrer() {
       <p>Le <span class="mot" data-g="marge" tabindex="0">taux de marge</span> des entreprises serait de <b>${F.pct(F.val(id, 'margin', a))}</b> en 2032 (${F.pct(F.val('ref', 'margin', a))} sans changement) ; la <span class="mot" data-g="salaires" tabindex="0">part des salaires</span>, de ${F.pct(F.val(id, 'wsh', a))} (${F.pct(F.val('ref', 'wsh', a))}).${F.icone('wsh', 'neutre')}</p>
       <table class="mini-t"><thead><tr><th>Taux de marge 2032</th><th>${nomC}</th><th>Sans changement</th></tr></thead><tbody>
       ${T.map(x => `<tr><td>${x.nom}</td><td>${F.pct(mg(x.id))}</td><td>${F.pct(mgR(x.id))}</td></tr>`).join('')}</tbody></table>
-      <p class="note" style="margin-top:12px">TPE : moins de 10 salariés. PME : de 10 à 249. ETI : de 250 à 4 999. La marge des TPE baisse dans les huit programmes : les uns augmentent les salaires ou réduisent le temps de travail, les autres suppriment des aides aux entreprises. Les TPE emploient plus de personnes au SMIC que les grandes entreprises, et gagnent moins aux baisses d'impôts de production.</p></div>`;
+      <p class="note" style="margin-top:12px">TPE : moins de 10 salariés. PME : de 10 à 249. ETI : de 250 à 4 999. La marge des TPE baisse dans les dix programmes, parfois très peu : les uns augmentent les salaires ou réduisent le temps de travail, les autres suppriment des aides aux entreprises ou freinent les achats des ménages. Les TPE emploient plus de personnes au SMIC que les grandes entreprises, et gagnent moins aux baisses d'impôts de production.</p></div>`;
     if (vueEnt === 'taille') F.fourchettes($('#g1'), T.map(x => ({ id: x.id, nom: x.nom, v: sz(x.id) })), { ref: 0, unite: '%', signe: true });
     else F.fourchettes($('#g1'), secs, { ref: 0, unite: '%', signe: true, ligne: 26 });
     el.querySelector('.vue-ent').onclick = e => { const b = e.target.closest('button'); if (!b) return; vueEnt = b.dataset.v; montrer(); };

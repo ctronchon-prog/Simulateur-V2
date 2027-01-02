@@ -1,4 +1,4 @@
-/* Résultats des huit programmes en 2032 selon chacune des six écoles d'économistes (commun/ecoles.js), pour la page « Expliquer ».
+/* Résultats des dix programmes en 2032 selon chacune des six écoles d'économistes (commun/ecoles.js), pour la page « Expliquer ».
    Une école, ici, c'est le modèle du site réglé comme elle le demande (outils/moteur-ecoles.js). Les réglages viennent du conseil
    des économistes du 29 décembre 2026, joué par une IA, et des fiches par auteur du 2 janvier 2027 : ce ne sont pas les avis de vrais économistes.
    À relancer quand le modèle ou un programme change : node outils/precalculer-ecoles.js

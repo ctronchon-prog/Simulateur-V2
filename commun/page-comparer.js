@@ -87,7 +87,7 @@ function ecrireDetail() {
   const ic = d => { const vd = F.signeSens(k, d); return vd === 'neutre' ? '' : F.icone(k, vd); };
   $('#detail').innerHTML = `<div class="detail"><h3>Pourquoi ${nom(choisi)} arrive là en ${an}</h3>
     ${r.hausse.length ? '<p><b>' + P.haut + '</b>' + ic(1) + '</p><ul>' + li(r.hausse) + '</ul>' : ''}${r.baisse.length ? '<p><b>' + P.bas + '</b>' + ic(-1) + '</p><ul>' + li(r.baisse) + '</ul>' : ''}
-    ${est.length ? '<p><b>Ce que le site a estimé lui-même, et qui pèse le plus sur ce chiffre</b></p><ul>' + est.map(m => `<li>${F.court(m.nom, 110)}. Sans cette mesure : <b>${fv(x, m.sans)}</b> au lieu de ${fv(x, v(x, choisi, a2))}</li>`).join('') + '</ul>' : ''}
+    ${est.length ? '<p><b>Ce que le site a estimé lui-même, et qui pèse le plus sur ce chiffre</b></p><ul>' + est.map(m => `<li>${F.court(m.nom, 110).replace(/[^…]$/, '$&.')} Sans cette mesure : <b>${fv(x, m.sans)}</b> au lieu de ${fv(x, v(x, choisi, a2))}</li>`).join('') + '</ul>' : ''}
     <p class="ast">Chaque mesure est retirée à tour de rôle du programme ; la différence est son apport, avec vos réglages. <a href="${FRISE.lien('labo.html', choisi)}#changer">Modifier ce programme</a></p></div>`;
 }
 function tableau() {

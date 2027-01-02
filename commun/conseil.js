@@ -1,4 +1,4 @@
-/* Le conseil des économistes (page « Expliquer ») : on touche une école, on lit ce qu'elle défend, on voit les huit programmes selon elle, en 2032.
+/* Le conseil des économistes (page « Expliquer ») : on touche une école, on lit ce qu'elle défend, on voit les dix programmes selon elle, en 2032.
    Les résultats des écoles viennent de commun/ecoles.js (généré par outils/precalculer-ecoles.js). Ceux du site viennent de commun/resultats.js,
    au milieu des deux curseurs : ce sont les mêmes que sur les autres pages.
    CONSEIL.montrer() : affiche la page ou la met à jour, selon le candidat choisi dans la frise. */
@@ -151,9 +151,9 @@ function poser(b, k, v, s, ref) { // b : la ligne ; v : la valeur de l'école ; 
 }
 const zero = (z, k, ref) => { const x = echelle(k)(ref); z.style.left = x; z.style.transform = `translateX(-${x})`; z.textContent = MES[k].zero(ref); }; // décalée d'autant : jamais hors du cadre
 function resultats(e) {
-  const k = S.k, M = MES[k], de = D[e.id], ref = de.ref[k], tri = IDS.slice().sort((a, b) => de[a][k] - de[b][k]), bas = tri[0], haut = tri[7];
+  const k = S.k, M = MES[k], de = D[e.id], ref = de.ref[k], tri = IDS.slice().sort((a, b) => de[a][k] - de[b][k]), bas = tri[0], haut = tri[tri.length - 1];
   const pire = IDS.slice().sort((a, b) => Math.abs(de[b][k] - site(b, k)) - Math.abs(de[a][k] - site(a, k)))[0], v1 = M.f(site(pire, k)), v2 = M.f(de[pire][k]);
-  $('#ec-rt').textContent = 'Les huit programmes selon ' + e.les;
+  $('#ec-rt').textContent = 'Les dix programmes selon ' + e.les;
   $('#ec-phrase').innerHTML = `Selon cette école, ${M.quoi} de <b>${M.f(de[bas][k])}</b> avec ${F.nomComplet(bas)} à <b>${M.f(de[haut][k])}</b> avec ${F.nomComplet(haut)}${M.fin}.${v1 === v2 ? '' : ` Le plus grand écart avec le site concerne ${F.nomComplet(pire)} : ${v1} selon le site, ${v2} selon cette école.`}`;
   $('#ec-savoir').hidden = !e.savoir; $('#ec-savoir').innerHTML = e.savoir ? '<b>À savoir.</b> ' + e.savoir : '';
   document.querySelectorAll('#ec-k button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
@@ -182,7 +182,7 @@ function construire() {
   const barre = $('#ec-barre'); barre.innerHTML = `<button type="button" data-pas="-1" aria-label="École précédente">${ic('avant')}</button><button type="button" class="m" data-haut><span></span></button><button type="button" data-pas="1" aria-label="École suivante">${ic('apres')}</button>`;
   barre.onclick = ev => { const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.pas) { const n = ECOLES.findIndex(e => e.id === S.e) + +b.dataset.pas; if (ECOLES[n]) choisir(ECOLES[n].id); } else $('#ec-choix').scrollIntoView({ block: 'center' }); };
-  if (!D) { $('#ec-res').innerHTML = '<h3>Les huit programmes selon cette école</h3><p>Les résultats des écoles ne se sont pas chargés.</p><p><button type="button" class="bouton" id="ec-recharger">Réessayer</button></p>'; $('#ec-recharger').onclick = () => location.reload(); return; }
+  if (!D) { $('#ec-res').innerHTML = '<h3>Les dix programmes selon cette école</h3><p>Les résultats des écoles ne se sont pas chargés.</p><p><button type="button" class="bouton" id="ec-recharger">Réessayer</button></p>'; $('#ec-recharger').onclick = () => location.reload(); return; }
   $('#ec-k').innerHTML = Object.keys(MES).map(k => `<button type="button" data-k="${k}" aria-pressed="false">${MES[k].t}</button>`).join('');
   $('#ec-huit').innerHTML = F.CANDIDATS.map(c => rang(`data-c="${c.id}"`, c.nom, true)).join('');
   $('#ec-six').innerHTML = rang('', ic('site') + 'Le site') + ECOLES.map(e => rang(`data-e="${e.id}"`, ic(e.id) + e.nom)).join('');

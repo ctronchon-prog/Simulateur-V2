@@ -5,20 +5,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le labo · Le Crash-test des programmes</title>
-<link rel="stylesheet" href="commun/site.css?v=2910b254">
-<link rel="stylesheet" href="commun/nuit.css?v=2910b254">
+<link rel="stylesheet" href="commun/site.css?v=fcb29500">
+<link rel="stylesheet" href="commun/nuit.css?v=fcb29500">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=2910b254">
-<link rel="preload" as="script" href="commun/reglages.js?v=2910b254">
-<link rel="preload" as="script" href="commun/france.js?v=2910b254">
-<link rel="preload" as="script" href="commun/moteur.js?v=2910b254">
-<link rel="preload" as="script" href="commun/programmes.js?v=2910b254">
-<link rel="preload" as="script" href="commun/calcul.js?v=2910b254">
-<link rel="preload" as="script" href="commun/portraits.js?v=2910b254">
-<link rel="preload" as="script" href="commun/site.js?v=2910b254">
-<link rel="preload" as="script" href="commun/frise.js?v=2910b254">
-<link rel="preload" as="script" href="commun/essai.js?v=2910b254">
-<link rel="preload" as="script" href="commun/page-labo.js?v=2910b254">
+<link rel="preload" as="script" href="commun/resultats.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/reglages.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/france.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/moteur.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/programmes.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/calcul.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/portraits.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/site.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/frise.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/essai.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/page-labo.js?v=fcb29500">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 /* Une couleur par essai : corail la crise, cyan le programme changé, jaune le programme créé */
@@ -57,7 +57,8 @@
 .la-seg button{flex:1 1 0;min-width:0;min-height:44px;padding:4px 5px;border:0;border-radius:10px;background:none;color:var(--encre2);font-size:13.5px;line-height:1.15;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s,scale .15s}
 .la-seg button:hover{color:var(--encre)}.la-seg button[aria-pressed=true]{background:var(--encre);color:#0B0F2B}
 @media (max-width:600px){.la-seg.an{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
-.la-qui{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}.la-qui button{border:0;background:none;padding:0;cursor:pointer;color:var(--encre);transition:scale .15s}.la-qui button:active{scale:.96}.la-qui span{display:block;width:72px;height:72px;margin:0 auto 7px;border-radius:50%;overflow:hidden}.la-qui span svg{display:block;width:100%}.la-qui b{font-weight:600;font-size:14px}.la-qui button:hover b{color:var(--bleu)}
+.la-qui{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 8px}.la-qui button{border:0;background:none;padding:0;cursor:pointer;color:var(--encre);transition:scale .15s}.la-qui button:active{scale:.96}.la-qui span{display:block;width:72px;height:72px;margin:0 auto 7px;border-radius:50%;overflow:hidden}.la-qui span svg{display:block;width:100%}.la-qui b{font-weight:600;font-size:14px}.la-qui button:hover b{color:var(--bleu)}
+@media (max-width:600px){.la-qui{gap:16px 4px}.la-qui span{width:60px;height:60px}.la-qui b{font-size:12px;white-space:nowrap}}@media (max-width:360px){.la-qui span{width:50px;height:50px}.la-qui b{font-size:10.5px}}
 .tete{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;font-size:13.5px;color:var(--encre2);margin-top:12px;padding-bottom:6px}.tete span:last-child{text-align:right;max-width:170px;line-height:1.25;text-wrap:balance}
 .mesures{list-style:none;margin:0 0 6px;padding:0}.mesures li{border-top:1px solid var(--ligne)}
 .ml{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:54px;padding:9px 0;border:0;background:none;text-align:left;cursor:pointer;color:var(--encre)}.ml:hover .mn{color:var(--bleu)}
@@ -87,7 +88,7 @@
 .bt .bn b{display:block;font-weight:600;font-size:15.5px;line-height:1.25}.bt .bn small{display:block;font-size:13px;color:var(--encre2);line-height:1.3;text-wrap:balance}
 .bt button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--surface2);color:var(--encre);cursor:pointer;transition:background-color .15s,scale .15s}.bt button:hover{background:#2A3372}.bt button:active{scale:.94}.bt button[aria-disabled=true]{opacity:.35;cursor:default}.bt button .ico{width:20px;height:20px;stroke-width:2.2}
 .bt output{text-align:center;font-size:14px;color:var(--encre2)}.bt.on output{color:#FFD35C;font-weight:700;font-size:15.5px}
-.pioche{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:6px 3px 10px;margin:0 -3px}.pioche button{flex:0 0 auto;align-self:flex-start;width:64px;border:0;background:none;padding:0;cursor:pointer;color:var(--encre2);font-size:12px;line-height:1.2}.pioche span{display:block;width:48px;height:48px;margin:0 auto 6px;border-radius:50%;overflow:hidden;opacity:.6}.pioche span svg{display:block;width:100%}.pioche button:hover span{opacity:1}.pioche button[aria-pressed=true]{color:var(--encre);font-weight:600}.pioche button[aria-pressed=true] span{opacity:1;box-shadow:0 0 0 2px #0B0F2B,0 0 0 4px #FFD35C}
+.pioche{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:12px 4px;padding:6px 0 12px}@media (max-width:600px){.pioche{grid-template-columns:repeat(5,minmax(0,1fr))}}.pioche button{align-self:start;border:0;background:none;padding:0;cursor:pointer;color:var(--encre2);font-size:12px;line-height:1.2}.pioche span{display:block;width:48px;height:48px;margin:0 auto 6px;border-radius:50%;overflow:hidden;opacity:.6}.pioche span svg{display:block;width:100%}.pioche button:hover span{opacity:1}.pioche button[aria-pressed=true]{color:var(--encre);font-weight:600}.pioche button[aria-pressed=true] span{opacity:1;box-shadow:0 0 0 2px #0B0F2B,0 0 0 4px #FFD35C}
 .prise{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid var(--ligne);font-size:15px;line-height:1.35}
 .prise button{min-height:44px;min-width:92px;padding:0 14px;border:0;border-radius:999px;background:var(--surface2);color:var(--encre);font-weight:600;font-size:14px;cursor:pointer;transition:background-color .15s,scale .15s}.prise button:active{scale:.96}.prise button[aria-pressed=true]{background:#FFD35C;color:#221A02}
 
@@ -142,16 +143,16 @@
 </main>
 <button type="button" class="la-barre" id="la-barre" hidden></button>
 
-<script src="commun/resultats.js?v=2910b254"></script>
-<script src="commun/reglages.js?v=2910b254"></script>
-<script src="commun/france.js?v=2910b254"></script>
-<script src="commun/moteur.js?v=2910b254"></script>
-<script src="commun/programmes.js?v=2910b254"></script>
-<script src="commun/calcul.js?v=2910b254"></script>
-<script src="commun/portraits.js?v=2910b254"></script>
-<script src="commun/site.js?v=2910b254"></script>
-<script src="commun/frise.js?v=2910b254"></script>
-<script src="commun/essai.js?v=2910b254"></script>
-<script src="commun/page-labo.js?v=2910b254"></script>
+<script src="commun/resultats.js?v=fcb29500"></script>
+<script src="commun/reglages.js?v=fcb29500"></script>
+<script src="commun/france.js?v=fcb29500"></script>
+<script src="commun/moteur.js?v=fcb29500"></script>
+<script src="commun/programmes.js?v=fcb29500"></script>
+<script src="commun/calcul.js?v=fcb29500"></script>
+<script src="commun/portraits.js?v=fcb29500"></script>
+<script src="commun/site.js?v=fcb29500"></script>
+<script src="commun/frise.js?v=fcb29500"></script>
+<script src="commun/essai.js?v=fcb29500"></script>
+<script src="commun/page-labo.js?v=fcb29500"></script>
 </body>
 </html>

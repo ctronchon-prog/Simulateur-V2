@@ -6,7 +6,7 @@ let site; before(async () => { site = await ouvrirSite(); }); after(async () => 
 const SLUGS = Object.keys(CANDIDATS);
 
 for (const [nom, taille] of [['ordinateur', ORDINATEUR], ['téléphone', TELEPHONE]])
-  test('toutes les pages, sans candidat et avec chacun des huit, sur ' + nom, async () => {
+  test('toutes les pages, sans candidat et avec chacun des dix, sur ' + nom, async () => {
     const vues = ['index.html', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'expliquer.html#euro', 'expliquer.html#conseil', 'expliquer.html#coulisses', 'labo.html', 'labo.html#changer', 'labo.html?p=vide#creer', 'ecole-hopital.html', 'mentions.html'].map(u => [u, null]);
     SLUGS.forEach(c => vues.push(['index.html#' + c, c], ['comparer.html?c=' + c, c], ['pour-vous.html?c=' + c, c], ['expliquer.html?c=' + c, c], ['expliquer.html?c=' + c + '#conseil', c], ['labo.html?c=' + c + '#crise', c], ['labo.html?c=' + c + '#changer', c], ['ecole-hopital.html?c=' + c, c]));
     await enParallele(vues, async ([u, c]) => {
@@ -21,17 +21,17 @@ for (const [nom, taille] of [['ordinateur', ORDINATEUR], ['téléphone', TELEPHO
 
 test('accueil : du portrait à la fiche, les cinq capsules, puis retour aux portraits', async () => {
   const p = await site.page('index.html');
-  assert.equal(await p.locator('#galerie .portrait').count(), 8);
+  assert.equal(await p.locator('#galerie .portrait').count(), 10);
   await p.click('#galerie .portrait[data-id=lfi]'); await calme(p);
   assert.match(await texte(p, '#f-nom'), /Jean-Luc Mélenchon/); assert.match(p.url(), /#melenchon$/);
   for (const c of ['comptes', 'entreprises', 'emploi', 'apres', 'niveau']) { await p.click(`#ong [data-c=${c}]`); assert.ok((await texte(p, '#capsule')).length > 100, c); }
   await p.goBack(); await calme(p); assert.ok(await p.locator('#hero').isVisible()); assert.deepEqual(p.erreurs, []);
 });
 
-test('accueil : les huit portraits visibles d\'un coup, sans faire défiler, avec leur nom entier', async () => {
+test('accueil : les dix portraits visibles d\'un coup, sans faire défiler, avec leur nom entier', async () => {
   for (const taille of [ORDINATEUR, { width: 1920, height: 1080 }, { width: 1024, height: 768 }, { width: 1280, height: 600 }, { width: 1366, height: 650 }, { width: 900, height: 700 }, { width: 960, height: 600 }, { width: 844, height: 390 }, { width: 932, height: 430 }, { width: 1024, height: 500 }, { width: 1280, height: 550 }, { width: 1280, height: 570 }, { width: 768, height: 1024 }, TELEPHONE, { width: 360, height: 640 }]) {
     const p = await site.page('index.html', { taille }), r = await p.evaluate(() => [...document.querySelectorAll('.portrait')].map(x => { const b = x.getBoundingClientRect(), n = x.querySelector('.nom'); return b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth && n.scrollWidth <= n.clientWidth + 1; }));
-    assert.deepEqual(r, Array(8).fill(true), taille.width + ' px'); await p.fermer();
+    assert.deepEqual(r, Array(10).fill(true), taille.width + ' px'); await p.fermer();
   }
 });
 
@@ -108,7 +108,7 @@ test('école et hôpital : la classe suit le curseur et le candidat, les soignan
   const p = await site.page('ecole-hopital.html'), places = () => p.locator('#salle .el:not(.parti)').count(), depart = await places();
   await p.click('#annonces [data-n="160000"]'); const plus = await places(); assert.ok(plus < depart, 'plus de professeurs, moins d\'élèves par classe'); assert.match(await texte(p, '#classe-dit'), new RegExp('à ' + plus + ' élèves'));
   await p.locator('#postes').evaluate(x => { x.value = -100000; x.dispatchEvent(new Event('input', { bubbles: true })); }); assert.ok(await places() > depart);
-  await p.click('#hop-choix button[data-h=lfi]'); assert.ok(await p.locator('#gens .plus').count() > 0); assert.equal(await p.locator('#promesses article').count(), 8); assert.equal(await p.locator('#sal li').count(), 8);
+  await p.click('#hop-choix button[data-h=lfi]'); assert.ok(await p.locator('#gens .plus').count() > 0); assert.equal(await p.locator('#promesses article').count(), 10); assert.equal(await p.locator('#sal li').count(), 10);
   assert.deepEqual(p.erreurs, []);
 });
 
@@ -156,7 +156,7 @@ test('labo, créer son programme : boutons, mesure piochée, montant exact ; il 
 });
 
 test('labo : les trois défis peuvent être gagnés', async () => {
-  const GAGNANTS = { y: { prodtax: -25, hours: 2.5 }, u: { prodtax: -30, ipub: 40, def: 25, hours: -4.3, age: -4, gjobs: 150 }, debt: { isf: 20, is: 10, hours: 2.5, sante: -10, eu: -15, prodtax: -30, gpoint: -5, smic: -5, gjobs: 200, succ: 10 } };
+  const GAGNANTS = { y: { prodtax: -30, hours: 2.5, ipub: 10 }, u: { tva: 2, ir: 5, isf: 10, prodtax: -30, subv: 20, smic: -5, hours: -8.6, age: -4, chom: -15, sante: 25, educ: 25, gjobs: 200, gpoint: 15, def: 30, pens: 5, benlow: 10, benfam: 5, ipub: 15, accise: -5, eu: -15 }, debt: { isf: 20, is: 10, hours: 2.5, sante: -10, eu: -15, prodtax: -30, gpoint: -5, smic: -5, gjobs: 200, succ: 10 } };
   for (const [k, b] of Object.entries(GAGNANTS)) { const p = await site.page('labo.html?p=vide#creer', { avant: q => q.addInitScript(b => localStorage.setItem('crash-test-programme', JSON.stringify({ b })), b) });
     await p.toucher(`[data-defi=${k}]`); assert.match(await texte(p, '#la-defi'), /3 sur 3.*Réussi/, `défi « ${k} » perdu avec ce programme : le modèle a changé, trouver un autre programme gagnant ou revoir le défi`); assert.deepEqual(p.erreurs, []); await p.fermer(); }
 });
@@ -237,7 +237,7 @@ test('même chiffre partout : « Comparer », la fiche, le labo, la machine et l
   }, 3);
 });
 
-test('« Pour vous » : lignes, total, tableau des huit et revenu d\'aujourd\'hui donnent la même addition', async () => {
+test('« Pour vous » : lignes, total, tableau des dix et revenu d\'aujourd\'hui donnent la même addition', async () => {
   const p = await site.page('pour-vous.html'), euros = t => +t.replace(/par mois/, '').replace(/−/, '-').replace(/[^\d-]/g, ''); await p.evaluate(() => document.documentElement.style.scrollBehavior = 'auto');
   for (const i of [0, 2, 4, 6, 8]) {
     await p.click(`#personas [data-i="${i}"]`); const jour = euros(await texte(p, '#auj-total')), postes = (await p.locator('#auj-lignes b').allInnerTexts()).map(euros); assert.equal(postes.reduce((a, b) => a + b, 0), jour, 'exemple ' + i);

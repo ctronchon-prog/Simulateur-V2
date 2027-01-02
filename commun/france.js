@@ -11,13 +11,15 @@ const ti = a => A.indexOf(a);
    Ordre alphabétique des noms, pour ne favoriser personne. Pas de couleur de parti. */
 const CANDIDATS = [
   { id: 'arthaud', prenom: 'Nathalie', nom: 'Arthaud', parti: 'Lutte ouvrière', ini: 'NA' },
+  { id: 'attal', prenom: 'Gabriel', nom: 'Attal', parti: 'Renaissance', ini: 'GA' },
   { id: 'glucksmann', prenom: 'Raphaël', nom: 'Glucksmann', parti: 'Place publique', ini: 'RG' },
   { id: 'rn', prenom: 'Marine', nom: 'Le Pen', parti: 'Rassemblement national', ini: 'MLP' },
   { id: 'lisnard', prenom: 'David', nom: 'Lisnard', parti: 'Nouvelle Énergie', ini: 'DL' },
   { id: 'lfi', prenom: 'Jean-Luc', nom: 'Mélenchon', parti: 'La France insoumise', ini: 'JLM' },
   { id: 'philippe', prenom: 'Édouard', nom: 'Philippe', parti: 'Horizons', ini: 'ÉP' },
   { id: 'roussel', prenom: 'Fabien', nom: 'Roussel', parti: 'Parti communiste français', ini: 'FR' },
-  { id: 'villepin', prenom: 'Dominique', nom: 'de Villepin', parti: 'La France humaniste', ini: 'DV' }
+  { id: 'villepin', prenom: 'Dominique', nom: 'de Villepin', parti: 'La France humaniste', ini: 'DV' },
+  { id: 'zemmour', prenom: 'Éric', nom: 'Zemmour', parti: 'Reconquête', ini: 'ÉZ' }
 ];
 const REPERES = []; // repère Avant-garde retiré du site le 3 décembre 2026
 const TOUS = CANDIDATS.concat(REPERES);
@@ -164,7 +166,7 @@ const GLOSSAIRE = {
   dette: ['Dette publique', "Tout ce que les administrations doivent, rapporté à la richesse produite en un an. 130 % : la dette vaut 1,3 année de PIB."],
   pa: ["Pouvoir d'achat", "Ce que les revenus d'un ménage permettent d'acheter, une fois les prix pris en compte. Ici, l'écart avec le scénario sans changement."],
   dixieme: ['Dixième', "On range les ménages du plus modeste au plus aisé, puis on les coupe en dix groupes de même taille. Le premier dixième réunit les 10 % les plus modestes."],
-  flou: ['Sans mécanisme', "Le candidat annonce un total, sans dire quelle règle change ni qui y perd. Le simulateur compte quand même la somme en entier, et choisit lui-même où la prendre. Même critère pour les huit programmes. La fraude à retrouver n'est pas comptée ici : son rendement incertain est déjà dans la fourchette."],
+  flou: ['Sans mécanisme', "Le candidat annonce un total, sans dire quelle règle change ni qui y perd. Le simulateur compte quand même la somme en entier, et choisit lui-même où la prendre. Même critère pour les dix programmes. La fraude à retrouver n'est pas comptée ici : son rendement incertain est déjà dans la fourchette."],
   fourchette: ['Fourchette', "Le modèle ne sait pas tout : une mesure peut rapporter plus ou moins que prévu, l'économie peut réagir à l'offre ou à la demande, et les entreprises peuvent payer les hausses de salaires sur leurs marges ou dans leurs prix. Chaque programme est calculé 135 fois, pour croiser les trois. La fourchette va du résultat le plus bas au plus haut : à ses deux bouts, tout va dans le même sens. Ce sont des cas extrêmes, pas les plus probables."],
   prudence: ['Pourquoi ce curseur descend plus qu\'il ne monte', "Il va de −25 % à +10 % pour les recettes et les économies, de +15 % à −5 % pour les coûts. Il ne touche que les comptes publics. L'activité ne change que si la dette, plus haute ou plus basse, fait bouger les taux d'intérêt. Il part du principe que les annonces des candidats sont plus souvent optimistes que prudentes. C'est un choix du simulateur, le même pour tous."],
   multiplicateur: ['Multiplicateur', "Quand l'État dépense 1 € de plus, l'activité augmente de plus ou moins 1 € selon que cet argent circule (salaires, achats) ou fuit (épargne, importations)."],
@@ -331,12 +333,13 @@ document.head.appendChild(st);
 /* ---------- Avertissements propres à un programme ----------
    Hypothèse forte de la maquette, incluse par défaut : le visiteur est prévenu, avec ce que donnerait le programme sans elle. */
 const AVERTISSEMENTS = {
-  arthaud: { mesure: 'Réaction des marchés', texte: "Ce résultat compte une réaction des marchés aux expropriations sans indemnité : le CAC 40 perd la moitié de sa valeur, le crédit coûte plus cher et l'écart de taux avec l'Allemagne monte, puis ces effets s'effacent peu à peu. C'est une hypothèse de la maquette, pas une mesure de la candidate." }
+  arthaud: { mesures: ['Réaction des marchés'], texte: "Ce résultat compte une réaction des marchés aux expropriations sans indemnité : le CAC 40 perd la moitié de sa valeur, le crédit coûte plus cher et l'écart de taux avec l'Allemagne monte, puis ces effets s'effacent peu à peu. C'est une hypothèse de la maquette, pas une mesure de la candidate." },
+  zemmour: { mesures: ['« Réduire de 2 millions', '240 000 étrangers au chômage'], texte: "Ce résultat prend à la lettre une promesse du candidat : deux millions d'immigrés de moins à la fin du quinquennat, soit 400 000 départs de plus que d'arrivées chaque année. En 2025, hors outre-mer, la France a éloigné environ 23 500 étrangers en situation irrégulière. Le pays compterait environ 4 % d'habitants de moins : la richesse par habitant baisserait donc moins que la richesse totale." }
 };
 function avertissement(id, a) {
   const w = AVERTISSEMENTS[id]; if (!w) return null;
-  const m = pret(id) && prog(id).mesures.find(x => x.nom.indexOf(w.mesure) === 0); if (!m) return { texte: w.texte };
-  const ap = m.apport[a], sans = k => val(id, k, a) - ap[cle(k)];
+  const l = pret(id) ? w.mesures.map(n => prog(id).mesures.find(x => x.nom.indexOf(n) === 0)) : []; if (!l.length || l.some(m => !m)) return { texte: w.texte };
+  const sans = k => val(id, k, a) - l.reduce((s, m) => s + m.apport[a][cle(k)], 0);
   return { texte: w.texte, sans: { y: sans('y'), debt: sans('debt'), u: sans('u') } };
 }
 /* ---------- Bon ou mauvais signe pour l'économie ----------

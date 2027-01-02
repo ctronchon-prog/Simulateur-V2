@@ -9,7 +9,7 @@ Version grand public du simulateur de l'économie française : la France que des
 
 | Page | Rôle |
 |---|---|
-| `index.html` | La France de… : les huit portraits en grille, puis la fiche 2032 du candidat (quatre chiffres, pourquoi, cinq capsules), avec les miniatures en haut |
+| `index.html` | La France de… : les dix portraits en grille, puis la fiche 2032 du candidat (quatre chiffres, pourquoi, cinq capsules), avec les miniatures en haut |
 | `comparer.html` | Comparer les programmes : question par question, l'échelle en 2032, les trajectoires 2027-2032, le tableau des compromis |
 | `pour-vous.html` | Ce que ça change pour vous : le foyer, sa place parmi les Français, un ticket de caisse par candidat |
 | `expliquer.html` | Comment expliquer ces résultats : la machine (circuit de flux, rouages et tous les réglages), le conseil des économistes (six écoles, jouées par une IA : ce qu'elles défendent, et les résultats selon elles), comment on l'a construit |
@@ -34,14 +34,14 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 | `commun/reglages.js` | Les deux réglages du visiteur, gardés pour tout le site s'il coche la case (session de l'onglet) ; le rappel sous la frise est dans `commun/frise.js` |
 | `commun/ecoles.js` | Résultats de 2032 selon chacune des six écoles d'économistes (généré, ne pas modifier) |
 | `commun/conseil.js` | Le conseil des économistes : textes des six écoles et affichage |
-| `commun/foyer.js`, `commun/foyer-mesures.js` | « Pour vous » : impôt, prestations et retraite d'un foyer en 2027, puis ce que chaque mesure des huit programmes lui change, ligne par ligne, avec sa source |
+| `commun/foyer.js`, `commun/foyer-mesures.js` | « Pour vous » : impôt, prestations et retraite d'un foyer en 2027, puis ce que chaque mesure des dix programmes lui change, ligne par ligne, avec sa source |
 | `commun/foyer-moyennes.js` | Moyennes du modèle utiles à « Pour vous » : prix et économie en 2032 (généré, ne pas modifier) |
 | `commun/services.js`, `ecole-hopital.html` | L'école et l'hôpital : chiffres de départ, promesses et sources |
 | `commun/euro.js`, `commun/trajet-euro.js` | « Où passe un euro ? » dans « Expliquer » : ce que l'État garde d'un euro, et la comparaison avec le modèle du ministère de l'Économie (`euro.js` généré, ne pas modifier) |
 | `commun/film.js` | « Le film des cinq ans » dans « Comparer » |
 | `commun/essai.js` | L'essai du visiteur (crises, mesures changées, programme composé), partagé par le labo et la machine. Il reste dans son navigateur |
 | `commun/curseurs.js` | Résultats des deux curseurs de la page « Comparer » : 9 lectures × 5 efficacités par candidat (généré, ne pas modifier) |
-| `commun/courbes-vivantes.js` | Les deux curseurs, les courbes des huit candidats et leur fourchette complète ; une couleur par candidat (`COULEURS`), sans lien avec les partis |
+| `commun/courbes-vivantes.js` | Les deux curseurs, les courbes des dix candidats et leur fourchette complète ; une couleur par candidat (`COULEURS`), sans lien avec les partis |
 | `outils/mettre-a-jour.js` | Refait tous les fichiers générés et contrôle les données |
 | `outils/version.js` | Écrit le numéro de version des fichiers communs dans les sept pages |
 | `outils/mesurer-vitesse.js`, `outils/controler-accessibilite.js` | Mesurent la vitesse et l'accessibilité (voir `STANDARDS.md`) |

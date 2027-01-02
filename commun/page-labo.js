@@ -88,7 +88,7 @@ Object.keys(X.b).forEach(l => { if (!BT[l] || cran(l) === BT[l].zero) delete X.b
 /* ---------- Calculs, avec les réglages gardés depuis « Comparer » ---------- */
 const lancer = (mesures, crises) => { const e = REGLAGES.e, c = CALCUL.contexte(REGLAGES.l, e);
   return E.simulate(c.Q, c.B, E.buildImpulses(c.Q, c.B, mesures && { measures: CALCUL.doserMesures(mesures, e) }, crises || [], null, CALCUL.scenario(e)), {}); };
-let memo = {}; // France sans changement et huit programmes d'origine, sans crise : refaits seulement si les réglages changent
+let memo = {}; // France sans changement et dix programmes d'origine, sans crise : refaits seulement si les réglages changent
 const origine = c => memo[c || 'ref'] || (memo[c || 'ref'] = lancer(c ? PROG[c].measures : null));
 const base = () => S.porte === 'creer' ? 'vide' : FRISE.choisi || (S.porte === 'crise' && FRISE.blanche ? 'vide' : null);
 const nbCrises = () => Object.keys(X.cr).length, debut = () => Math.min(...Object.values(X.cr).map(c => c.year));
@@ -181,12 +181,12 @@ function porteCreer() {
       ${X.perdues ? `<p class="sous">${X.perdues > 1 ? X.perdues + " mesures que vous aviez piochées n'existent plus : elles ont été retirées." : "Une mesure que vous aviez piochée n'existe plus : elle a été retirée."}</p>` : ''}
       <div class="defi" id="la-defi"></div>
       ${n ? `<div class="pil choix">${crans.map(l => `<button type="button" data-ote="${l}">${RETIRER}${BT[l].nom} <b>${BT[l].pos[cran(l)][1]}</b>${ic('croix')}</button>`).join('')}${X.p.map(k => { const [c, i] = k.split(':'), nom = nomM(PROG[c].measures[+i]); return `<button type="button" data-prendre="${k}">${RETIRER}${F.court(nom, 34)} <b>${F.QUI[c].nom}</b>${ic('croix')}</button>`; }).join('')}${X.l.map((a, i) => `<button type="button" data-sup="vide" data-i="${i}">${RETIRER}${F.court(ESSAI.nomAjout(a), 44)}${ic('croix')}</button>`).join('')}</div>` : ''}
-      <div class="chips themes" role="group" aria-label="Thèmes">${BOUTONS.map((g, i) => theme(i, g[0], g[1].filter(b => X.b[b[0]] !== undefined).length)).join('')}${theme('pioche', 'Piocher chez les huit', X.p.length)}${theme('exact', 'Au montant exact', X.l.length)}</div>
+      <div class="chips themes" role="group" aria-label="Thèmes">${BOUTONS.map((g, i) => theme(i, g[0], g[1].filter(b => X.b[b[0]] !== undefined).length)).join('')}${theme('pioche', 'Piocher chez les dix', X.p.length)}${theme('exact', 'Au montant exact', X.l.length)}</div>
       <div>${S.theme === 'pioche' ? pioche() : S.theme === 'exact' ? (X.l.length ? `<ul class="mesures">${ajoutees(X.l, 'vide')}</ul>` : '') + formulaire() : BOUTONS[S.theme][1].map(cranHTML).join('')}</div>
       <div><button type="button" class="plus-l" id="la-hasard">Tirer un programme au hasard</button>${n ? '<button type="button" class="plus-l" id="la-vider">Tout effacer</button>' : ''}${S.annuler ? '<button type="button" class="plus-l" id="la-annuler">Annuler</button>' : ''}</div>
       <p class="petit">Votre programme reste dans ce navigateur jusqu'à ce que vous l'effaciez. Il n'est envoyé à personne.</p></section>`;
 }
-/* Les trois défis. Les seuils viennent des huit programmes, recalculés ici même. Tout est jugé sur les chiffres affichés, arrondis. */
+/* Les trois défis. Les seuils viennent des dix programmes, recalculés ici même. Tout est jugé sur les chiffres affichés, arrondis. */
 const RDB = E.D.dec.rdb, groupe = (r, a, b, t) => { let n = 0, w = 0; for (let d = a; d < b; d++) { n += RDB[d] * r.dec[d][t]; w += RDB[d]; } return n / w; };
 const aff = (x, d) => +x.toFixed(d), calme = d => !d.some((v, i) => i >= T && v > d[i - 1] + .05); // même règle que le ✓ de la dette, partout sur le site
 const DEFIS = { debt: 'La dette', y: 'Le PIB', u: 'Le chômage' };
@@ -194,9 +194,9 @@ function defis() {
   const a = R.avec, z = R.ref, huit = F.CANDIDATS.map(c => origine(c.id)), y = aff(a.y[T], 1), u = aff(a.u[T], 1), d = aff(a.debt[T], 0);
   const cible = aff(Math.max(...huit.map(r => aff(r.y[T], 1))) + .1, 1), plancher = aff(Math.min(...huit.map(r => aff(r.u[T], 1))) - .1, 1), aucun = huit.every(r => !calme(r.debt));
   const dette = ['Pas plus de dette', d <= aff(z.debt[T], 0)], chom = ['Pas plus de chômage', u <= aff(z.u[T], 1)], pib = ['Pas moins de richesse', y >= 0];
-  return { debt: ['Arrêtez la hausse de la dette, sans plus de chômage ni moins de richesse.' + (aucun ? ' Dans ce modèle, aucun des huit programmes n\'arrête cette hausse.' : ''), [['La dette cesse de monter', calme(a.debt)], chom, pib]],
-    y: [`Faites mieux que les huit programmes : au moins ${F.spct(cible)} de richesse en 2032, sans plus de dette ni de chômage.`, [[`Au moins ${F.spct(cible)} de richesse`, y >= cible], dette, chom]],
-    u: [`Faites mieux que les huit programmes : ${F.pct(plancher)} de chômage ou moins en 2032, sans plus de dette ni moins de richesse.`, [[`${F.pct(plancher)} de chômage ou moins`, u <= plancher], dette, pib]] };
+  return { debt: ['Arrêtez la hausse de la dette, sans plus de chômage ni moins de richesse.' + (aucun ? ' Dans ce modèle, aucun des dix programmes n\'arrête cette hausse.' : ''), [['La dette cesse de monter', calme(a.debt)], chom, pib]],
+    y: [`Faites mieux que les dix programmes : au moins ${F.spct(cible)} de richesse en 2032, sans plus de dette ni de chômage.`, [[`Au moins ${F.spct(cible)} de richesse`, y >= cible], dette, chom]],
+    u: [`Faites mieux que les dix programmes : ${F.pct(plancher)} de chômage ou moins en 2032, sans plus de dette ni moins de richesse.`, [[`${F.pct(plancher)} de chômage ou moins`, u <= plancher], dette, pib]] };
 }
 function defi() {
   const D = defis(), gagne = k => D[k][1].every(x => x[1]), [texte, l] = D[S.defi], n = l.filter(x => x[1]).length;
@@ -244,20 +244,20 @@ function resultat() {
   $('#la-barre').innerHTML = ['y', 'u', 'debt'].map(q => `<span>${MES[q][0]} ${an}<b>${MES[q][1](a[q][t])}</b>${z !== a ? `<small>${p === 'crise' ? 'sans ' + (M === 'la crise' ? 'crise' : 'cela') : p === 'changer' ? 'origine' : 'sans vous'} ${MES[q][1](z[q][t])}</small>` : ''}</span>`).join('') + ic('bas');
   suite();
 }
-/* Sous le résultat : les huit face à la même crise, ou votre programme face aux huit. Calculé après l'affichage, pour ne pas ralentir les boutons. */
+/* Sous le résultat : les dix face à la même crise, ou votre programme face aux dix. Calculé après l'affichage, pour ne pas ralentir les boutons. */
 let tour = 0;
 function suite() {
   const moi = ++tour, p = S.porte, b = base(), el = $('#la-suite'), cta = '<a class="cta" href="#crise">Lui faire subir une crise</a>';
   if (p === 'changer') { el.innerHTML = b && ESSAI.changees(b) ? cta : ''; return; }
   if (p === 'creer') { if (!ESSAI.taille()) { el.innerHTML = ''; return; }
-    const k = S.k, t = A.indexOf(S.an); el.innerHTML = `<h3>Votre programme face aux huit</h3><p>${MES[k][0]} en ${S.an}. Le trait marque la France sans changement.</p><div id="la-huit"></div>${cta}`;
+    const k = S.k, t = A.indexOf(S.an); el.innerHTML = `<h3>Votre programme face aux dix</h3><p>${MES[k][0]} en ${S.an}. Le trait marque la France sans changement.</p><div id="la-huit"></div>${cta}`;
     F.fourchettes($('#la-huit'), [{ id: 'vous', nom: 'Vous', v: R.avec[k][t] }].concat(F.CANDIDATS.map(c => ({ id: c.id, nom: c.nom, v: origine(c.id)[k][t] }))), { ref: R.ref[k][t], unite: '%', signe: k === 'y', dec: k === 'debt' ? 0 : 1, focus: 'vous', ligne: 27, libelle: MES[k][0] + ' en ' + S.an }); return; }
   if (!nbCrises()) { el.innerHTML = ''; return; } if ($('#la-huit')) el.innerHTML = '';
   const cr = ESSAI.crises(), an = debut() < 2032 ? 2032 : 2037, t = A.indexOf(an), l = [];
   // un seul calcul à la fois, sans la crise puis avec : entre deux, la page répond aux gestes
   const pas = i => setTimeout(() => { if (moi !== tour) return; const c = F.CANDIDATS[i >> 1]; if (i % 2) l.push({ nom: c.nom, d: lancer(PROG[c.id].measures, cr).y[t] - origine(c.id).y[t] }); else origine(c.id); if (i < 15) return pas(i + 1);
-    l.sort((x, y) => x.d - y.d); const bas = l[0], haut = l[7], f = v => F.sgn(v) + F.NB + '%';
-    el.innerHTML = `<h3>Et les huit programmes ?</h3><p>${f(bas.d) === f(haut.d) ? `En ${an}, l'effet est le même pour les huit : <b>${f(bas.d)}</b> de richesse.` : haut.d - bas.d < .35 ? `En ${an}, l'effet est presque le même pour les huit : de <b>${f(bas.d)}</b> à <b>${f(haut.d)}</b> de richesse.` : `En ${an}, l'effet sur la richesse va de <b>${f(bas.d)}</b> (${bas.nom}) à <b>${f(haut.d)}</b> (${haut.nom}).`}</p>`; }, 0);
+    l.sort((x, y) => x.d - y.d); const bas = l[0], haut = l[l.length - 1], f = v => F.sgn(v) + F.NB + '%';
+    el.innerHTML = `<h3>Et les dix programmes ?</h3><p>${f(bas.d) === f(haut.d) ? `En ${an}, l'effet est le même pour les dix : <b>${f(bas.d)}</b> de richesse.` : haut.d - bas.d < .35 ? `En ${an}, l'effet est presque le même pour les dix : de <b>${f(bas.d)}</b> à <b>${f(haut.d)}</b> de richesse.` : `En ${an}, l'effet sur la richesse va de <b>${f(bas.d)}</b> (${bas.nom}) à <b>${f(haut.d)}</b> (${haut.nom}).`}</p>`; }, 0);
   pas(0);
 }
 
@@ -300,13 +300,17 @@ $('#la-travail').onclick = e => {
   if (r !== 'garde' && S.porte === 'creer') S.annuler = null; X.perdues = 0; change(true);
   if (g === 'sup') { const l = document.querySelectorAll((b.closest('.mesures') ? '.mesures' : '.choix') + ' [data-sup]'), x = l[l.length - 1] || $('#la-form select') || $('[data-t="exact"]'); if (x) x.focus({ preventScroll: true }); } // la ligne supprimée emporte son bouton : le focus passe à une autre, ou au choix d'une mesure
 };
+// Un montant tapé, puis un clic ailleurs : le champ change pendant que le doigt appuie. Le résultat attend qu'il se lève, sinon la page bouge sous lui et le clic se perd.
+let appui = false, attente = null; const leve = () => { appui = false; if (attente) setTimeout(attente); attente = null; };
+addEventListener('pointerdown', () => { appui = true; }, true); addEventListener('pointerup', leve, true); addEventListener('pointercancel', leve, true);
+const refaire = () => { const f = () => rendre(false); ESSAI.sauver(); if (appui) attente = f; else setTimeout(f); };
 // montants tapés au clavier et menus du formulaire
 $('#la-travail').onchange = e => {
   const c = e.target, d = c.dataset, b = base();
   if (d.f) { S.form[d.f] = d.f === 'lever' ? c.value : +c.value || null; if (d.f === 'lever') { S.form.value = null; const l = E.LEV[c.value], v = $('#la-form [data-f=value]'); v.value = ''; v.min = l.min; v.max = l.max; v.step = l.step; v.previousSibling.nodeValue = 'Montant, en ' + l.unit; $('#la-form-aide').textContent = aideForm(l); } return; }
   if (d.mV !== undefined) { const i = +d.mV, m = PROG[b].measures[i]; ESSAI.changer(b, i, c.value === '' ? null : +c.value); const x = ESSAI.montant(b, i), li = c.closest('li'); c.value = x === undefined ? m.value : x;
-    li.className = x === 0 ? 'off' : x !== undefined ? 'chg' : ''; li.querySelector('.me').textContent = x === undefined ? effet((apports(b) || [])[i] || 0)[1] : dit(m, x); li.querySelectorAll('[data-d]').forEach(y => y.setAttribute('aria-pressed', y.dataset.v === '' ? x === undefined : x === +y.dataset.v)); change(false); return; }
-  if (d.aj) { const a = listeAjouts(d.aj)[+d.i], v = +c.value; if (v) a.value = ESSAI.borner(E.LEV[a.lever], v); c.value = a.value; c.closest('li').querySelector('.mn').firstChild.nodeValue = ESSAI.nomAjout(a); change(false); }
+    li.className = x === 0 ? 'off' : x !== undefined ? 'chg' : ''; li.querySelector('.me').textContent = x === undefined ? effet((apports(b) || [])[i] || 0)[1] : dit(m, x); li.querySelectorAll('[data-d]').forEach(y => y.setAttribute('aria-pressed', y.dataset.v === '' ? x === undefined : x === +y.dataset.v)); refaire(); return; }
+  if (d.aj) { const a = listeAjouts(d.aj)[+d.i], v = +c.value; if (v) a.value = ESSAI.borner(E.LEV[a.lever], v); c.value = a.value; c.closest('li').querySelector('.mn').firstChild.nodeValue = ESSAI.nomAjout(a); refaire(); }
 };
 $('#r-k').innerHTML = Object.keys(MES).map(k => `<button type="button" data-k="${k}" aria-pressed="false">${MES[k][0]}</button>`).join('');
 $('#r-k').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { S.k = b.dataset.k; resultat(); } };

@@ -8,7 +8,7 @@ Lancer tous les contrôles : `node --test tests/*.test.js`
 
 | Standard | Cible | Comment le vérifier |
 |---|---|---|
-| Parcours testés automatiquement | 7 pages, 8 candidats, ordinateur et téléphone | `tests/parcours.test.js` |
+| Parcours testés automatiquement | 7 pages, 10 candidats, ordinateur et téléphone | `tests/parcours.test.js` |
 | Résultats fidèles au modèle | Fichiers générés identiques à un nouveau calcul | `tests/donnees.test.js` |
 | Aucune erreur à l'écran | 0 erreur, 0 débordement en largeur | `tests/parcours.test.js` |
 | Accessibilité | 0 défaut de niveau AA relevé par l'outil axe, tout s'utilise au clavier | `npm pack axe-core` dans un dossier à part, le décompresser, puis `node outils/controler-accessibilite.js chemin/vers/axe.min.js` ; clavier dans les tests |

@@ -55,7 +55,7 @@ const GROUPES = [
     ['interets', 'nombre', 'dont intérêts', '€', s => s.revcap > 0, 'Le reste est compté comme des dividendes.'],
     ['loyers', 'nombre', 'Loyers que vous touchez, par an', '€', () => true]]],
   ['Votre nationalité', [
-    ['nation', 'liste', 'Vous êtes', [['', 'français, ou en France depuis plus de dix ans'], ['cinq', 'étranger, en France depuis cinq à dix ans'], ['nouveau', 'étranger, en France depuis moins de cinq ans']], () => true, 'Trois programmes réservent des aides selon ce critère. Hors Union européenne, la loi demande déjà cinq ans de séjour pour le RSA et la prime d\'activité.']]]
+    ['nation', 'liste', 'Vous êtes', [['', 'français'], ['dix', 'étranger, en France depuis plus de dix ans'], ['cinq', 'étranger, en France depuis cinq à dix ans'], ['nouveau', 'étranger, en France depuis moins de cinq ans']], () => true, 'Quatre programmes réservent des aides selon ce critère. Hors Union européenne, la loi demande déjà cinq ans de séjour pour le RSA et la prime d\'activité.']]]
 ];
 const NOMBRES = { age: [16, 100], net: [0, 60000], net2: [0, 60000], loyer: [0, 9000], debut: [14, 45], trous: [0, 45], hsup: [0, 80], transport: [0, 900], km: [0, 120000], elec: [0, 1500], gaz: [0, 1500], logement: [0, 3e7], immo: [0, 1e8], epargne: [0, 1e9], revcap: [0, 2e7], interets: [0, 2e7], loyers: [0, 2e7], domicile: [0, 1e5], garde: [0, 1e5], dons: [0, 1e6] };
 const VIDES = ['km', 'elec', 'gaz']; // laissés vides, ils sont estimés
@@ -152,7 +152,7 @@ function aujourdhui(v) {
   $('#place-txt').innerHTML = `${n === 1 ? 'Vous êtes' : 'Votre foyer de ' + n + ' personnes est'} dans le <b>${d + 1}${d ? 'e' : 'er'} dixième</b> de la population : ${phrase(d)}.`;
 }
 
-/* ---------- Les huit programmes ---------- */
+/* ---------- Les dix programmes ---------- */
 let v, T = {};
 const moisRetraite = t => { const r = t.retraite; if (!r) return ''; if (r.apres === null) return 'Retraite à <b>l\'âge choisi</b>'; return 'Retraite à <b>' + M.ageTxt(r.apres) + '</b>' + (Math.abs(r.apres - r.avant) < 0.1 ? ', comme aujourd\'hui' : ''); };
 function rangs() {
@@ -196,7 +196,7 @@ function cote(t) {
   if (r) { const pos = a => Math.max(0, Math.min(100, (a - 58) / 10 * 100)), d = r.apres === null ? 0 : r.apres - r.avant, avant = pos(r.avant), apres = r.apres === null ? avant : pos(r.apres);
     vie += `<div class="depart"><div class="gros">${r.apres === null ? 'Retraite à l\'âge choisi' : 'Retraite à ' + M.ageTxt(r.apres)}</div><p class="sous">${r.apres === null ? 'La pension dépendrait de points : on ne peut pas encore calculer ce que vous toucheriez. Loi actuelle : ' + M.ageTxt(r.avant) + '.' : Math.abs(d) < 0.1 ? 'Comme avec la loi actuelle.' : duree(Math.abs(d)) + (d < 0 ? ' plus tôt' : ' plus tard') + ' qu\'avec la loi actuelle (' + M.ageTxt(r.avant) + ').'}</p>
       <div class="axe" aria-hidden="true"><span class="seg${d > 0 ? ' tard' : ''}" style="left:${Math.min(avant, apres)}%;width:${Math.abs(apres - avant)}%"></span><span class="pt" style="left:${avant}%"></span>${r.apres === null ? '' : `<span class="pt neuf" style="left:${apres}%"></span>`}${[58, 60, 62, 64, 66, 68].map(a => `<i style="left:${pos(a)}%">${a}</i>`).join('')}</div>
-      <p class="note">Premier âge où vous auriez une pension complète si vous travaillez sans interruption. Point blanc : ce programme. Point gris : la loi actuelle.</p></div>`; }
+      <p class="note">Premier âge où vous auriez une pension complète si vous travaillez sans interruption. Point blanc : ce programme. Point gris : la loi actuelle.${r.note ? ' ' + r.note : ''}</p></div>`; }
   const l = t.droits.slice(), c = t.chomage;
   if (c && Math.abs(c.apres - c.avant) > 0.1) l.unshift({ k: 'temps', n: 'Chômage indemnisé ' + F.fmt(c.apres, c.apres % 1 ? 1 : 0) + ' mois au plus, contre ' + F.fmt(c.avant, c.avant % 1 ? 1 : 0), s: c.s, x: c.s === 'h' ? 'Le candidat veut revenir aux durées d\'avant 2023. À votre âge.' : 'À votre âge.' });
   if (l.length) vie += `<ul class="droits">${l.map(d => `<li${d.k === 'perte' ? ' class="perte"' : ''}>${icone(d.k)}<div><b>${d.n}</b><span>${SORTE[d.k] || ''}${d.s === 'h' ? 'Hypothèse du site. ' : ''}${d.x}</span></div></li>`).join('')}</ul>`;
@@ -228,7 +228,7 @@ function maj(saisie) {
   F.CANDIDATS.forEach(c => T[c.id] = M.ticket(c.id, v, { sansFlou })); aujourdhui(v); rangs(); ticket(); barre(); garder();
 }
 // Au téléphone, une barre en bas garde le résultat à l'écran pendant qu'on répond ; elle s'efface quand la liste ou le ticket est visible
-function barre() { const b = $('#barre-res'), t = ouvert && T[ouvert]; b.href = t ? '#detail' : '#huit'; b.innerHTML = t ? '<span>' + F.nomComplet(ouvert) + ' : ' + seur(t.total / 12) + ' par mois</span><span>Voir le ticket</span>' : '<span>Les huit programmes, pour vous</span><span>Voir</span>'; }
+function barre() { const b = $('#barre-res'), t = ouvert && T[ouvert]; b.href = t ? '#detail' : '#huit'; b.innerHTML = t ? '<span>' + F.nomComplet(ouvert) + ' : ' + seur(t.total / 12) + ' par mois</span><span>Voir le ticket</span>' : '<span>Les dix programmes, pour vous</span><span>Voir</span>'; }
 { const vus = new Set(), o = new IntersectionObserver(l => { l.forEach(e => vus[e.isIntersecting ? 'add' : 'delete'](e.target.id)); $('#barre-res').hidden = vus.has('huit') || vus.has('detail') || !vus.size; }); ['formulaire', 'huit', 'detail'].forEach(i => o.observe(document.getElementById(i))); }
 const doux = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 $('#rangs').addEventListener('click', e => { const b = e.target.closest('.rang'); if (!b) return; ouvert = b.dataset.id; FRISE.choisir(ouvert, { silence: true }); rangs(); ticket(); barre(); $('#detail').scrollIntoView({ behavior: doux(), block: 'start' }); });

@@ -5,20 +5,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Crash-test des programmes</title>
-<meta name="description" content="La France que dessineraient, en 2032, huit programmes de la présidentielle : emploi, revenus, dette, entreprises.">
+<meta name="description" content="La France que dessineraient, en 2032, dix programmes de la présidentielle : emploi, revenus, dette, entreprises.">
 <meta property="og:title" content="Le Crash-test des programmes">
-<meta property="og:description" content="La France de 2032 selon huit programmes de la présidentielle : emploi, pouvoir d'achat, dette. Avec les fourchettes, et ce que ça change pour vous.">
+<meta property="og:description" content="La France de 2032 selon dix programmes de la présidentielle : emploi, pouvoir d'achat, dette. Avec les fourchettes, et ce que ça change pour vous.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="commun/site.css?v=2910b254">
-<link rel="stylesheet" href="commun/nuit.css?v=2910b254">
+<link rel="stylesheet" href="commun/site.css?v=fcb29500">
+<link rel="stylesheet" href="commun/nuit.css?v=fcb29500">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=2910b254">
-<link rel="preload" as="script" href="commun/reglages.js?v=2910b254">
-<link rel="preload" as="script" href="commun/france.js?v=2910b254">
-<link rel="preload" as="script" href="commun/portraits.js?v=2910b254">
-<link rel="preload" as="script" href="commun/site.js?v=2910b254">
-<link rel="preload" as="script" href="commun/frise.js?v=2910b254">
-<link rel="preload" as="script" href="commun/page-index.js?v=2910b254">
+<link rel="preload" as="script" href="commun/resultats.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/reglages.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/france.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/portraits.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/site.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/frise.js?v=fcb29500">
+<link rel="preload" as="script" href="commun/page-index.js?v=fcb29500">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 /* ----- Galerie plein écran ----- */
@@ -36,36 +36,37 @@
 .portrait .cadre svg{display:block;width:100%;height:100%}
 .portrait .nom{display:block;margin-top:12px;font:700 clamp(17px,1.6vw,21px)/1.15 var(--titre)}
 .portrait .parti{display:block;font-size:13.5px;color:var(--encre2);margin-top:2px}
-/* Les huit d'un coup d'œil : le titre à gauche et deux rangées de quatre à droite ; sur téléphone, petits portraits et noms de famille */
-html .hero .galerie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch;overflow:visible;margin:clamp(14px,2.6vh,28px) 0 0;padding:0}
+/* Les dix d'un coup d'œil : le titre à gauche et deux rangées de cinq à droite ; sur téléphone, petits portraits et noms de famille */
+html .hero .galerie{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:stretch;overflow:visible;margin:clamp(14px,2.6vh,28px) 0 0;padding:0}
 html .hero .portrait{width:auto;min-width:0;padding-bottom:12px}
 html .hero .portrait .nom{font-size:clamp(12px,1.12vw,14.5px);margin-left:10px;margin-right:8px}html .hero .portrait .parti{margin-left:10px;margin-right:8px}.hero .portrait .parti{font-size:12.5px}
 @media (min-width:900px){
-.hero>.wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:1fr auto 1fr;column-gap:clamp(28px,4vw,56px)}
+.hero>.wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);grid-template-rows:1fr auto 1fr;column-gap:clamp(28px,4vw,56px)}
 html.t-nuit .hero h1{align-self:end;font-size:clamp(40px,4.7vw,76px)}.hero .meme{margin:16px 0 0;font-size:14px;line-height:1.5;color:var(--encre2);max-width:44ch}.hero .meme a{white-space:nowrap}
 .entrees{align-self:start}
 html .hero .galerie{grid-column:2;grid-row:1/4;margin:0}
 }
 /* écran bas (petit portable) : la grille rétrécit pour garder les deux rangées entières */
 @media (min-width:900px) and (min-height:561px) and (max-height:700px){
-.hero{padding:14px 0}html .hero .galerie{max-width:max(440px,calc((100vh - 290px)*1.667 + 48px))}
+.hero{padding:14px 0}html .hero .galerie{max-width:max(560px,calc((100vh - 290px)*2.083 + 56px))}
 html .hero .portrait .nom{font-size:12px;margin-top:8px}html .hero .portrait .parti{font-size:11.5px}
 }
-@media (min-width:900px) and (max-width:959px){.hero>.wrap{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);column-gap:20px}}
+@media (min-width:900px) and (max-width:1099px){.hero>.wrap{grid-template-columns:minmax(0,.56fr) minmax(0,1.44fr);column-gap:20px}html .hero .galerie{gap:10px}html .hero .portrait .nom{margin-left:5px;margin-right:2px}html .hero .portrait .parti{margin-left:5px;margin-right:2px}}
 /* téléphone couché ou écran très bas : une seule rangée */
 @media (min-width:601px) and (max-height:560px){
 .hero>.wrap{display:block}
 html.t-nuit .hero h1{font-size:40px}.hero{padding:14px 0}.hero .consigne{margin-top:8px}.hero .entrees{margin-top:10px}
-html .hero .galerie{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px}html .hero .portrait{padding-bottom:4px}
+html .hero .galerie{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:12px}html .hero .portrait{padding-bottom:4px}
 html .hero .portrait .nom{font:600 11px/1.25 var(--texte);margin:6px 1px;text-align:center}
 .hero .portrait .prenom,.hero .portrait .parti{display:none}
 }
 @media (max-width:600px){
 html.t-nuit .hero h1{font-size:clamp(34px,10vw,46px)}
-html .hero .galerie{gap:10px 8px}html .hero .portrait{padding-bottom:4px}
-html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);letter-spacing:-.01em;margin:7px 1px;text-align:center}
+html .hero .galerie{gap:10px 6px;margin-left:-12px;margin-right:-12px}html .hero .portrait{padding-bottom:4px}
+html .hero .portrait .nom{font:600 clamp(10.5px,2.9vw,13px)/1.25 var(--texte);letter-spacing:-.02em;margin:7px 0;text-align:center}
 .hero .portrait .prenom,.hero .portrait .parti{display:none}
 }
+@media (max-width:340px){html .hero .portrait .nom{font-size:9.6px}}
 .entrees{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(18px,3vh,32px)}
 
 /* ----- Fiche 2032 ----- */
@@ -144,8 +145,8 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
     <h1>La France de<span>…</span></h1>
     <p class="consigne">Choisissez un candidat à la présidentielle. Le site calcule ce que son programme changerait en 2032, face à une France où rien ne change : emploi, revenus, dette.</p>
     <div class="galerie" id="galerie" role="list"></div>
-    <p class="entrees"><a class="bouton" href="pour-vous.html">Et pour moi ?</a><a class="bouton sec" href="comparer.html">Comparer les huit</a></p>
-    <p class="meme">Même modèle pour les huit, construit par un journaliste économique avec une IA. <a href="expliquer.html#coulisses">Comment c'est fait</a></p>
+    <p class="entrees"><a class="bouton" href="pour-vous.html">Et pour moi ?</a><a class="bouton sec" href="comparer.html">Comparer les dix</a></p>
+    <p class="meme">Même modèle pour les dix, construit par un journaliste économique avec une IA. <a href="expliquer.html#coulisses">Comment c'est fait</a></p>
   </div>
 </section>
 
@@ -179,7 +180,7 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
       <h3>Aller plus loin</h3>
       <p>Derrière ces chiffres, un modèle complet de l'économie française. Six façons de le regarder de plus près.</p>
       <div class="portes">
-        <a class="porte" href="comparer.html"><b>Comparer les programmes</b><span>Huit programmes sur la même échelle, question par question, de 2027 à 2032, avec leurs fourchettes. Et le film des cinq ans.</span></a>
+        <a class="porte" href="comparer.html"><b>Comparer les programmes</b><span>Dix programmes sur la même échelle, question par question, de 2027 à 2032, avec leurs fourchettes. Et le film des cinq ans.</span></a>
         <a class="porte" href="pour-vous.html"><b>Ce que ça change pour vous</b><span>Six questions sur votre foyer : ce que chaque programme vous ferait gagner ou perdre par mois, ligne par ligne.</span></a>
         <a class="porte" href="ecole-hopital.html"><b>L'école et l'hôpital</b><span>Combien d'élèves par classe, quel salaire pour un professeur, combien de soignants : les promesses en chiffres.</span></a>
         <a class="porte" id="p-expl" href="expliquer.html"><b>Comment expliquer ces résultats</b><span>La machine économique, les résultats selon six écoles d'économistes, et comment on a construit tout ça.</span></a>
@@ -190,12 +191,12 @@ html .hero .portrait .nom{font:600 clamp(10.5px,2.95vw,13px)/1.25 var(--texte);l
   </section>
 </section>
 
-<script src="commun/resultats.js?v=2910b254"></script>
-<script src="commun/reglages.js?v=2910b254"></script>
-<script src="commun/france.js?v=2910b254"></script>
-<script src="commun/portraits.js?v=2910b254"></script>
-<script src="commun/site.js?v=2910b254"></script>
-<script src="commun/frise.js?v=2910b254"></script>
-<script src="commun/page-index.js?v=2910b254"></script>
+<script src="commun/resultats.js?v=fcb29500"></script>
+<script src="commun/reglages.js?v=fcb29500"></script>
+<script src="commun/france.js?v=fcb29500"></script>
+<script src="commun/portraits.js?v=fcb29500"></script>
+<script src="commun/site.js?v=fcb29500"></script>
+<script src="commun/frise.js?v=fcb29500"></script>
+<script src="commun/page-index.js?v=fcb29500"></script>
 </body>
 </html>

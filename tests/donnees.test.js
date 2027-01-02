@@ -22,7 +22,7 @@ test('les six fichiers générés correspondent au modèle et aux programmes (si
 });
 
 test('les mêmes candidats partout', () => {
-  assert.equal(IDS.length, 8);
+  assert.equal(IDS.length, 10);
   assert.deepEqual(RES.programmes.map(p => p.id).sort(), IDS, 'resultats.js');
   assert.deepEqual(Object.keys(CUR.p).sort(), IDS, 'curseurs.js');
   const france = lire('france.js').match(/const CANDIDATS = \[([\s\S]*?)\n\];/)[1];

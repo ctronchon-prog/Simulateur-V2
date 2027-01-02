@@ -1,9 +1,9 @@
-/* Page « Comparer » : les courbes des huit candidats qui bougent avec les deux curseurs.
+/* Page « Comparer » : les courbes des dix candidats qui bougent avec les deux curseurs.
    CURSEURS (commun/curseurs.js, précalculé) : résultats du modèle pour 45 combinaisons par candidat ; entre deux, on interpole.
 
    VIVANT.serie(id, k)     série 2026-2037 d'un indicateur aux réglages en cours
    VIVANT.bande(id, k)     [minimum, maximum] de chaque année, tous réglages confondus : la fourchette complète
-   VIVANT.cadre(k, de, a)  [minimum, maximum] des huit candidats à toutes les positions des curseurs : une échelle qui ne bouge pas
+   VIVANT.cadre(k, de, a)  [minimum, maximum] des dix candidats à toutes les positions des curseurs : une échelle qui ne bouge pas
    VIVANT.figer()          prend les résultats exacts du moteur ; VIVANT.juste() : ils correspondent aux réglages en cours
    VIVANT.etat()           { l, e } : les réglages en cours
    VIVANT.reglages()       phrase qui décrit les réglages en cours
@@ -15,7 +15,7 @@ const F = window.FR, C = window.CURSEURS, A = F.A, NL = C.lectures.length, NE = 
 const GRP = { bas10: 1, bas50: 1, haut10: 1 };
 /* Une couleur par candidat. Choisies pour se distinguer entre elles sur fond nuit et pour ne rappeler aucun parti
    (pas de rouge à gauche, pas de bleu à droite) ; le nom est toujours écrit au bout de la courbe. */
-const COULEURS = { arthaud: '#7680F5', glucksmann: '#FDE16B', rn: '#85C83F', lisnard: '#C94FB2', lfi: '#D07A10', philippe: '#4F9D70', roussel: '#CFD6FF', villepin: '#EE9AA6' };
+const COULEURS = { arthaud: '#7680F5', attal: '#31BAEF', glucksmann: '#FDE16B', rn: '#85C83F', lisnard: '#C94FB2', lfi: '#D07A10', philippe: '#4F9D70', roussel: '#CFD6FF', villepin: '#EE9AA6', zemmour: '#77FCBB' };
 const etat = { l: REGLAGES.l, e: REGLAGES.e }; // lecture : 0 offre, 1 demande ; efficacité : −1 décevante, 0 comme annoncé, +1 meilleure
 
 const depart = (id, k) => GRP[k] ? 0 : F.serie('ref', k)[0];

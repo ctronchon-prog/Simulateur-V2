@@ -13,7 +13,7 @@
 'use strict';
 const F = window.FR;
 // sans prototype : une adresse comme #constructor ou ?c=__proto__ ne doit désigner aucun candidat
-const SLUG = { __proto__: null, arthaud: 'arthaud', glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin' };
+const SLUG = { __proto__: null, arthaud: 'arthaud', attal: 'attal', glucksmann: 'glucksmann', rn: 'le-pen', lisnard: 'lisnard', lfi: 'melenchon', philippe: 'philippe', roussel: 'roussel', villepin: 'villepin', zemmour: 'zemmour' };
 const DE_SLUG = Object.create(null); Object.keys(SLUG).forEach(k => DE_SLUG[SLUG[k]] = k);
 const CLE = 'crash-test-candidat';
 const page = document.body.dataset.page || 'accueil', accueil = page === 'accueil';

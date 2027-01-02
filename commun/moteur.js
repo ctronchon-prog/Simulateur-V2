@@ -835,11 +835,13 @@ function buildImpulses(P, B, prog, shocks, pilot, scen) {
     if (lev.once) { if (s0 < N) lev.shk(I, s0, val, P); return; }
     const hasC = !m.custom && m.chiffre !== undefined && m.chiffre !== null && m.chiffre !== '' && lev.unit !== 'Md€' && lev.y;
     const ratio = hasC ? Math.abs(+m.chiffre) / Math.abs(val * lev.y) : 1;
+    // solde migratoire : quand la mesure s'arrête, la population cesse de changer, mais ceux qui sont partis ou venus ne font pas le chemin inverse
+    const finC = lev.cumul && finMesure(m) ? finMesure(m) - YEARS[0] : N;
     for (let t = 1; t < N; t++) {
-      let f = phase(m, t); if (!f) continue;
+      let f = phase(m, t); if (!f && !(t > finC && finC >= s0)) continue;
       if (lev.slow) f = Math.min(f, (t - s0 + 1) / lev.slow * (t === 1 ? 0.5 : 1));
       let u = val * f;
-      if (lev.cumul) u = val * Math.max(0, t - s0 + (t === 1 ? 0.5 : 1));
+      if (lev.cumul) { const tc = Math.min(t, finC); u = val * Math.max(0, tc - s0 + (tc === 1 ? 0.5 : 1)); }
       const sf = r0 !== null ? r0 : (lev.sens ? (lev.sens * val > 0 ? F.good : F.bad) : 1);
       const A = acc(I, t);
       if (F.cpt && r0 === null) scenApply(A, F, sf, (Z2, r, sup) => lev.fx(Z2, u, P, { idx: B.Yn[t] / B.Yn[1], r: r * ratio, sup, cap: capL ? capL[t] : undefined }));
