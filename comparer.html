@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{site} · Comparer les programmes</title>
-<link rel="stylesheet" href="commun/site.css?v=8f731356">
-<link rel="stylesheet" href="commun/nuit.css?v=8f731356">
+<title>Comparer les programmes · Le Crash-test des programmes</title>
+<link rel="stylesheet" href="commun/site.css?v=2910b254">
+<link rel="stylesheet" href="commun/nuit.css?v=2910b254">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=8f731356">
-<link rel="preload" as="script" href="commun/reglages.js?v=8f731356">
-<link rel="preload" as="script" href="commun/france.js?v=8f731356">
-<link rel="preload" as="script" href="commun/portraits.js?v=8f731356">
-<link rel="preload" as="script" href="commun/site.js?v=8f731356">
-<link rel="preload" as="script" href="commun/frise.js?v=8f731356">
-<link rel="preload" as="script" href="commun/curseurs.js?v=8f731356">
-<link rel="preload" as="script" href="commun/courbes-vivantes.js?v=8f731356">
-<link rel="preload" as="script" href="commun/film.js?v=8f731356">
-<link rel="preload" as="script" href="commun/page-comparer.js?v=8f731356">
+<link rel="preload" as="script" href="commun/resultats.js?v=2910b254">
+<link rel="preload" as="script" href="commun/reglages.js?v=2910b254">
+<link rel="preload" as="script" href="commun/france.js?v=2910b254">
+<link rel="preload" as="script" href="commun/portraits.js?v=2910b254">
+<link rel="preload" as="script" href="commun/site.js?v=2910b254">
+<link rel="preload" as="script" href="commun/frise.js?v=2910b254">
+<link rel="preload" as="script" href="commun/curseurs.js?v=2910b254">
+<link rel="preload" as="script" href="commun/courbes-vivantes.js?v=2910b254">
+<link rel="preload" as="script" href="commun/film.js?v=2910b254">
+<link rel="preload" as="script" href="commun/page-comparer.js?v=2910b254">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 /* Première page : le désaccord des économistes, les deux curseurs et les courbes qui bougent */
@@ -122,7 +122,7 @@ td button .vd{width:15px;height:15px;margin-left:4px}td button .vd svg{width:11p
 #film-fond text{fill:var(--encre2);font:500 12.5px var(--texte)}#film-fond .coin{font-size:13px;fill:#8F96C7}
 #film-trace path{fill:none;stroke:#59619F;stroke-width:1.6}#film-trace path.on{stroke:var(--bleu);stroke-width:3}
 #film-trace line{stroke:#7A81B8;stroke-width:1}#film-trace circle{fill:#C8CCF0}#film-trace circle.on{fill:var(--bleu)}
-#film-trace rect{fill:var(--encre)}.film-l{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 20px;margin:6px 0 0;font-size:14px;color:var(--encre2)}.film-l i{display:inline-block;width:10px;height:10px;margin:0 7px 0 3px;rotate:45deg;background:var(--encre)}
+.film-l{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 20px;margin:6px 0 0;font-size:14px;color:var(--encre2)}.film-l i{display:inline-block;width:10px;height:10px;margin:0 7px 0 3px;rotate:45deg;background:var(--encre)}
 .film-p>span{position:absolute;top:100%;left:50%;translate:-50% 0;font:600 12.5px/1.35 var(--texte);color:var(--encre);white-space:nowrap;text-shadow:0 0 4px var(--surface),0 0 4px var(--surface)}@media (max-width:640px){.film-p>span{display:none}}
 .film-an{position:absolute;right:16px;top:20px;font:800 clamp(54px,11vw,130px)/1 var(--titre);letter-spacing:-.04em;color:rgba(163,169,212,.14)}
 .film-an.g{right:auto;left:52px}
@@ -130,7 +130,9 @@ td button .vd{width:15px;height:15px;margin-left:4px}td button .vd svg{width:11p
 .film-p::after{content:'';position:absolute;inset:-4px}.film-p svg{position:static;display:block;width:100%;height:100%;border-radius:50%}
 .film-p[aria-pressed=true]{z-index:2;box-shadow:0 0 0 3px var(--bleu)}.film-p:hover,.film-p:focus-visible{z-index:3}
 .film-cmd{display:flex;align-items:center;gap:18px;margin-top:16px}.film-cmd .bouton{flex:none;min-width:158px;justify-content:center;text-align:center}.film-cmd input{flex:1;min-width:0;min-height:44px}
-.film-dit{min-height:3em;margin:12px 0 0;font-size:16px}
+.film-dit{min-height:3em;margin:0 0 10px;font-size:16px}
+@media (max-width:640px){.film-dit{min-height:4.6em}.film-p[aria-pressed=true]>span{display:block}}
+.film-r{position:absolute;left:-6px;top:-6px;width:12px;height:12px;z-index:1;background:var(--encre);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
 .compromis{padding:clamp(30px,5vw,60px) 0;background:#fff;border-top:1px solid var(--trait)}
 .compromis h2{font:800 clamp(28px,3.6vw,44px)/1.1 var(--titre);margin:0 0 6px}
 .compromis .wrap>p{color:var(--encre2);max-width:66ch;margin:0 0 22px}
@@ -165,13 +167,27 @@ td.retrait button,thead th.retrait{opacity:.5}
 <body data-page="comparer">
 <section class="desaccord wrap">
   <div class="cv-dit">
-    <h1>Les économistes ne sont pas d'accord entre eux.</h1>
-    <p>Pour les uns, l'économie dépend surtout de <b>ce que le pays peut produire</b>. Pour les autres, de <b>ce que les gens et l'État dépensent</b>. Un même programme peut enrichir la France pour les uns et l'appauvrir pour les autres.</p>
-    <p>Et dans les politiques publiques, <b>rien ne se passe jamais comme les décideurs l'ont prévu</b> : un impôt rapporte moins, une économie se perd en route, un chantier coûte plus cher.</p>
+    <h1>Comparer les huit programmes</h1>
+    <p><b>Les économistes ne sont pas d'accord entre eux.</b> Pour les uns, l'économie dépend surtout de <b>ce que le pays peut produire</b>. Pour les autres, de <b>ce que les gens et l'État dépensent</b>. Un même programme peut enrichir la France pour les uns et l'appauvrir pour les autres.</p>
+    <p>Et <b>une mesure ne donne pas toujours ce qui était prévu</b> : un impôt peut rapporter moins, un chantier peut coûter plus cher.</p>
     <p><b>Pour ne pas prendre parti, ce site part du milieu</b> : l'offre compte autant que la demande, et chaque mesure coûte et rapporte autant qu'annoncé. À vous de bouger les curseurs.</p>
     <p class="cv-fam">Le modèle est de la famille dite néo-keynésienne : les premières années, les dépenses comptent beaucoup ; ensuite, ce que le pays peut produire reprend le dessus. <a href="expliquer.html#coulisses">Comment il est construit</a></p>
   </div>
   <div class="cv" id="cv"></div>
+</section>
+
+<section class="film" aria-labelledby="film-h">
+  <div class="wrap">
+    <h2 id="film-h">Le film des cinq ans</h2>
+    <p class="film-c">Les huit programmes partent du même point : la France de 2026. Lancez le film et regardez où chacun l'emmène, année après année. Il suit vos réglages.</p>
+    <div class="chips" id="film-vues" role="group" aria-label="Ce que montre le film"></div>
+    <p class="film-axe" id="film-y"></p>
+    <p class="film-dit" id="film-dit" aria-live="polite"></p>
+    <div class="film-plan" id="film-plan"></div>
+    <p class="film-l"><span><i aria-hidden="true"></i>la France sans changement</span><span id="film-x"></span></p>
+    <p class="film-l" id="film-note"></p>
+    <div class="film-cmd"><button type="button" class="bouton" id="film-jouer">Lancer le film</button><input type="range" id="film-t" min="2026" max="2032" step="0.05" value="2026" autocomplete="off" aria-label="Année du film"></div>
+  </div>
 </section>
 
 <header class="suite-q wrap">
@@ -186,19 +202,6 @@ td.retrait button,thead th.retrait{opacity:.5}
   <ul class="questions" id="questions"></ul>
   <section class="reponse" id="reponse" aria-live="polite"></section>
 </main>
-
-<section class="film" aria-labelledby="film-h">
-  <div class="wrap">
-    <h2 id="film-h">Le film des cinq ans</h2>
-    <p class="film-c">Les huit programmes partent du même point : la France de 2026. Lancez le film et regardez où chacun l'emmène, année après année. Il suit vos réglages.</p>
-    <div class="chips" id="film-vues" role="group" aria-label="Ce que montre le film"></div>
-    <p class="film-axe" id="film-y"></p>
-    <div class="film-plan" id="film-plan"></div>
-    <p class="film-l"><span><i aria-hidden="true"></i>la France sans changement</span><span id="film-x"></span></p>
-    <div class="film-cmd"><button type="button" class="bouton" id="film-jouer">Lancer le film</button><input type="range" id="film-t" min="2026" max="2032" step="0.05" value="2026" autocomplete="off" aria-label="Année du film"></div>
-    <p class="film-dit" id="film-dit" aria-live="polite"></p>
-  </div>
-</section>
 
 <section class="compromis">
   <div class="wrap">
@@ -222,15 +225,15 @@ td.retrait button,thead th.retrait{opacity:.5}
   </div>
 </section>
 
-<script src="commun/resultats.js?v=8f731356"></script>
-<script src="commun/reglages.js?v=8f731356"></script>
-<script src="commun/france.js?v=8f731356"></script>
-<script src="commun/portraits.js?v=8f731356"></script>
-<script src="commun/site.js?v=8f731356"></script>
-<script src="commun/frise.js?v=8f731356"></script>
-<script src="commun/curseurs.js?v=8f731356"></script>
-<script src="commun/courbes-vivantes.js?v=8f731356"></script>
-<script src="commun/film.js?v=8f731356"></script>
-<script src="commun/page-comparer.js?v=8f731356"></script>
+<script src="commun/resultats.js?v=2910b254"></script>
+<script src="commun/reglages.js?v=2910b254"></script>
+<script src="commun/france.js?v=2910b254"></script>
+<script src="commun/portraits.js?v=2910b254"></script>
+<script src="commun/site.js?v=2910b254"></script>
+<script src="commun/frise.js?v=2910b254"></script>
+<script src="commun/curseurs.js?v=2910b254"></script>
+<script src="commun/courbes-vivantes.js?v=2910b254"></script>
+<script src="commun/film.js?v=2910b254"></script>
+<script src="commun/page-comparer.js?v=2910b254"></script>
 </body>
 </html>

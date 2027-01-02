@@ -1,4 +1,4 @@
-/* Résultats des huit programmes en 2032 selon chacune des six écoles d'économistes (les marxistes en deux courants) (commun/ecoles.js), pour la page « Expliquer ».
+/* Résultats des huit programmes en 2032 selon chacune des six écoles d'économistes (commun/ecoles.js), pour la page « Expliquer ».
    Une école, ici, c'est le modèle du site réglé comme elle le demande (outils/moteur-ecoles.js). Les réglages viennent du conseil
    des économistes du 29 décembre 2026, joué par une IA, et des fiches par auteur du 2 janvier 2027 : ce ne sont pas les avis de vrais économistes.
    À relancer quand le modèle ou un programme change : node outils/precalculer-ecoles.js
@@ -17,9 +17,9 @@ const ECOLES = {
   neokeynesien: { demLed: .5, demAbs: .1, demNairu: .1, coinE: .035, coinS: .015, retI: .7, phil: .6, philConv: 0, margePrix: .3 }, // une dépense crée peu de capacités ; les cotisations pèsent sur le chômage ; les impôts agissent peu à peu sur l'investissement ; les salaires suivent mieux le chômage
   regulationniste: { demLed: .7, margePrix: .3, mc: .26, mi: .445, mib: .235, mg: .13 }, // la demande compte longtemps ; davantage d'achats à l'étranger
   postkeynesien: { demLed: 1, ieffFisc: 1, demProf: 0, aProf: .6, margePrix: .3, divProf: .15 }, // la demande décide ; un impôt n'agit sur l'investissement que par les profits
-// Les marxistes se divisent : deux courants. Dans les deux, une hausse de salaire se prend surtout sur le profit, pas sur les prix (Marx, Salaire, prix et profit).
-  marxiste: { demLed: .5, demAbs: 0, demNairu: 0, verdoorn: 0, margePrix: .8, mxAcc: .35, mxUp: 1, mxPan: 1, mxTrav: 0, divProf: .3 }, // rentabilité (Shaikh, Roberts) : le profit entraîne l'investissement, dans les deux sens ; une relance ne laisse pas de croissance durable ; les capitaux partent (force non sourcée)
-  'marxiste-debouches': { demLed: .75, margePrix: .8, mxAcc: .19, mxUp: 0, mxPan: 0, mxTrav: 0, divProf: .5 } // débouchés (Husson, Harribey) : la demande compte longtemps ; les profits en plus vont aux dividendes
+  // Un seul marxiste, choix de Clément (2 janvier 2027) : le courant des débouchés (Husson, Harribey). Une hausse de salaire se prend surtout sur le profit, pas sur les prix (Marx, Salaire, prix et profit).
+  // L'autre courant, la rentabilité (Shaikh, Roberts), n'est pas montré ; son réglage est dans les fiches des écoles : { demLed: .5, demAbs: 0, demNairu: 0, verdoorn: 0, margePrix: .8, mxAcc: .35, mxUp: 1, mxPan: 1, mxTrav: 0, divProf: .3 }.
+  marxiste: { demLed: .75, margePrix: .8, mxAcc: .19, mxUp: 0, mxPan: 0, mxTrav: 0, divProf: .5 } // la demande compte longtemps ; les profits en plus vont aux dividendes
 };
 // Mesures qui ne changent pas ce qui reste d'un euro de plus gagné (choix de l'école néoclassique, sans effet sur les autres)
 const SANS_MARGE = { lfi: /^Niches fiscales (et sociales|des ménages supprimées)/, villepin: /^Niches fiscales/, glucksmann: /^CSG des salariés baissée/ };

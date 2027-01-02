@@ -123,7 +123,7 @@ function defile() {
   prevu = false;
   const y = window.scrollY, d = y - dernier;
   if (!visible || y < entete.offsetHeight + 20) { cacher(false); dernier = y; return; }
-  if (entete.contains(document.activeElement) && document.activeElement !== document.body) { cacher(false); dernier = y; return; }
+  if (entete.querySelector(':focus-visible')) { cacher(false); dernier = y; return; }
   if (d > 8) { cacher(true); dernier = y; } else if (d < -8) { cacher(false); dernier = y; }
 }
 window.addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(defile); } }, { passive: true });

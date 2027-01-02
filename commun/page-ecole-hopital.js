@@ -32,7 +32,7 @@ function salaire() {
   const k = S.k, base = D.sal[k], haut = Math.max(...IDS.map(i => D.c[i][k][1])), pc = x => (x - base) / (haut - base) * 100;
   document.querySelectorAll('#sal-k button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
   $('#sal').innerHTML = IDS.map(i => { const c = D.c[i], [a, b] = c[k]; return `<li${i === FRISE.choisi ? ' class="choisi"' : ''}><span class="p">${F.portrait(i)}</span><span class="nom">${F.nomComplet(i)}</span><span class="piste" aria-hidden="true"><i class="sur" style="left:0;width:${pc(a)}%"></i>${b > a ? `<i class="max" style="left:${pc(a)}%;width:${pc(b) - pc(a)}%"></i>` : ''}</span><span class="v">${b > a ? F.fmt(a, 0) + ' à ' + eur(b) : (c.env ? 'environ ' : '') + eur(a)}<small>${c.vieux ? 'texte de 2022' : '+' + eur(a - base) + (b > a ? ' au moins' : '')}</small></span></li>`; }).join('');
-  $('#sal-note').textContent = 'Aujourd\'hui : ' + eur(base) + (k === 'deb' ? ' après un an de métier.' : ' après quinze ans de métier.') + ' Partie hachurée : entre le minimum et le maximum annoncés.';
+  $('#sal-note').textContent = 'Aujourd\'hui : ' + eur(base) + (k === 'deb' ? ' après un an de métier.' : ' après quinze ans de métier.') + ' Partie hachurée : entre le minimum et le maximum annoncés. La hausse des prix n\'est pas déduite : 20 % de plus en cinq ans, c\'est environ 10 % de pouvoir d\'achat.';
 }
 $('#sal-k').onclick = e => { const b = e.target.closest('button'); if (b) { S.k = b.dataset.k; salaire(); } };
 

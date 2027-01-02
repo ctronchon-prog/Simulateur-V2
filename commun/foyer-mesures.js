@@ -297,7 +297,7 @@ function ticket(id, v, options) {
     m.r(R, v); const apres = F.budget(v, R), an = apres.total - avant.total, detail = Object.keys(POSTES).map(k => ({ k, nom: POSTES[k], an: apres[k] - avant[k] })).filter(d => Math.abs(d.an) >= 6);
     const libre = m.hors ? F.budget(v, Object.assign({}, R, { [m.hors]: true })).total - apres.total : 0;
     const l = { id: m.id, n: m.n, s: m.s, moy: !!m.moy, flou: !!m.flou, hausse: !!m.hausse, an, detail, x: txt(m.x, v) + (libre > 60 ? ' Si elle n\'y comptait pas, vous toucheriez ' + eur(libre / 12) + ' de plus par mois.' : ''), u: (m.u || []).map(k => S[id][k]).filter(Boolean) };
-    if (Math.abs(an) < 6) non.push({ id: m.id, n: m.n, x: m.id === 'garantie' && m.non ? txt(m.non, v) : l.x, nul: true }); else lignes.push(l);
+    if (Math.abs(an) < 6 && libre <= 60) non.push({ id: m.id, n: m.n, x: m.id === 'garantie' && m.non ? txt(m.non, v) : l.x, nul: true }); else lignes.push(l);
     avant = apres;
   });
   const droits = P[id].droits.filter(d => d.q(v)).map(d => ({ k: d.k, n: d.n, s: d.s, x: txt(d.x, v) }));

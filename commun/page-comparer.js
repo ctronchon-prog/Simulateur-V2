@@ -10,7 +10,7 @@ const Q = [
   { id: 'aises', k: 'haut10', titre: 'Et pour les 10 % les plus aisés ?', court: '10 % les plus aisés', sous: '10 % les plus aisés', dir: 1, unite: '%', signe: true, ecart: true, grp: true, def: "Écart de pouvoir d'achat des 10 % de ménages les plus aisés." },
   { id: 'croissance', k: 'y', titre: "Qui fait le plus grandir l'économie ?", court: 'Richesse produite', sous: 'écart de PIB', dir: 1, unite: '%', signe: true, ecart: true, def: "Richesse produite en plus ou en moins qu'une France sans changement : le PIB, en volume." },
   { id: 'deficit', k: 'def', titre: 'Qui réduit le plus le déficit ?', court: 'Déficit public', sous: '% du PIB', dir: -1, unite: '%', def: "Ce que l'État, les collectivités et la Sécurité sociale dépensent de plus qu'ils n'encaissent, en % du PIB. La règle européenne vise moins de 3 %." },
-  { id: 'dette', k: 'debt', titre: 'Qui fait le plus baisser la dette ?', court: 'Dette publique', sous: '% du PIB', dir: -1, unite: '%', dec: 0, def: "Dette des administrations, en % de la richesse produite en un an." },
+  { id: 'dette', k: 'debt', titre: 'Où en serait la dette en 2032 ?', court: 'Dette publique', sous: '% du PIB', dir: -1, unite: '%', dec: 0, def: "Dette des administrations, en % de la richesse produite en un an." },
   { id: 'prix', k: 'infl', titre: 'Qui fait le moins monter les prix ?', court: 'Inflation', sous: '% sur un an', dir: -1, unite: '%', def: "Hausse des prix sur l'année. Une inflation plus forte rogne le pouvoir d'achat mais allège le poids de la dette." },
   { id: 'partage', k: 'wsh', titre: 'Comment se partage la richesse créée par les entreprises ?', court: 'Part des salaires', sous: '% de la valeur ajoutée', dir: 0, unite: '%', def: "Part de la valeur ajoutée des entreprises versée en salaires. Le reste va aux marges (investissement, dividendes) et aux impôts sur la production. Pas de bonne réponse : c'est un choix de partage." }
 ];
@@ -40,7 +40,7 @@ function reponse() {
   const best = meilleur(x);
   let ctr;
   if (best) {
-    let pire = null; Q.filter(y => y.dir && y.id !== x.id && y.id !== 'aises').forEach(y => { const r = rang(y, best); if (!pire || r > pire.r) pire = { y, r }; });
+    let pire = null; Q.filter(y => y.dir && y.id !== x.id).forEach(y => { const r = rang(y, best); if (!pire || r > pire.r) pire = { y, r }; });
     const b = bandeQ(x, best);
     ctr = `<div><h3>En tête en ${an}${an === 2037 ? ' (tendance)' : ''} : ${nom(best)}</h3><p>${fv(x, v(x, best))} avec vos réglages. Sa fourchette complète va de ${fv(x, b[0])} à ${fv(x, b[1])}.</p></div>
       <div><h3>En contrepartie</h3><p>${pire.r >= 2 ? `Sur « ${pire.y.court.toLowerCase()} », ce programme se classe ${pire.r + 1}<sup>e</sup> sur ${ids.length} : ${fv(pire.y, v(pire.y, best))}.` : 'Ce programme se classe dans les deux premiers sur toutes les autres questions.'}</p></div>`;

@@ -149,10 +149,10 @@ function titre(id, a) {
   a = a || 2032;
   const dE = val(id, 'dE', a), dd = val(id, 'debt', a) - val('ref', 'debt', a), b10 = groupe(id, 'bas10', a), h10 = groupe(id, 'haut10', a);
   const bits = [];
-  bits.push(Math.abs(dE) < 50 ? 'Emploi presque inchangé' : (dE > 0 ? '+' : '−') + milliers(dE) + ' emplois');
-  bits.push(Math.abs(dd) < 0.5 ? 'dette presque inchangée' : 'dette ' + sgn(dd, 0) + ' pt' + (Math.abs(dd) >= 1.5 ? 's' : ''));
+  bits.push(Math.abs(dE) < 50 ? 'presque autant d\'emplois' : milliers(dE) + ' emplois de ' + (dE > 0 ? 'plus' : 'moins'));
+  bits.push(Math.abs(dd) < 0.5 ? 'dette presque égale' : 'dette plus ' + (dd > 0 ? 'haute' : 'basse') + ' de ' + fmt(Math.abs(dd), 0) + ' point' + (Math.abs(dd) >= 1.5 ? 's' : ''));
   bits.push((Math.abs(b10 - h10) < 1 ? 'écarts de revenus presque inchangés' : b10 > h10 ? 'écarts de revenus resserrés' : 'écarts de revenus élargis'));
-  return bits.join(', ');
+  return 'Face à une France sans changement : ' + bits.join(', ');
 }
 
 /* ---------- Glossaire ---------- */

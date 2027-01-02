@@ -5,6 +5,12 @@
 const F = FR, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
 // t : la décision ; taille : ce qui est testé ; deja, perdu, gagne : ce que montre chaque étape ; x : pourquoi
 const D = {
+  tva: { t: 'Relever la TVA', taille: 'un taux normal relevé de 1 point, de 20 à 21 %', perdu: 'Les prix montent : les ménages achètent moins, et l\'État relève les pensions et les aides qui suivent les prix',
+    x: 'La TVA fait monter les prix. Comme les pensions et les aides suivent les prix, l\'État en rend une partie.' },
+  impot: { t: 'Relever l\'impôt sur le revenu', taille: '10 milliards d\'euros d\'impôt en plus par an', perdu: 'Les ménages achètent un peu moins : moins de TVA et d\'emplois',
+    x: 'Cet impôt est payé surtout par des ménages aisés. Ils réduisent leurs économies plus que leurs achats.' },
+  societes: { t: 'Relever l\'impôt sur les sociétés', taille: 'un taux relevé de 2 points, de 25 à 27 %', perdu: 'Les entreprises investissent moins et s\'installent un peu moins en France',
+    x: 'L\'impôt réduit ce que les entreprises gardent pour investir. L\'activité baisse peu les premières années.' },
   postes: { t: 'Supprimer des postes publics', taille: '100 000 postes publics supprimés', deja: 'Les cotisations et la CSG prises sur ces salaires : l\'État les touchait déjà', perdu: 'L\'activité ralentit : moins d\'impôts, plus d\'allocations chômage',
     x: 'Un salaire public versé revient en partie à l\'État le jour même, en cotisations. Le reste est surtout dépensé, et les emplois supprimés ne sont pas remplacés tout de suite ailleurs.' },
   aides: { t: 'Baisser les aides aux plus modestes', taille: '10 milliards d\'euros d\'aides en moins par an', perdu: 'Les achats baissent : moins de TVA, moins d\'emplois, moins d\'impôts',
@@ -14,15 +20,9 @@ const D = {
   chantiers: { t: 'Réduire les chantiers publics', taille: '10 milliards d\'euros de travaux en moins par an', perdu: 'Les entreprises du bâtiment perdent des commandes : moins d\'emplois et d\'impôts',
     x: 'Une école ou une ligne de train en moins, ce sont des commandes perdues tout de suite. Plus tard, le pays produit aussi un peu moins bien.' },
   age: { t: 'Repousser l\'âge de la retraite', taille: 'un an de travail en plus', perdu: 'Au début, l\'emploi ne suit pas : certains restent au chômage au lieu d\'être à la retraite', gagne: 'Plus de personnes travaillent : elles paient des cotisations et des impôts',
-    x: 'C\'est la décision qui change le plus avec le temps. Les premières années, tous ne gardent pas leur emploi. Ensuite, ceux qui travaillent plus longtemps rapportent plus que les pensions économisées.' },
-  impot: { t: 'Relever l\'impôt sur le revenu', taille: '10 milliards d\'euros d\'impôt en plus par an', perdu: 'Les ménages achètent un peu moins : moins de TVA et d\'emplois',
-    x: 'Cet impôt est payé surtout par des ménages aisés. Ils réduisent leurs économies plus que leurs achats.' },
-  societes: { t: 'Relever l\'impôt sur les sociétés', taille: 'un taux relevé de 2 points, de 25 à 27 %', perdu: 'Les entreprises investissent moins et s\'installent un peu moins en France',
-    x: 'L\'impôt réduit ce que les entreprises gardent pour investir. L\'activité baisse peu les premières années.' },
-  tva: { t: 'Relever la TVA', taille: 'un taux normal relevé de 1 point, de 20 à 21 %', perdu: 'Les prix montent : les ménages achètent moins, et l\'État relève les pensions et les aides qui suivent les prix',
-    x: 'La TVA fait monter les prix. Comme les pensions et les aides suivent les prix, l\'État en rend une partie.' }
+    x: 'C\'est la décision qui change le plus avec le temps. Les premières années, tous ne gardent pas leur emploi. Ensuite, ceux qui travaillent plus longtemps rapportent plus que les pensions économisées.' }
 };
-const IDS = Object.keys(D), LECTURES = ['L\'offre', 'Les deux', 'La demande'], ANS = [2030, 2036], S = { d: 'postes', l: 1, a: 0 };
+const IDS = Object.keys(D), LECTURES = ['L\'offre', 'Les deux', 'La demande'], ANS = [2030, 2036], S = { d: 'tva', l: 1, a: 0 };
 let minuteries = [], faite = false;
 const lu = (d, l = S.l, a = S.a) => { const o = EURO.decisions[d][a], r = o.reste[l]; return { r, deja: o.deja, perdu: 100 - o.deja - r, pib: o.pib[l], dette: o.dette[l] }; };
 const cts = n => Math.abs(n) + (Math.abs(n) > 1 ? ' centimes' : ' centime'), pts = x => F.fmt(Math.abs(x), 1) + (Math.abs(x) >= 2 ? ' points' : ' point');
@@ -64,7 +64,8 @@ function dessiner(anime) {
   const x = Math.round(v.dette * 10) / 10, p = Math.round(v.pib * 10) / 10;
   $('#eu-dette').innerHTML = `<b>Et la dette ?</b> ` + (x === 0 ? `En ${ANS[S.a]}, elle ne bouge presque pas.` : `En ${ANS[S.a]}, elle ${x > 0 ? 'monte' : 'baisse'} de ${pts(x)} de PIB.`) + ' ' +
     (x > 0 ? `Elle se mesure par rapport au PIB, et le PIB a baissé de ${F.fmt(Math.abs(v.pib), 1)} %. Il reste trop peu d'euros pour compenser cette baisse : voilà comment des économies peuvent faire monter la dette.`
-      : x === 0 ? 'Les euros gagnés la font baisser, le recul du PIB la fait monter, et les deux se compensent.'
+      : x === 0 ? (v.pib < 0 ? 'Les euros gagnés la font baisser, le recul du PIB la fait monter, et les deux se compensent.' : 'Le PIB change peu, et l\'État n\'a pas encore gagné grand-chose.')
+      : S.d === 'tva' ? `Le PIB recule de ${F.fmt(Math.abs(v.pib), 1)} %, mais les prix montent : la même dette pèse donc moins lourd face à un PIB compté en euros.`
       : p < 0 ? `Le PIB recule de ${F.fmt(Math.abs(v.pib), 1)} %, mais il reste assez d'euros pour l'emporter.` : p > 0 ? `Le PIB monte de ${F.fmt(v.pib, 1)} %, ce qui aide aussi.` : 'Le PIB, lui, change très peu.');
   const m = Math.max(100, ...IDS.map(i => lu(i).r)); // la barre la plus longue donne l'échelle
   $('#eu-huit').innerHTML = IDS.map(i => { const w = lu(i), r = Math.max(0, w.r), large = k => (k / m * 100) + '%'; return `<li><button type="button" data-d="${i}"${i === S.d ? ' aria-pressed="true"' : ' aria-pressed="false"'}><span>${D[i].t}</span><span class="piste" aria-hidden="true"><i class="reste" style="width:${large(Math.min(100, r))}"></i>${w.r > 100 ? `<i class="gain" style="width:${large(w.r - 100)}"></i>` : `<i class="creux" style="width:${large(100 - r)}"></i>`}</span><b>${String(w.r).replace('-', '−')}</b></button></li>`; }).join('');
@@ -75,5 +76,7 @@ function dessiner(anime) {
   let t = 700; const plus = (f, n) => { minuteries.push(setTimeout(f, t)); t += n; };
   etapes.forEach((e, i) => { if (!i) return; plus(() => { svg.classList.add('v-' + e[0]); if (e[0] === 'reste') svg.classList.add('fini'); lis[i].classList.add('vu'); }, e[0] === 'perdu' || e[0] === 'deja' ? 1500 : 900); });
 }
-window.EURO_VUE = { montrer() { if (!faite) construire(); dessiner(true); } };
+// Le trajet se joue quand les pièces sont à l'écran, pas avant
+let veille; window.EURO_VUE = { montrer() { if (!faite) construire(); dessiner(false); if (veille) veille.disconnect(); if (!('IntersectionObserver' in window)) return;
+  veille = new IntersectionObserver(l => { if (l[l.length - 1].isIntersecting) { veille.disconnect(); dessiner(true); } }, { threshold: 0.6 }); veille.observe($('#eu-svg')); } };
 })();

@@ -33,7 +33,7 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 | `commun/calcul.js` | Passe du moteur aux résultats affichés ; partagé par les précalculs et par les pages qui recalculent en direct |
 | `commun/reglages.js` | Les deux réglages du visiteur, gardés pour tout le site s'il coche la case (session de l'onglet) ; le rappel sous la frise est dans `commun/frise.js` |
 | `commun/ecoles.js` | Résultats de 2032 selon chacune des six écoles d'économistes (généré, ne pas modifier) |
-| `commun/conseil.js` | Le conseil des économistes : textes des six écoles (les marxistes en deux courants) et affichage |
+| `commun/conseil.js` | Le conseil des économistes : textes des six écoles et affichage |
 | `commun/foyer.js`, `commun/foyer-mesures.js` | « Pour vous » : impôt, prestations et retraite d'un foyer en 2027, puis ce que chaque mesure des huit programmes lui change, ligne par ligne, avec sa source |
 | `commun/foyer-moyennes.js` | Moyennes du modèle utiles à « Pour vous » : prix et économie en 2032 (généré, ne pas modifier) |
 | `commun/services.js`, `ecole-hopital.html` | L'école et l'hôpital : chiffres de départ, promesses et sources |

@@ -52,17 +52,18 @@ const GROUPES = [
     ['immo', 'nombre', 'Autres biens immobiliers', '€', () => true],
     ['epargne', 'nombre', 'Épargne et placements', '€', () => true],
     ['revcap', 'nombre', 'Intérêts et dividendes imposables, par an', '€', () => true, 'Sans le livret A ni le LDD.'],
+    ['interets', 'nombre', 'dont intérêts', '€', s => s.revcap > 0, 'Le reste est compté comme des dividendes.'],
     ['loyers', 'nombre', 'Loyers que vous touchez, par an', '€', () => true]]],
   ['Votre nationalité', [
-    ['nation', 'liste', 'Vous êtes', [['', 'français, ou en France depuis plus de dix ans'], ['cinq', 'étranger, en France depuis cinq à dix ans'], ['nouveau', 'étranger, en France depuis moins de cinq ans']], () => true, 'Deux programmes réservent des aides selon ce critère.']]]
+    ['nation', 'liste', 'Vous êtes', [['', 'français, ou en France depuis plus de dix ans'], ['cinq', 'étranger, en France depuis cinq à dix ans'], ['nouveau', 'étranger, en France depuis moins de cinq ans']], () => true, 'Trois programmes réservent des aides selon ce critère. Hors Union européenne, la loi demande déjà cinq ans de séjour pour le RSA et la prime d\'activité.']]]
 ];
-const NOMBRES = { age: [16, 100], net: [0, 60000], net2: [0, 60000], loyer: [0, 9000], debut: [14, 45], trous: [0, 45], hsup: [0, 80], transport: [0, 900], km: [0, 120000], elec: [0, 1500], gaz: [0, 1500], logement: [0, 3e7], immo: [0, 1e8], epargne: [0, 1e9], revcap: [0, 2e7], loyers: [0, 2e7], domicile: [0, 1e5], garde: [0, 1e5], dons: [0, 1e6] };
+const NOMBRES = { age: [16, 100], net: [0, 60000], net2: [0, 60000], loyer: [0, 9000], debut: [14, 45], trous: [0, 45], hsup: [0, 80], transport: [0, 900], km: [0, 120000], elec: [0, 1500], gaz: [0, 1500], logement: [0, 3e7], immo: [0, 1e8], epargne: [0, 1e9], revcap: [0, 2e7], interets: [0, 2e7], loyers: [0, 2e7], domicile: [0, 1e5], garde: [0, 1e5], dons: [0, 1e6] };
 const VIDES = ['km', 'elec', 'gaz']; // laissés vides, ils sont estimés
 const LISTES = { sit: SIT, sit2: SIT, loge: [['locataire', 'Locataire'], ['proprio', 'Propriétaire'], ['gratuit', 'Logé gratuitement']], zone: [[1], [2], [3]], secteur: [['']].concat(F.R.secteurs.map(s => [s.id])) };
 GROUPES.forEach(g => g[1].forEach(c => { if (c[1] === 'liste') LISTES[c[0]] = c[3]; }));
 const COCHES = ['couple', 'prof', 'penible', 'veuf', 'benevole', 'rattache'];
 const VIERGE = { sit: 'prive', age: 32, net: 2200, couple: false, sit2: 'prive', net2: 1800, enfants: [], loge: 'locataire', loyer: 700, zone: 2, quotite: 1, quotite2: 1, debut: 21, trous: 0, grande: '', hsup: 0, prof: false, penible: false, trois: '', veuf: false, benevole: false,
-  bourse: '', rattache: true, elec: null, gaz: null, moteur: 'essence', km: null, transport: 0, domicile: 0, garde: 0, dons: 0, logement: 0, immo: 0, epargne: 0, revcap: 0, loyers: 0, nation: '', secteur: '' };
+  bourse: '', rattache: true, elec: null, gaz: null, moteur: 'essence', km: null, transport: 0, domicile: 0, garde: 0, dons: 0, logement: 0, immo: 0, epargne: 0, revcap: 0, interets: 0, loyers: 0, nation: '', secteur: '' };
 const EXEMPLES = [
   { nom: 'Étudiante boursière, petit boulot', mois: 450, sit: 'etudiant', age: 20, net: 450, loyer: 420, bourse: '4', moteur: 'aucun', transport: 30 },
   { nom: 'Couple sans enfant', mois: 4000, sit: 'prive', age: 32, net: 2200, couple: true, sit2: 'prive', net2: 1800, loyer: 850 },
@@ -86,12 +87,14 @@ function lire() {
   if (Array.isArray(o.enfants)) s.enfants = o.enfants.filter(e => Number.isInteger(e) && e >= 0 && e <= 20).slice(0, 8);
   return s;
 }
-const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(st)); } catch (e) { /* navigation privée : tant pis */ } };
-let exemple = 1, st = lire(), sansFlou = false, ouvert = FRISE.choisi; if (st) exemple = -1; else st = copie(EXEMPLES[1]);
+const CLE_EX = 'crash-test-exemple', garder = () => { try { if (exemple < 0) { sessionStorage.setItem(CLE, JSON.stringify(st)); sessionStorage.removeItem(CLE_EX); } else sessionStorage.setItem(CLE_EX, exemple); } catch (e) { /* navigation privée : tant pis */ } };
+// mien : les réponses du visiteur, gardées pendant qu'il regarde un exemple
+const exGarde = () => { try { const i = sessionStorage.getItem(CLE_EX); return i !== null && /^\d$/.test(i) && EXEMPLES[+i] ? +i : null; } catch (e) { return null; } };
+let mien = lire(), exemple = exGarde() !== null ? exGarde() : mien ? -1 : 1, st = exemple < 0 ? copie(mien) : copie(EXEMPLES[exemple]), sansFlou = false, ouvert = FRISE.choisi;
 
 /* ---------- Formulaire ---------- */
 const AGE_ENFANT = e => e === 0 ? 'moins d\'un an' : pluriel(e, 'an', 'ans');
-$('#personas').innerHTML = EXEMPLES.map((p, i) => `<button type="button" data-i="${i}">${p.nom}<small>${eur(p.mois)} par mois</small></button>`).join('');
+$('#personas').innerHTML = '<button type="button" data-i="-1">Mes réponses<small>revenir à ma situation</small></button>' + EXEMPLES.map((p, i) => `<button type="button" data-i="${i}">${p.nom}<small>${eur(p.mois)} par mois</small></button>`).join('');
 $('#q-sit').innerHTML = SIT.map(s => `<button type="button" data-k="sit" data-v="${s[0]}">${s[1]}</button>`).join('');
 $('#sit2').innerHTML = SIT.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
 $('#q-couple').innerHTML = [['', 'Seul'], ['1', 'En couple']].map(s => `<button type="button" data-k="couple" data-v="${s[0]}">${s[1]}</button>`).join('');
@@ -102,8 +105,8 @@ $('#champs').innerHTML = GROUPES.map((g, i) => `<div class="gr" data-g="${i}"><h
     : `<label class="ch" data-c="${j}"><span>${c[2]}</span>${c[1] === 'liste' ? `<select id="${id}" data-k="${c[0]}">${c[3].map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>` : `<span class="u"><input type="number" inputmode="decimal" autocomplete="off" min="${NOMBRES[c[0]][0]}" max="${NOMBRES[c[0]][1]}" id="${id}" data-k="${c[0]}"> ${c[3]}</span>`}${aide}</label>`; }).join('')}</div></div>`).join('');
 
 const nombre = (k, brut) => { if (brut === '' && VIDES.includes(k)) return null; const x = +String(brut).replace(',', '.'); return Math.min(NOMBRES[k][1], Math.max(NOMBRES[k][0], isFinite(x) ? x : 0)); };
-function change(k, v, saisie) { st[k] = v; exemple = -1; maj(saisie); }
-$('#personas').onclick = e => { const b = e.target.closest('button'); if (!b) return; exemple = +b.dataset.i; st = copie(EXEMPLES[exemple]); maj(); };
+function change(k, v, saisie) { st[k] = v; exemple = -1; mien = copie(st); maj(saisie); }
+$('#personas').onclick = e => { const b = e.target.closest('button'); if (!b) return; exemple = +b.dataset.i; st = copie(exemple < 0 ? mien : EXEMPLES[exemple]); maj(); };
 $('#formulaire').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.k) change(b.dataset.k, b.dataset.k === 'couple' ? !!b.dataset.v : b.dataset.v);
@@ -118,9 +121,11 @@ $('#formulaire').addEventListener('input', e => {
 });
 // En quittant une case, on y remet la valeur retenue (bornée)
 $('#formulaire').addEventListener('change', e => { if (e.target.type === 'number') maj(); });
+// Toucher une case sélectionne son chiffre : ce qu'on tape le remplace, au lieu de s'y ajouter
+$('#formulaire').addEventListener('focusin', e => { const t = e.target; if (t.type === 'number') setTimeout(() => t.select(), 0); });
 
 function formulaire(saisie) {
-  document.querySelectorAll('#personas button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === exemple));
+  document.querySelectorAll('#personas button').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.i === exemple); if (b.dataset.i === '-1') b.hidden = !mien; });
   document.querySelectorAll('#formulaire .choix button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === 'couple' ? !!b.dataset.v === st.couple : b.dataset.v === st[b.dataset.k]));
   document.querySelectorAll('#formulaire [data-k]:not(button)').forEach(c => { if (c === saisie) return; if (c.type === 'checkbox') c.checked = st[c.dataset.k]; else c.value = st[c.dataset.k] === null ? '' : st[c.dataset.k]; });
   $('#age-r').value = st.age; $('#rev-r').value = Math.min(9000, st.net);
@@ -149,7 +154,7 @@ function aujourdhui(v) {
 
 /* ---------- Les huit programmes ---------- */
 let v, T = {};
-const moisRetraite = t => { const r = t.retraite; if (!r) return ''; if (r.apres === null) return 'Départ à <b>l\'âge choisi</b>'; return 'Départ à <b>' + M.ageTxt(r.apres) + '</b>' + (Math.abs(r.apres - r.avant) < 0.1 ? ', comme aujourd\'hui' : ''); };
+const moisRetraite = t => { const r = t.retraite; if (!r) return ''; if (r.apres === null) return 'Retraite à <b>l\'âge choisi</b>'; return 'Retraite à <b>' + M.ageTxt(r.apres) + '</b>' + (Math.abs(r.apres - r.avant) < 0.1 ? ', comme aujourd\'hui' : ''); };
 function rangs() {
   const ids = F.CANDIDATS.map(c => c.id), x = ids.map(i => Math.round(T[i].total / 12)), haut = Math.max(50, ...x), bas = Math.min(0, ...x), large = haut - bas, zero = -bas / large * 100, z = $('#rangs');
   if (!z.firstChild) z.innerHTML = ids.map(i => `<li><button type="button" class="rang" data-id="${i}"><span class="p">${F.portrait(i)}</span><span class="nom">${F.nomComplet(i)}</span><span class="piste" aria-hidden="true"><span class="bar"></span></span><span class="m"></span><span class="age"></span></button></li>`).join('');
@@ -160,11 +165,11 @@ function rangs() {
 }
 
 /* ---------- Le ticket du candidat choisi ---------- */
-const ICONES = { temps: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', une: '<path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5S10.8 3.5 8.3 3.5a2 2 0 0 0 0 4zM12 7.5s1.2-4 3.7-4a2 2 0 0 1 0 4z"/>', pret: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', epargne: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>', emploi: '<rect x="3.5" y="8" width="17" height="11.5" rx="2"/><path d="M9 8V5.5h6V8M3.5 13h17"/>', droit: '<path d="M5 12.5l4.5 4.5L19 7.5"/>' };
+const ICONES = { temps: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', une: '<path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5S10.8 3.5 8.3 3.5a2 2 0 0 0 0 4zM12 7.5s1.2-4 3.7-4a2 2 0 0 1 0 4z"/>', pret: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', epargne: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>', emploi: '<rect x="3.5" y="8" width="17" height="11.5" rx="2"/><path d="M9 8V5.5h6V8M3.5 13h17"/>', droit: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', perte: '<path d="M5 12h14"/>' };
 const SORTE = { une: 'Une seule fois. ', pret: 'Un prêt ou une location. ', epargne: 'Argent bloqué. ' };
 const icone = k => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`;
 function ligne(l, m) {
-  const marque = l.flou ? 'Économie annoncée sans dire qui paie, répartie par le site' : l.moy ? 'Effet moyen, pas votre cas précis' : l.s === 'h' ? 'Hypothèse du site' : l.s === 'n' ? 'Chiffre non vérifié à la source' : '';
+  const marque = l.hausse ? 'Hausse annoncée sans règle, répartie par le site' : l.flou ? 'Économie annoncée sans dire qui paie, répartie par le site' : l.moy ? 'Effet moyen, pas votre cas précis' : l.s === 'h' ? 'Hypothèse du site' : l.s === 'n' ? 'Chiffre non vérifié à la source' : '';
   return `<details data-l="${l.id}"><summary><span class="l"><span class="t">${l.n}</span>${marque ? `<span class="hyp">${marque}</span>` : ''}</span><span class="m${m < 0 ? ' moins' : ''}">${seur(m)}</span></summary><div class="calc">${l.x ? `<p>${l.x}</p>` : ''}${l.detail.length > 1 ? `<p class="somme">Le calcul : ${l.detail.map(d => d.nom + ' ' + seur(d.an / 12)).join(', ')}.</p>` : ''}${l.u.length ? `<p>${l.u.length > 1 ? 'Sources' : 'Source'} : ${l.u.map(u => u[1] ? `<a href="${u[1]}" rel="noopener">${u[0]}</a>` : u[0]).join(', ')}.</p>` : ''}</div></details>`;
 }
 function ticket() {
@@ -174,8 +179,8 @@ function ticket() {
   const t = T[id], total = t.total / 12, m = repartir(t.lignes.map(l => l.an / 12), total), L = t.lignes.map((l, i) => [l, m[i]]), plus = L.filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1]), moins = L.filter(x => x[1] < 0).sort((a, b) => a[1] - b[1]);
   const ouverts = [...z.querySelectorAll('details[open]')].map(d => d.dataset.l), meme = z.dataset.id === id; z.dataset.id = id;
   $('#detail-titre').innerHTML = 'Le programme ' + de(id) + '<span class="nb">' + F.QUI[id].prenom + '</span> ' + F.QUI[id].nom + ', pour vous';
-  const flou = L.filter(x => x[0].flou).reduce((s, x) => s + x[1], 0);
-  z.innerHTML = `<article class="ticket${meme ? '' : ' sort'}"><div class="tete"><div class="mini">${F.portrait(id)}</div><p>Programme de</p><h3>${F.nomComplet(id).toUpperCase()}</h3><p>${exemple >= 0 ? 'Foyer d\'exemple' : 'Votre foyer'}, par mois, avec les règles de 2032</p></div>
+  const flou = L.filter(x => x[0].flou && !x[0].hausse).reduce((s, x) => s + x[1], 0);
+  z.innerHTML = `<article class="ticket${meme ? '' : ' sort'}"><div class="tete"><div class="mini">${F.portrait(id)}</div><p>Programme de</p><h3>${F.nomComplet(id).toUpperCase()}</h3><p>${exemple >= 0 ? $('#drap').textContent : 'Votre foyer'}, par mois, avec les règles de 2032</p></div>
     ${plus.length ? '<h4>En plus</h4>' + plus.map(x => ligne(...x)).join('') : ''}${moins.length ? '<h4>En moins</h4>' + moins.map(x => ligne(...x)).join('') : ''}
     ${L.length ? '' : '<div class="vide">Aucune mesure chiffrable de ce programme ne change votre budget, d\'après vos réponses.</div>'}
     <div class="total"><span>TOTAL PAR MOIS</span><span class="m${Math.round(total) < 0 ? ' moins' : ''}">${seur(total)}</span></div>
@@ -194,7 +199,7 @@ function cote(t) {
       <p class="note">Premier âge où vous auriez une pension complète si vous travaillez sans interruption. Point blanc : ce programme. Point gris : la loi actuelle.</p></div>`; }
   const l = t.droits.slice(), c = t.chomage;
   if (c && Math.abs(c.apres - c.avant) > 0.1) l.unshift({ k: 'temps', n: 'Chômage indemnisé ' + F.fmt(c.apres, c.apres % 1 ? 1 : 0) + ' mois au plus, contre ' + F.fmt(c.avant, c.avant % 1 ? 1 : 0), s: c.s, x: c.s === 'h' ? 'Le candidat veut revenir aux durées d\'avant 2023. À votre âge.' : 'À votre âge.' });
-  if (l.length) vie += `<ul class="droits">${l.map(d => `<li>${icone(d.k)}<div><b>${d.n}</b><span>${SORTE[d.k] || ''}${d.s === 'h' ? 'Hypothèse du site. ' : ''}${d.x}</span></div></li>`).join('')}</ul>`;
+  if (l.length) vie += `<ul class="droits">${l.map(d => `<li${d.k === 'perte' ? ' class="perte"' : ''}>${icone(d.k)}<div><b>${d.n}</b><span>${SORTE[d.k] || ''}${d.s === 'h' ? 'Hypothèse du site. ' : ''}${d.x}</span></div></li>`).join('')}</ul>`;
   if (vie) h.push(`<section class="carte"><h3>Votre vie, pas seulement votre argent</h3><p class="sous">Ce que le total ne compte pas.</p>${vie}</section>`);
   h.push('<section class="carte" id="eco"></section>'); $('#cote').innerHTML = h.join(''); economie(t.id);
 }
@@ -208,7 +213,7 @@ function economie(id) {
   const z = $('#eco'); if (!z) return; const e = valeursEco(id), s = F.R.secteurs.find(x => x.id === st.secteur), n = s ? F.val(id, 'sec.' + s.id + '.emp', AN) : 0, prix = F.fmt(Math.abs(e.prix), 1), marge = F.val(id, 'size.tpe.margin', AN) - F.val('ref', 'size.tpe.margin', AN);
   z.innerHTML = `<h3>Et l'économie ? À part du total</h3><p class="sous">Moyennes de tout le pays en 2032, face à une France sans changement. Elles viennent du modèle du site, pas de votre situation.</p>
     <div class="eco"><div><b>${F.spct(e.prix)}</b><span>les prix, en niveau</span></div><div><b>${F.spct(e.salaires)}</b><span>le salaire moyen, prix déduits</span></div><div><b>${F.pct(e.u)}</b><span>de chômage (${F.pct(e.ref)} sans changement)</span></div></div>
-    <p class="note">${Math.abs(e.prix) < 0.3 ? 'Les prix seraient presque les mêmes.' : e.prix > 0 ? 'Avec des prix plus hauts de ' + prix + ' %, les montants du ticket achèteraient un peu moins que ce que vous achetez aujourd\'hui avec la même somme.' : 'Avec des prix plus bas de ' + prix + ' %, la même somme achèterait un peu plus.'} La hausse moyenne des salaires contient déjà celles du ticket : il ne faut pas les additionner.</p>
+    <p class="note">${Math.abs(e.prix) < 0.3 ? 'Les prix seraient presque les mêmes.' : e.prix > 0 ? 'Avec des prix plus hauts de ' + prix + ' % que sans changement, 100 € achèteraient autant que ' + Math.round(100 / (1 + e.prix / 100)) + ' € sans ce programme.' : 'Avec des prix plus bas de ' + prix + ' % que sans changement, 100 € achèteraient autant que ' + Math.round(100 / (1 + e.prix / 100)) + ' € sans ce programme.'} La hausse moyenne des salaires contient déjà celles du ticket : il ne faut pas les additionner.</p>
     ${st.sit === 'indep' ? `<p class="note">Marge moyenne des entreprises de moins de dix salariés : ${F.sgn(marge)} ${Math.abs(marge) >= 2 ? 'points' : 'point'} de leur valeur ajoutée.</p>` : ''}
     <label class="ch" style="margin-top:16px"><span>L'emploi dans votre secteur</span><select id="secteur"><option value="">Choisir un secteur</option>${F.R.secteurs.map(x => `<option value="${x.id}"${x.id === st.secteur ? ' selected' : ''}>${x.nom}</option>`).join('')}</select></label>
     ${s ? `<p class="note"><b>${s.nom}</b> : ${Math.abs(n) < 5 ? 'presque autant d\'emplois' : (n > 0 ? '+' : '−') + F.milliers(n) + ' emplois'} en 2032, pour tout le pays.</p>` : ''}`;
@@ -216,14 +221,20 @@ function economie(id) {
 $('#cote').addEventListener('change', e => { if (e.target.id === 'secteur') { st.secteur = e.target.value; garder(); economie(ouvert); } });
 
 /* ---------- Tout remettre à jour ---------- */
+// Une case cachée ne compte pas : elle reprend sa valeur de départ (un retraité devenu salarié, un propriétaire devenu locataire…)
+function utiles() { const s = copie(st), vues = new Set(), toutes = new Set(); GROUPES.forEach(g => g[1].forEach(c => { toutes.add(c[0]); if (c[4](st)) vues.add(c[0]); })); toutes.forEach(k => { if (!vues.has(k)) s[k] = k === 'rattache' ? false : VIERGE[k]; }); return s; }
 function maj(saisie) {
-  formulaire(saisie); v = FOYER.foyer(Object.assign({}, st, { carriere: st.trous > 0 ? 'incomplete' : 'complete' }));
-  F.CANDIDATS.forEach(c => T[c.id] = M.ticket(c.id, v, { sansFlou })); aujourdhui(v); rangs(); ticket(); if (exemple < 0) garder(); else { try { sessionStorage.removeItem(CLE); } catch (e) { /* idem */ } }
+  formulaire(saisie); v = FOYER.foyer(Object.assign({}, utiles(), { carriere: st.trous > 0 ? 'incomplete' : 'complete' }));
+  F.CANDIDATS.forEach(c => T[c.id] = M.ticket(c.id, v, { sansFlou })); aujourdhui(v); rangs(); ticket(); barre(); garder();
 }
+// Au téléphone, une barre en bas garde le résultat à l'écran pendant qu'on répond ; elle s'efface quand la liste ou le ticket est visible
+function barre() { const b = $('#barre-res'), t = ouvert && T[ouvert]; b.href = t ? '#detail' : '#huit'; b.innerHTML = t ? '<span>' + F.nomComplet(ouvert) + ' : ' + seur(t.total / 12) + ' par mois</span><span>Voir le ticket</span>' : '<span>Les huit programmes, pour vous</span><span>Voir</span>'; }
+{ const vus = new Set(), o = new IntersectionObserver(l => { l.forEach(e => vus[e.isIntersecting ? 'add' : 'delete'](e.target.id)); $('#barre-res').hidden = vus.has('huit') || vus.has('detail') || !vus.size; }); ['formulaire', 'huit', 'detail'].forEach(i => o.observe(document.getElementById(i))); }
 const doux = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-$('#rangs').addEventListener('click', e => { const b = e.target.closest('.rang'); if (!b) return; ouvert = b.dataset.id; FRISE.choisir(ouvert, { silence: true }); rangs(); ticket(); $('#detail').scrollIntoView({ behavior: doux(), block: 'start' }); });
+$('#rangs').addEventListener('click', e => { const b = e.target.closest('.rang'); if (!b) return; ouvert = b.dataset.id; FRISE.choisir(ouvert, { silence: true }); rangs(); ticket(); barre(); $('#detail').scrollIntoView({ behavior: doux(), block: 'start' }); });
 $('#flou').addEventListener('change', e => { sansFlou = !e.target.checked; maj(); });
-FRISE.quandChange(id => { ouvert = id; rangs(); ticket(); });
+// Changer de candidat en lisant un ticket ramène en haut du nouveau
+FRISE.quandChange(id => { const lu = $('#detail').getBoundingClientRect().top < innerHeight / 2; ouvert = id; rangs(); ticket(); barre(); if (id && lu) $('#detail').scrollIntoView({ behavior: doux(), block: 'start' }); });
 REGLAGES.quandChange(() => { F.regler(REGLAGES.l, REGLAGES.e); if (ouvert) economie(ouvert); });
 maj();
 }
