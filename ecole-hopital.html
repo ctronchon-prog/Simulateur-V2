@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr" class="t-neuf t-nuit">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{site} · L'école et l'hôpital</title>
+<link rel="stylesheet" href="commun/site.css?v=2671efad">
+<link rel="stylesheet" href="commun/nuit.css?v=2671efad">
+<!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
+<link rel="preload" as="script" href="commun/resultats.js?v=2671efad">
+<link rel="preload" as="script" href="commun/reglages.js?v=2671efad">
+<link rel="preload" as="script" href="commun/france.js?v=2671efad">
+<link rel="preload" as="script" href="commun/portraits.js?v=2671efad">
+<link rel="preload" as="script" href="commun/services.js?v=2671efad">
+<link rel="preload" as="script" href="commun/site.js?v=2671efad">
+<link rel="preload" as="script" href="commun/frise.js?v=2671efad">
+<link rel="preload" as="script" href="commun/page-ecole-hopital.js?v=2671efad">
+<meta name="theme-color" content="#0B0F2B">
+<style>
+.bande{padding:clamp(30px,4vw,58px) 0}.bande.f{background:var(--tickets)}.bande.g{background:var(--loin)}
+.bande h2{font:700 clamp(26px,3.5vw,44px)/1.06 var(--titre);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.bande .chapeau{margin:12px 0 0;color:var(--encre2);max-width:66ch}
+.etat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.6vw,36px);padding-bottom:clamp(30px,4vw,54px)}
+@media (max-width:860px){.etat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.etat{grid-template-columns:minmax(0,1fr)}}
+.etat b{display:block;font:800 clamp(28px,3vw,38px)/1 var(--titre);letter-spacing:-.02em}
+.etat span{display:block;margin:8px 0 4px;font-weight:600;line-height:1.35}.etat p{margin:0;font-size:14px;color:var(--encre2)}
+.classe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;margin-top:26px}
+@media (max-width:860px){.classe{grid-template-columns:minmax(0,1fr)}}
+.salle{border-radius:22px;background:var(--surface);padding:clamp(16px,2.4vw,28px)}
+.salle svg{display:block;width:100%;height:auto;max-width:470px;margin:0 auto}
+.tab{fill:#0B1230;stroke:#7A81B8;stroke-width:2}.tab-t{fill:#EEF0FF;font:600 15px var(--texte)}
+.el{transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:center}
+.el .tete{fill:var(--bleu)}.el .corps{fill:#2C9DB0}.el .bur{fill:#2C3474}
+.el.parti .tete,.el.parti .corps{opacity:0;transform:translateY(-8px)}.el .tete,.el .corps{transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.el.parti .bur{fill:none;stroke:#2C3474;stroke-width:2;stroke-dasharray:4 4}
+.gros{font:800 clamp(40px,6vw,72px)/1 var(--titre);letter-spacing:-.03em;margin:0}.gros small{font:600 17px/1.3 var(--texte);letter-spacing:0;display:inline-block;margin-left:8px;color:var(--encre2)}
+.dire{margin:14px 0 0;font-size:16.5px;max-width:52ch}.dire.sec{color:var(--encre2);font-size:15px}
+.curseur{margin:22px 0 0}.curseur label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:15px}.curseur label b{white-space:nowrap}
+.curseur input{width:100%;min-height:40px;margin:2px 0 0}
+.curseur .bornes{display:flex;justify-content:space-between;font-size:13px;color:var(--encre2)}
+.annonces{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.annonces button{min-height:44px;padding:5px 15px 5px 6px;border:var(--b-bord);border-radius:var(--r-bouton);background:var(--b-fond);color:var(--b-txt);font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;gap:9px;cursor:pointer;transition:background-color .15s,color .15s,scale .15s}
+.annonces button:hover{border-color:var(--bleu)}.annonces button:active{scale:.96}.annonces button[aria-pressed=true]{background:var(--actif-fond);border-color:var(--actif-fond);color:var(--actif-txt)}
+.annonces .p,.rs .p{display:block;width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none}.annonces .p svg,.rs .p svg{display:block;width:100%;height:100%}.annonces button.seul{padding-left:15px}
+.rs{list-style:none;margin:18px 0 0;padding:0}
+.rs li{display:grid;grid-template-columns:36px 170px minmax(0,1fr) 150px;gap:0 14px;align-items:center;min-height:52px;border-top:1px solid var(--ligne)}
+.rs .nom{font-weight:600}.rs .piste{position:relative;height:30px}.rs .piste i{position:absolute;top:10px;height:10px}
+.rs .sur{background:var(--bleu);border-radius:0 4px 4px 0}.rs .max{background:repeating-linear-gradient(135deg,rgba(90,216,230,.75) 0 3px,rgba(90,216,230,.18) 3px 7px);border-radius:0 4px 4px 0}
+.rs .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.rs .v small{display:block;font-weight:400;font-size:13px;color:var(--encre2)}
+.rs li.choisi .nom{color:var(--bleu)}
+@media (max-width:760px){.rs li{grid-template-columns:36px minmax(0,1fr) auto;padding:8px 0}.rs .piste{grid-column:2/4;grid-row:2;height:18px}.rs .piste i{top:5px;height:8px}}
+.repere{margin:12px 0 0;font-size:14px;color:var(--encre2)}
+.gens{display:flex;flex-wrap:wrap;gap:4px;margin:20px 0 0;max-width:760px}
+.gens svg{width:20px;height:30px;fill:#555E9C}.gens svg.plus{fill:var(--bleu);animation:arrive .4s cubic-bezier(.2,.8,.2,1) backwards}.gens svg.ail{fill:none;stroke:var(--bleu);stroke-width:1.6;animation:arrive .4s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0 0;font-size:14px;color:var(--encre2)}.leg span{display:inline-flex;align-items:center;gap:7px}.leg svg{width:13px;height:20px;fill:#555E9C}.leg svg.plus{fill:var(--bleu)}.leg svg.ail{fill:none;stroke:var(--bleu);stroke-width:1.6}
+.promesses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:24px}
+.promesse{border-radius:18px;background:var(--surface);padding:18px 20px}
+.promesse.choisi{box-shadow:inset 0 0 0 1.5px var(--bleu)}
+.promesse header{display:flex;align-items:center;gap:12px;margin-bottom:6px}.promesse header .p{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none}.promesse header .p svg{display:block;width:100%;height:100%}
+.promesse h3{font:700 17px/1.2 var(--titre);margin:0}
+.promesse dl{margin:0}.promesse dl div{padding:9px 0;border-top:1px solid var(--ligne)}.promesse dl div:first-child{border-top:0}
+.promesse dt{font-size:13.5px;color:var(--encre2)}.promesse dd{margin:1px 0 0;font-size:15px;line-height:1.45}.promesse dd.rien{color:var(--encre2)}
+.promesse .src{margin:8px 0 0;font-size:13.5px;color:var(--encre2)}
+.regles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px;margin:18px 0 0;padding-left:18px;color:var(--encre2);font-size:15px}
+@media (max-width:760px){.regles{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.el .tete,.el .corps{transition:none}.gens svg{animation:none!important}}
+</style>
+</head>
+<body data-page="services">
+<header class="titre-page wrap">
+  <h1>L'école et l'hôpital</h1>
+  <p>Combien d'élèves par classe, combien de soignants, quel salaire pour un professeur : ce que les huit programmes changeraient, avec les mêmes règles de calcul pour tous.</p>
+</header>
+
+<section class="wrap etat" id="etat" aria-label="Aujourd'hui"></section>
+
+<section class="bande f" aria-labelledby="t-classe">
+  <div class="wrap">
+    <h2 id="t-classe">Dans la classe</h2>
+    <p class="chapeau">D'ici 2032, il y aura 1,1 million d'élèves de moins. Sans un seul recrutement, les classes se videraient donc un peu. Choisissez une promesse, ou déplacez le curseur.</p>
+    <div class="classe">
+      <div class="salle"><svg id="salle" viewBox="0 0 400 372" role="img" aria-labelledby="classe-dit"></svg></div>
+      <div>
+        <p class="gros"><span id="classe-n"></span><small>élèves en 2032, dans une classe<br>qui en compte 25 aujourd'hui</small></p>
+        <p class="dire" id="classe-dit" aria-live="polite"></p>
+        <div class="curseur"><label for="postes"><span>Professeurs en plus ou en moins</span><b id="postes-v"></b></label>
+          <input type="range" id="postes" min="-100000" max="200000" step="1000" value="0" autocomplete="off"><div class="bornes" aria-hidden="true"><span>100 000 de moins</span><span>200 000 de plus</span></div></div>
+        <div class="annonces" id="annonces" role="group" aria-label="Promesses de recrutement"></div>
+        <p class="dire sec" id="classe-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bande" aria-labelledby="t-sal">
+  <div class="wrap">
+    <h2 id="t-sal">Le salaire d'un professeur</h2>
+    <p class="chapeau">Salaire net par mois, primes comprises, si la promesse est tenue en 2032. La barre part du salaire d'aujourd'hui.</p>
+    <div class="chips" id="sal-k" role="group" aria-label="Ancienneté" style="margin-top:18px"><button type="button" data-k="deb">Débutant</button><button type="button" data-k="mi">Après 15 ans</button></div>
+    <ul class="rs" id="sal"></ul>
+    <p class="repere" id="sal-note"></p>
+  </div>
+</section>
+
+<section class="bande f" aria-labelledby="t-hop">
+  <div class="wrap">
+    <h2 id="t-hop">À l'hôpital</h2>
+    <p class="chapeau">Les hôpitaux et les cliniques emploient 643 600 infirmiers et aides-soignants. Un personnage en représente 10 000.</p>
+    <div class="annonces" id="hop-choix" role="group" aria-label="Promesses de recrutement de soignants"></div>
+    <div class="gens" id="gens" aria-hidden="true"></div>
+    <p class="leg" aria-hidden="true"><span><svg viewBox="0 0 20 30"><use href="#pers"/></svg>aujourd'hui</span><span><svg class="plus" viewBox="0 0 20 30"><use href="#pers"/></svg>en plus, à l'hôpital</span><span><svg class="ail" viewBox="0 0 20 30"><use href="#pers"/></svg>en plus, ailleurs</span></p>
+    <p class="dire" id="hop-dit" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="bande" aria-labelledby="t-prom">
+  <div class="wrap">
+    <h2 id="t-prom">Ce qu'ils ont annoncé</h2>
+    <p class="chapeau">« Rien trouvé » veut dire que nous n'avons rien trouvé dans les textes publics au 2 janvier 2027. Cela ne prouve pas que le candidat n'en parle pas.</p>
+    <div class="promesses" id="promesses"></div>
+  </div>
+</section>
+
+<section class="bande g" aria-labelledby="t-regles">
+  <div class="wrap">
+    <h2 id="t-regles">Les mêmes règles pour tous</h2>
+    <ul class="regles">
+      <li>Un candidat qui n'annonce pas de nombre de postes est compté à zéro poste de plus.</li>
+      <li>Un poste coûte 55 000 € par an, cotisations comprises, comme dans le reste du site.</li>
+      <li>La taille des classes est une moyenne de tous les niveaux. Elle suppose que chaque poste sert à faire des classes plus petites.</li>
+      <li>Le nombre d'élèves en 2032 prolonge les projections du ministère. Ce n'est pas un chiffre officiel.</li>
+      <li>Les salaires sont en euros annoncés. Quand la hausse n'est pas protégée des prix, l'inflation en reprend une partie : 20 % de plus en cinq ans, c'est environ 10 % de pouvoir d'achat.</li>
+      <li>Personne ne sait dire aujourd'hui combien ces postes trouveraient de candidats.</li>
+    </ul>
+    <p style="margin:24px 0 0;display:flex;flex-wrap:wrap;gap:10px"><a class="bouton" href="pour-vous.html">Ce que ça change pour vous</a><a class="bouton sec" href="comparer.html">Comparer les programmes</a></p>
+  </div>
+</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pers" viewBox="0 0 20 30"><circle cx="10" cy="6" r="4.6"/><path d="M2.5 28V18.5A6 6 0 0 1 8.500 12.500h3a6 6 0 0 1 6 6V28z"/></symbol></svg>
+
+<script src="commun/resultats.js?v=2671efad"></script>
+<script src="commun/reglages.js?v=2671efad"></script>
+<script src="commun/france.js?v=2671efad"></script>
+<script src="commun/portraits.js?v=2671efad"></script>
+<script src="commun/services.js?v=2671efad"></script>
+<script src="commun/site.js?v=2671efad"></script>
+<script src="commun/frise.js?v=2671efad"></script>
+<script src="commun/page-ecole-hopital.js?v=2671efad"></script>
+</body>
+</html>
