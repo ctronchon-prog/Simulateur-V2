@@ -87,12 +87,13 @@ test('conseil des économistes : chaque école dit ce qu\'elle défend et donne 
   const p = await site.page('expliquer.html#conseil'), D = await p.evaluate(() => ECOLES), nombre = s => +s.match(/[+−]?\d+(?:,\d+)?/)[0].replace('−', '-').replace(',', '.');
   const ecoles = await p.locator('#ec-choix button').evaluateAll(l => l.map(b => b.dataset.e));
   assert.deepEqual(ecoles, ['neoclassique', 'ordoliberal', 'neokeynesien', 'regulationniste', 'postkeynesien', 'marxiste'], 'ordre choisi par Clément'); // même ordre dans la liste et dans les résultats
-  for (const e of ecoles) {
-    await p.toucher(`#ec-choix [data-e=${e}]`); assert.ok((await texte(p, '#ec-carte')).length > 300, e); assert.equal(await p.locator('#ec-raisons li').count() > 1, true, e);
+  for (const e of [...ecoles, 'marxiste-debouches']) { // le second courant des marxistes se choisit dans la fiche du premier
+    await p.toucher(e === 'marxiste-debouches' ? '#ec-carte [data-courant=marxiste-debouches]' : `#ec-choix [data-e=${e}]`); assert.ok((await texte(p, '#ec-carte')).length > 300, e); assert.equal(await p.locator('#ec-raisons li').count() > 1, true, e);
     for (const k of await p.locator('#ec-k button').evaluateAll(l => l.map(b => b.dataset.k))) { await p.toucher(`#ec-k [data-k=${k}]`);
       for (const [c, v] of await p.locator('#ec-huit .ec-rang').evaluateAll(l => l.map(b => [b.dataset.c, b.querySelector('.v').textContent]))) assert.ok(Math.abs(nombre(v) - D[e][c][k]) <= (k === 'debt' ? .501 : .0501), `${e}, ${c}, ${k} : ${v}`); }
   }
   await p.toucher('#ec-huit [data-c=roussel]'); assert.match(await texte(p, '#ec-cand'), /Fabien Roussel selon les six écoles/); assert.match(p.url(), /c=roussel/);
+  await p.toucher('#ec-six [data-e=marxiste-debouches]'); assert.equal(await p.getAttribute('#ec-choix [data-e=marxiste]', 'aria-pressed'), 'true'); assert.equal(await p.getAttribute('#ec-carte [data-courant=marxiste-debouches]', 'aria-pressed'), 'true');
   await p.toucher('#ec-six [data-e=ordoliberal]'); assert.equal(await p.getAttribute('#ec-choix [data-e=ordoliberal]', 'aria-pressed'), 'true');
   await p.toucher('#v-conseil a[href="#machine"]'); await p.waitForSelector('#v-machine', { state: 'visible', timeout: 5000 }); assert.deepEqual(p.erreurs, []);
 });

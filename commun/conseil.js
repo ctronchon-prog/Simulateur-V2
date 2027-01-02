@@ -24,7 +24,7 @@ const ECOLES = [
   { id: 'ordoliberal', nom: 'Ordolibéraux', les: 'les ordolibéraux', devise: 'Des règles claires',
     idee: "Un marché marche bien quand ses règles sont claires et les mêmes pour tous. L'État écrit ces règles, mais il ne joue pas la partie.",
     etat: "Il garantit la concurrence et des prix stables. Il n'aide pas une entreprise plutôt qu'une autre.",
-    salaires: "Aux employeurs et aux salariés de les négocier, pas à l'État de les fixer.",
+    salaires: "Aux employeurs et aux salariés de les négocier. L'État n'intervient que pour éviter la misère.",
     dette: "Qui décide une dépense doit dire qui la paie.",
     reproche: "Des règles trop rigides peuvent aggraver une crise.",
     figures: 'Walter Eucken, Wilhelm Röpke',
@@ -59,18 +59,32 @@ const ECOLES = [
     figures: 'Joan Robinson, Hyman Minsky',
     pourquoi: [['conso', 'Consommation', "Des clients en plus enrichissent le pays pour longtemps. Des clients en moins l'appauvrissent pour longtemps."],
       ['impE', 'Impôts des entreprises', "Une baisse d'impôt ne fait pas investir une entreprise sans clients. Une hausse la freine peu."]] },
-  { id: 'marxiste', nom: 'Marxistes', les: 'les marxistes', devise: 'Le profit commande',
-    idee: "La richesse vient du travail. Les propriétaires des entreprises en gardent une part, le profit, et c'est lui qui décide si l'on investit.",
-    etat: "Il ne peut pas tout : tant que les propriétaires choisissent d'investir ou non, ils ont le dernier mot.",
-    salaires: "Ils dépendent d'un rapport de force, et se prennent sur le profit.",
+  // Les marxistes se divisent pour de bon : deux courants, deux réglages (fiche du 2 janvier 2027). Le second se choisit dans la fiche du premier.
+  { id: 'marxiste', nom: 'Marxistes', court: 'Marxistes, rentabilité', les: 'les marxistes de la rentabilité', devise: 'Le profit commande', courant: ['Rentabilité', 'le profit manque'],
+    idee: "La richesse vient du travail. Les propriétaires des entreprises en gardent une part, le profit, et n'investissent que s'il est assez élevé. Quand il baisse, la crise approche.",
+    etat: "Une relance soutient l'emploi un moment, mais elle ne ramène pas une croissance durable.",
+    salaires: "Ils dépendent d'un rapport de force. Une hausse se prend surtout sur le profit, peu sur les prix.",
     dette: "Elle rapporte à ceux qui prêtent à l'État.",
     reproche: "La plupart des économistes rejettent l'idée que seul le travail crée la richesse.",
-    figures: 'Karl Marx, Rosa Luxemburg',
-    savoir: "Ces chiffres montrent ce qui arrive quand on prend sur les profits en laissant aux propriétaires le choix d'investir. Ils ne disent rien d'un programme qui leur retirerait ce choix.",
-    pourquoi: [['ent', 'Entreprises', "Un euro pris sur les profits, par le salaire ou par l'impôt, fait reculer l'investissement."],
-      ['mar', 'Marchés', "Quand les profits baissent, les capitaux partent. La règle est la même pour les huit programmes."]] }
+    figures: 'Anwar Shaikh, Michael Roberts',
+    savoir: "Ces chiffres montrent ce qui arrive quand on prend sur les profits en laissant aux propriétaires le choix d'investir. Ils ne disent rien d'un programme qui leur retirerait ce choix. Aucun auteur lu ne chiffre la fuite des capitaux : sa force est un choix du site.",
+    pourquoi: [['ent', 'Entreprises', "Un euro de profit en moins, par le salaire ou par l'impôt, fait reculer l'investissement. Un euro de plus le fait monter."],
+      ['revenus', 'Salaires', "Une hausse se prend surtout sur le profit : les prix montent moins que dans le modèle du site."],
+      ['mar', 'Marchés', "Quand les profits baissent, des capitaux partent. La règle est la même pour les huit programmes."]] },
+  { id: 'marxiste-debouches', branche: 'marxiste', nom: 'Marxistes', court: 'Marxistes, débouchés', les: 'les marxistes des débouchés', devise: 'Produire ne suffit pas, il faut vendre', courant: ['Débouchés', 'les clients manquent'],
+    idee: "La richesse vient du travail. Mais des salariés mal payés ne peuvent pas acheter tout ce que le pays produit. Les profits montent, et l'investissement ne suit pas.",
+    etat: "Il peut changer le partage entre salaires, dividendes et investissement, et réduire le temps de travail.",
+    salaires: "Une hausse se prend sur les profits, et donne des clients aux entreprises.",
+    dette: "Elle rapporte à ceux qui prêtent à l'État, et leur donne un moyen de pression.",
+    reproche: "L'investissement ne tient que si les propriétaires acceptent des dividendes plus bas. Rien ne les y oblige.",
+    figures: 'Michel Husson, Jean-Marie Harribey',
+    savoir: "Ce courant met la demande au premier plan, comme les post-keynésiens. La différence : ici, une hausse de salaire est payée par les profits, pas par les prix.",
+    pourquoi: [['conso', 'Consommation', "Des salaires plus hauts donnent des clients aux entreprises, et l'effet dure."],
+      ['revenus', 'Salaires', "Une hausse se prend surtout sur le profit : les prix montent moins que dans le modèle du site."],
+      ['ent', 'Entreprises', "Un profit qui monte part en dividendes, pas en investissement. Un profit qui baisse freine un peu l'investissement."]] }
 ];
 const EC = {}; ECOLES.forEach(e => EC[e.id] = e);
+const FAMILLES = ECOLES.filter(e => !e.branche), famille = e => e.branche || e.id; // les six écoles de la liste ; un courant ouvre la fiche de son école
 
 // Icônes au trait (24 × 24) : des objets, ni visages ni couleurs de camp
 const TRAITS = {
@@ -82,7 +96,7 @@ const TRAITS = {
   marxiste: '<path d="M11 5a8 8 0 1 0 8 8h-8z"/><path d="M14.5 3.5a7 7 0 0 1 6 6h-6z"/>',
   site: '<path d="M4 4.5h4v15H4zM10 4.5h4v15h-4zM16 4.5h4v15h-4z"/>', avant: '<path d="m15 6-6 6 6 6"/>', apres: '<path d="m9 6 6 6-6 6"/>'
 };
-const ic = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${TRAITS[n]}</svg>`;
+const ic = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${TRAITS[n] || TRAITS[EC[n].branche]}</svg>`;
 
 /* ---------- Les chiffres ---------- */
 const MES = {
@@ -133,6 +147,7 @@ function machine(e) {
 /* ---------- L'école ---------- */
 function carte(e) {
   $('#ec-carte').innerHTML = `<header><span class="rond">${ic(e.id)}</span><div><h3>${e.nom}</h3><p>${e.devise}</p></div></header>
+    ${e.courant ? `<div class="ec-courants"><p>Les marxistes ne sont pas d'accord entre eux : qu'est-ce qui freine l'économie ?</p><div role="group" aria-label="Choisir un courant">${ECOLES.filter(x => famille(x) === famille(e)).map(x => `<button type="button" data-courant="${x.id}" aria-pressed="${x === e}"><b>${x.courant[0]}</b><small>${x.courant[1]}</small></button>`).join('')}</div></div>` : ''}
     <p class="idee">${e.idee}</p>
     <dl><div><dt>L'État</dt><dd>${e.etat}</dd></div><div><dt>Les salaires</dt><dd>${e.salaires}</dd></div><div><dt>La dette</dt><dd>${e.dette}</dd></div><div><dt>Ce qu'on lui reproche</dt><dd>${e.reproche}</dd></div></dl>
     <p class="fig">Deux noms à connaître : ${e.figures.replace(', ', ' et ')}.</p>`;
@@ -166,7 +181,7 @@ function candidat() {
   const c = FRISE.choisi, z = $('#ec-cand'); z.hidden = !c; if (!c) return;
   const k = S.k, M = MES[k], s = site(c, k), l = ECOLES.map(e => [e, D[e.id][c][k]]).sort((a, b) => a[1] - b[1]);
   $('#ec-ct').textContent = F.nomComplet(c) + ' selon les six écoles';
-  $('#ec-cp').innerHTML = `Avec son programme, ${M.quoi} de <b>${M.f(l[0][1])}</b> selon ${l[0][0].les} à <b>${M.f(l[5][1])}</b> selon ${l[5][0].les}${M.fin}. Le site donne ${M.f(s)}.`;
+  $('#ec-cp').innerHTML = `Avec son programme, ${M.quoi} de <b>${M.f(l[0][1])}</b> selon ${l[0][0].les} à <b>${M.f(l[l.length - 1][1])}</b> selon ${l[l.length - 1][0].les}${M.fin}. Le site donne ${M.f(s)}.`;
   document.querySelectorAll('#ec-six .ec-rang').forEach(b => { const e = b.dataset.e; if (e) b.setAttribute('aria-pressed', e === S.e); poser(b, k, e ? D[e][c][k] : s, s, site('ref', k)); });
   zero($('#ec-zero2'), k, site('ref', k));
 }
@@ -175,15 +190,16 @@ function candidat() {
 let pret = false;
 function construire() {
   pret = true;
-  $('#ec-choix').innerHTML = ECOLES.map(e => `<button type="button" data-e="${e.id}" aria-pressed="false">${ic(e.id)}<span><b>${e.nom}</b><small>${e.devise}</small></span></button>`).join('');
+  $('#ec-choix').innerHTML = FAMILLES.map(e => `<button type="button" data-e="${e.id}" aria-pressed="false">${ic(e.id)}<span><b>${e.nom}</b><small>${e.courant ? 'Deux courants' : e.devise}</small></span></button>`).join('');
   $('#ec-choix').onclick = ev => { const b = ev.target.closest('[data-e]'); if (b) choisir(b.dataset.e); };
+  $('#ec-carte').onclick = ev => { const b = ev.target.closest('[data-courant]'); if (b && b.dataset.courant !== S.e) { S.e = b.dataset.courant; montrer(); } };
   const barre = $('#ec-barre'); barre.innerHTML = `<button type="button" data-pas="-1" aria-label="École précédente">${ic('avant')}</button><button type="button" class="m" data-haut><span></span></button><button type="button" data-pas="1" aria-label="École suivante">${ic('apres')}</button>`;
   barre.onclick = ev => { const b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.pas) { const n = ECOLES.findIndex(e => e.id === S.e) + +b.dataset.pas; if (ECOLES[n]) choisir(ECOLES[n].id); } else $('#ec-choix').scrollIntoView({ block: 'center' }); };
+    if (b.dataset.pas) { const n = FAMILLES.findIndex(e => e.id === famille(EC[S.e])) + +b.dataset.pas; if (FAMILLES[n]) choisir(FAMILLES[n].id); } else $('#ec-choix').scrollIntoView({ block: 'center' }); };
   if (!D) { $('#ec-res').innerHTML = '<h3>Les huit programmes selon cette école</h3><p>Les résultats des écoles ne se sont pas chargés.</p><p><button type="button" class="bouton" id="ec-recharger">Réessayer</button></p>'; $('#ec-recharger').onclick = () => location.reload(); return; }
   $('#ec-k').innerHTML = Object.keys(MES).map(k => `<button type="button" data-k="${k}" aria-pressed="false">${MES[k].t}</button>`).join('');
   $('#ec-huit').innerHTML = F.CANDIDATS.map(c => rang(`data-c="${c.id}"`, c.nom, true)).join('');
-  $('#ec-six').innerHTML = rang('', ic('site') + 'Le site') + ECOLES.map(e => rang(`data-e="${e.id}"`, ic(e.id) + e.nom)).join('');
+  $('#ec-six').innerHTML = rang('', ic('site') + 'Le site') + ECOLES.map(e => rang(`data-e="${e.id}"`, ic(e.id) + (e.court || e.nom))).join('');
   $('#ec-k').onclick = ev => { const b = ev.target.closest('[data-k]'); if (b) { S.k = b.dataset.k; resultats(EC[S.e]); candidat(); } };
   $('#ec-huit').onclick = ev => { const b = ev.target.closest('[data-c]'); if (b) FRISE.choisir(b.dataset.c === FRISE.choisi ? null : b.dataset.c); };
   $('#ec-six').onclick = ev => { const b = ev.target.closest('[data-e]'); if (b) choisir(b.dataset.e); };
@@ -198,10 +214,10 @@ function choisir(id) {
 }
 function montrer() {
   if (!pret) construire();
-  const e = EC[S.e], n = ECOLES.indexOf(e);
-  document.querySelectorAll('#ec-choix button').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === S.e));
+  const e = EC[S.e], n = FAMILLES.indexOf(EC[famille(e)]);
+  document.querySelectorAll('#ec-choix button').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === famille(e)));
   const b = $('#ec-barre'); b.querySelector('.m span').innerHTML = ic(e.id) + e.nom; b.querySelector('.m').setAttribute('aria-label', e.nom + ' : revenir au choix des écoles');
-  b.querySelectorAll('[data-pas]').forEach(x => x.setAttribute('aria-disabled', !ECOLES[n + +x.dataset.pas]));
+  b.querySelectorAll('[data-pas]').forEach(x => x.setAttribute('aria-disabled', !FAMILLES[n + +x.dataset.pas]));
   carte(e); machine(e); $('#ec-note').textContent = e.note || ''; $('#ec-note').hidden = !e.note;
   if (D) { resultats(e); candidat(); }
 }
