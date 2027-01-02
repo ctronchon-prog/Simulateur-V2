@@ -296,6 +296,11 @@ function coulisses() {
   <ul><li>Lire l'économie trimestre par trimestre, ou région par région.</li><li>Isoler le 1 % le plus riche : le dernier dixième n'est pas encore coupé en deux.</li><li>Prévoir un effet de confiance : un déficit plus faible fait un peu baisser le taux auquel l'État emprunte, selon une règle fixe, mais les ménages et les entreprises n'y réagissent pas d'avance.</li><li>Juger l'ouverture d'un marché à la concurrence, une réindustrialisation, les dégâts du climat ou un changement des règles du pays (propriété, Europe, Constitution).</li><li>Remplacer un chiffrage officiel : les programmes sont des extrapolations.</li></ul>
   <h2>Les vérifications</h2>
   <ul><li>Identité comptable exacte : dépenses moins recettes égalent le déficit.</li><li>Chaque réglage poussé à ses deux bornes, pour les huit programmes (2 560 calculs) : un seul cas s'emballe, la nervosité des marchés au maximum avec le programme de Nathalie Arthaud.</li><li>Une même crise a le même effet quelle que soit l'année où elle tombe ; une relance de deux ans ne laisse pas d'effet permanent.</li></ul>
+  <h2>Face au modèle du ministère de l'Économie</h2>
+  <p>Le ministère teste son propre modèle, Mésange, avec des décisions simples. Nous avons fait passer les deux mêmes tests au modèle du site, réglé au milieu. L'ordre de grandeur est le même. Après cinq ans, le site compte un coût plus faible pour l'État que Mésange.</p>
+  ${[['depense', 'Dépenser 1 point de PIB de plus par an', 'dépensé'], ['tva', 'Baisser la TVA de 1 point de PIB par an', 'rendu']].map(([id, t, mot]) => { const x = EURO.tresor[id], l = (n, v) => '<tr><td>' + n + '</td>' + v.map(y => '<td>' + y + '</td>').join('') + '</tr>', g = v => v.map(y => '+' + F.fmt(y, 1) + F.NB + '%'), c = v => v.map(y => y + F.NB + 'cts');
+    return '<table class="tresor"><caption>' + t + '</caption><thead><tr><th scope="col"></th><th scope="col">1 an</th><th scope="col">2 ans</th><th scope="col">5 ans</th><th scope="col">10 ans</th></tr></thead><tbody><tr><th colspan="5" scope="colgroup">Effet sur le PIB</th></tr>' + l('Le site', g(x.site.pib)) + l('Le ministère', g(x.mesange.pib)) + '<tr><th colspan="5" scope="colgroup">Ce que coûte vraiment un euro ' + mot + '</th></tr>' + l('Le site', c(x.site.coute)) + l('Le ministère', c(x.mesange.coute)) + '</tbody></table>'; }).join('')}
+  <p>Source : <a href="https://www.tresor.economie.gouv.fr/Articles/5b5cdeb3-3940-4a81-85f5-354a265c18fd/files/407979ec-b663-4f49-a5cc-34ab7920cd3b">Direction générale du Trésor, document de travail 2026/1, juillet 2026</a>. Le panier de dépenses suit la composition du document (investissement, salaires, achats, prestations). Le partage entre postes et salaires est notre hypothèse. Aucun des deux tests ne porte sur les seuls postes publics.</p>
   <h2>Aller au fond</h2>
   <p class="liens"><a class="bouton" href="https://ctronchon-prog.github.io/Simulateur-economie-France-/methode.html">La méthode complète et les sources</a><a class="bouton sec" href="https://ctronchon-prog.github.io/Simulateur-economie-France-/reglages.html">Les 148 réglages du mode expert</a><a class="bouton sec" href="https://github.com/ctronchon-prog/Simulateur-economie-France-">Le code du modèle</a></p>`;
 }
@@ -309,10 +314,10 @@ let vue = 'machine';
 function route() {
   const h = location.hash.slice(1), labo = { programme: FRISE.blanche ? 'creer' : 'changer', fiction: 'crise' }[h];
   if (labo) { location.replace('labo.html' + location.search + '#' + labo); return; } // anciens liens : ces deux pages sont passées dans le labo
-  vue = ['machine', 'conseil', 'coulisses'].indexOf(h) >= 0 ? h : 'machine';
+  vue = ['machine', 'euro', 'conseil', 'coulisses'].indexOf(h) >= 0 ? h : 'machine';
   document.querySelectorAll('.sous-nav a').forEach(a => { if (a.dataset.v === vue) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  ['machine', 'conseil', 'coulisses'].forEach(v => $('#v-' + v).hidden = v !== vue); if (vue !== 'conseil') $('#ec-barre').hidden = true;
-  if (vue === 'coulisses') coulisses(); else if (vue === 'conseil') CONSEIL.montrer();
+  ['machine', 'euro', 'conseil', 'coulisses'].forEach(v => $('#v-' + v).hidden = v !== vue); if (vue !== 'conseil') $('#ec-barre').hidden = true;
+  if (vue === 'coulisses') coulisses(); else if (vue === 'conseil') CONSEIL.montrer(); else if (vue === 'euro') EURO_VUE.montrer();
   calc();
 }
 window.addEventListener('hashchange', () => { route(); const n = $('.sous-nav'), a = n.querySelector('[aria-current]');

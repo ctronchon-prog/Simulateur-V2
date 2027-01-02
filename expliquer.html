@@ -5,24 +5,26 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{site} · Comment expliquer ces résultats</title>
-<link rel="stylesheet" href="commun/site.css?v=2671efad">
-<link rel="stylesheet" href="commun/nuit.css?v=2671efad">
+<link rel="stylesheet" href="commun/site.css?v=39f6bf44">
+<link rel="stylesheet" href="commun/nuit.css?v=39f6bf44">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=2671efad">
-<link rel="preload" as="script" href="commun/reglages.js?v=2671efad">
-<link rel="preload" as="script" href="commun/france.js?v=2671efad">
-<link rel="preload" as="script" href="commun/moteur.js?v=2671efad">
-<link rel="preload" as="script" href="commun/programmes.js?v=2671efad">
-<link rel="preload" as="script" href="commun/multiplicateur.js?v=2671efad">
-<link rel="preload" as="script" href="commun/calcul.js?v=2671efad">
-<link rel="preload" as="script" href="commun/machine-mobile.js?v=2671efad">
-<link rel="preload" as="script" href="commun/ecoles.js?v=2671efad">
-<link rel="preload" as="script" href="commun/portraits.js?v=2671efad">
-<link rel="preload" as="script" href="commun/site.js?v=2671efad">
-<link rel="preload" as="script" href="commun/frise.js?v=2671efad">
-<link rel="preload" as="script" href="commun/essai.js?v=2671efad">
-<link rel="preload" as="script" href="commun/conseil.js?v=2671efad">
-<link rel="preload" as="script" href="commun/page-expliquer.js?v=2671efad">
+<link rel="preload" as="script" href="commun/resultats.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/reglages.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/france.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/moteur.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/programmes.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/multiplicateur.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/calcul.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/machine-mobile.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/ecoles.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/euro.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/trajet-euro.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/portraits.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/site.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/frise.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/essai.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/conseil.js?v=39f6bf44">
+<link rel="preload" as="script" href="commun/page-expliquer.js?v=39f6bf44">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 .sous-nav{scroll-margin-top:calc(var(--h-entete,70px) + 14px);display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
@@ -246,6 +248,37 @@ button.ec-rang{cursor:pointer}button.ec-rang:hover .n{color:var(--bleu)}
 .coulisses td,.coulisses th{border-bottom:1px solid var(--trait);padding:8px 6px;text-align:left;vertical-align:top}
 .coulisses th{width:24%}
 .coulisses .liens{display:flex;flex-wrap:wrap;gap:10px}
+.coulisses .tresor{margin:16px 0;font-variant-numeric:tabular-nums}.coulisses .tresor caption{text-align:left;font:700 16px/1.3 var(--texte);color:var(--encre);padding:6px 0}.coulisses .tresor td:not(:first-child),.coulisses .tresor thead th{text-align:right;width:auto;white-space:nowrap}.coulisses .tresor tbody th{width:auto;padding-top:14px;font-weight:600;color:var(--encre)}
+/* « Où passe un euro ? » */
+.eu-d{margin:18px 0 16px}
+.eu-scene h3{padding-right:52px}
+.eu-rejouer{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface2);cursor:pointer;display:grid;place-items:center;transition:scale .12s}.eu-rejouer:hover{background:var(--trait)}.eu-rejouer:active{scale:.94}.eu-rejouer svg{width:20px;fill:none;stroke:var(--encre);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#eu-svg{display:block;width:100%;max-width:440px;margin:0 auto;height:auto;overflow:visible}
+#eu-svg .or circle{fill:var(--j);stroke:#B98A1E;stroke-width:1.2}#eu-svg .or text{font:800 12px var(--titre);fill:#6B4B05}
+#eu-svg .trou{fill:none;stroke-width:1.6;opacity:0;transition:opacity .4s}#eu-svg .deja .trou{stroke:#8C93C4}#eu-svg .perdu .trou{stroke:var(--rouge);fill:rgba(255,122,107,.16)}
+#eu-svg .or{transition:transform .55s cubic-bezier(.5,0,.9,.5),opacity .45s ease-in;transition-delay:calc(var(--i)*14ms)}
+#eu-svg.v-deja .deja .or,#eu-svg.v-perdu .perdu .or,#eu-svg.fini .deja .or,#eu-svg.fini .perdu .or{transform:translateY(46px);opacity:0}
+#eu-svg.v-deja .deja .trou,#eu-svg.v-perdu .perdu .trou,#eu-svg.fini .trou{opacity:1;transition-delay:.25s}
+#eu-svg .petite,#eu-svg .eu-pl{opacity:0;transition:opacity .3s;transition-delay:calc(var(--i,0)*16ms)}#eu-svg .gain{fill:var(--j);stroke:#B98A1E}#eu-svg .manque{fill:rgba(255,122,107,.16);stroke:var(--rouge);stroke-width:1.5}
+#eu-svg .eu-pl{font:600 13px var(--texte);fill:var(--encre)}#eu-svg.v-gain .petite,#eu-svg.v-gain .eu-pl,#eu-svg.fini .petite,#eu-svg.fini .eu-pl{opacity:1}
+.eu-haut{margin:-2px 0 14px!important}
+.eu-pas{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.eu-pas li{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;align-items:center;min-height:40px;opacity:.28;transition:opacity .35s}.eu-pas li.vu{opacity:1}
+.eu-pas b{font:800 20px/1 var(--titre);letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums}.eu-pas span{font-size:15px;line-height:1.35;color:var(--encre2)}
+.eu-pas .or b,.eu-pas .gain b,.eu-pas .reste b{color:var(--j)}.eu-pas .deja b{color:#A9B0DC}.eu-pas .perdu b{color:var(--rouge)}
+.eu-pas .reste{border-top:1.5px solid var(--trait);padding-top:12px;margin-top:4px}.eu-pas .reste b{font-size:30px}.eu-pas .reste span{color:var(--encre);font-weight:600}
+.ec-bloc>.eu-dit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#v-euro .ec-bloc{position:relative}
+.eu-regl{display:grid;gap:14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--trait)}.eu-regl span{display:block;font-size:14px;color:var(--encre2);margin-bottom:8px}
+.eu-tous{margin-top:16px}
+.eu-huit{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.eu-huit button{width:100%;min-height:44px;display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 46px;gap:14px;align-items:center;border:0;border-radius:12px;background:none;color:var(--encre);font:500 15px/1.3 var(--texte);text-align:left;padding:6px 10px;cursor:pointer}
+.eu-huit button:hover{background:rgba(255,255,255,.04)}.eu-huit button[aria-pressed=true]{background:var(--surface2);font-weight:600}
+.eu-huit .piste{display:flex;height:14px;gap:2px}.eu-huit .piste i{display:block;height:100%;transition:width .4s cubic-bezier(.2,.8,.2,1)}.eu-huit .reste{background:var(--j);border-radius:4px}.eu-huit .gain{background:repeating-linear-gradient(135deg,var(--j) 0 4px,#C99A2A 4px 8px);border-radius:0 4px 4px 0}.eu-huit .creux{border:1.5px solid var(--trait);border-radius:4px}
+.eu-huit b{font:700 16px var(--titre);text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:860px){html.t-neuf .eu-d{flex-wrap:nowrap;overflow-x:auto;margin-left:-16px;margin-right:-16px;padding:4px 16px 8px;scrollbar-width:none;overscroll-behavior-x:contain}.eu-d::-webkit-scrollbar{display:none}html.t-neuf .eu-d button{flex:none}
+.eu-huit button{grid-template-columns:minmax(0,1fr) 40px;gap:4px 10px;padding:9px 10px}.eu-huit .piste{grid-row:2;grid-column:1/-1}}
+@media (min-width:861px){.eu-deux{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.eu-deux>.ec-bloc{height:100%}}
 </style>
 </head>
 <body data-page="expliquer">
@@ -254,6 +287,7 @@ button.ec-rang{cursor:pointer}button.ec-rang:hover .n{color:var(--bleu)}
   <p>Derrière chaque chiffre du site, il y a une machine : un modèle complet de l'économie française. Regardez-la tourner, voyez ce que six écoles d'économistes en tireraient, ou lisez comment elle a été construite.</p>
   <nav class="sous-nav" aria-label="Sections">
     <a href="#machine" data-v="machine">La machine</a>
+    <a href="#euro" data-v="euro">Où passe un euro ?</a>
     <a href="#conseil" data-v="conseil">Le conseil des économistes</a>
     <a href="#coulisses" data-v="coulisses">Comment on l'a construit</a>
   </nav>
@@ -288,6 +322,39 @@ button.ec-rang{cursor:pointer}button.ec-rang:hover .n{color:var(--bleu)}
     <div class="feuille" id="feuille" role="dialog" aria-label="Détail"><button class="x" id="feuille-x" aria-label="Fermer">×</button><div id="feuille-c" class="fiche"></div></div>
     <p class="plan-pied"><span class="pc-txt">Cliquez sur un tuyau ou une case.</span> Montants en milliards d'euros courants, ordres de grandeur : le circuit simplifie les comptes du modèle (une partie des cotisations est payée par les salariés, l'autre par les employeurs ; certaines dépenses sont laissées de côté).</p>
     <a class="vers-conseil" href="#conseil">Voir les résultats selon six écoles d'économistes</a>
+  </div>
+</section>
+
+<section class="vue" id="v-euro" hidden aria-labelledby="eu-t">
+  <div class="wrap ec-haut">
+    <h2 id="eu-t">L'État gagne un euro. Combien en garde-t-il ?</h2>
+    <p>Supprimer un poste, baisser une aide, relever un impôt : sur le papier, l'État gagne un euro. Mais cet euro manque à quelqu'un, qui dépense moins, et une partie des impôts disparaît avec lui. Choisissez une décision et suivez les 100 centimes.</p>
+    <div class="chips eu-d" id="eu-d" role="group" aria-label="Décision"></div>
+    <div class="ec-deux eu-deux">
+      <section class="ec-bloc eu-scene" aria-labelledby="eu-t2">
+        <h3 id="eu-t2"></h3>
+        <p class="ec-petit eu-haut" id="eu-taille"></p>
+        <svg id="eu-svg" viewBox="0 0 308 308" aria-hidden="true"></svg>
+        <button type="button" class="eu-rejouer" id="eu-rejouer" aria-label="Revoir le trajet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.5h4.5"/></svg></button>
+      </section>
+      <section class="ec-bloc" aria-label="Le compte">
+        <ol class="eu-pas" id="eu-pas"></ol>
+        <p id="eu-dit" class="eu-dit" aria-live="polite"></p>
+        <p id="eu-pq"></p>
+        <p id="eu-dette"></p>
+        <div class="eu-regl">
+          <div><span id="eu-l-t">Ce qui fait tourner l'économie</span><div class="segm" id="eu-l" role="group" aria-labelledby="eu-l-t"></div></div>
+          <div><span id="eu-a-t">Moment du calcul</span><div class="segm" id="eu-a" role="group" aria-labelledby="eu-a-t"></div></div>
+        </div>
+      </section>
+    </div>
+    <section class="ec-bloc eu-tous" aria-labelledby="eu-t3">
+      <h3 id="eu-t3">Les huit décisions côte à côte</h3>
+      <p>Ce que l'État garde d'un euro, en centimes. Touchez une ligne pour suivre son trajet.</p>
+      <ul class="eu-huit" id="eu-huit"></ul>
+      <p class="ec-petit">Ces chiffres sortent du modèle du site, chaque décision prise seule et appliquée en 2028. Ils ne disent pas si une décision est bonne : ni ce que font les agents publics, ni qui paie, n'est compté ici. Le chemin marche aussi dans l'autre sens : créer des postes publics coûte moins cher à l'État que ne le dit leur salaire.</p>
+      <p class="ec-petit"><span id="eu-tresor"></span><a href="#coulisses">Voir la comparaison</a></p>
+    </section>
   </div>
 </section>
 
@@ -339,20 +406,22 @@ button.ec-rang{cursor:pointer}button.ec-rang:hover .n{color:var(--bleu)}
   <article class="coulisses" id="coulisses"></article>
 </section>
 
-<script src="commun/resultats.js?v=2671efad"></script>
-<script src="commun/reglages.js?v=2671efad"></script>
-<script src="commun/france.js?v=2671efad"></script>
-<script src="commun/moteur.js?v=2671efad"></script>
-<script src="commun/programmes.js?v=2671efad"></script>
-<script src="commun/multiplicateur.js?v=2671efad"></script>
-<script src="commun/calcul.js?v=2671efad"></script>
-<script src="commun/machine-mobile.js?v=2671efad"></script>
-<script src="commun/ecoles.js?v=2671efad"></script>
-<script src="commun/portraits.js?v=2671efad"></script>
-<script src="commun/site.js?v=2671efad"></script>
-<script src="commun/frise.js?v=2671efad"></script>
-<script src="commun/essai.js?v=2671efad"></script>
-<script src="commun/conseil.js?v=2671efad"></script>
-<script src="commun/page-expliquer.js?v=2671efad"></script>
+<script src="commun/resultats.js?v=39f6bf44"></script>
+<script src="commun/reglages.js?v=39f6bf44"></script>
+<script src="commun/france.js?v=39f6bf44"></script>
+<script src="commun/moteur.js?v=39f6bf44"></script>
+<script src="commun/programmes.js?v=39f6bf44"></script>
+<script src="commun/multiplicateur.js?v=39f6bf44"></script>
+<script src="commun/calcul.js?v=39f6bf44"></script>
+<script src="commun/machine-mobile.js?v=39f6bf44"></script>
+<script src="commun/ecoles.js?v=39f6bf44"></script>
+<script src="commun/euro.js?v=39f6bf44"></script>
+<script src="commun/trajet-euro.js?v=39f6bf44"></script>
+<script src="commun/portraits.js?v=39f6bf44"></script>
+<script src="commun/site.js?v=39f6bf44"></script>
+<script src="commun/frise.js?v=39f6bf44"></script>
+<script src="commun/essai.js?v=39f6bf44"></script>
+<script src="commun/conseil.js?v=39f6bf44"></script>
+<script src="commun/page-expliquer.js?v=39f6bf44"></script>
 </body>
 </html>

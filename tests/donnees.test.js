@@ -9,11 +9,11 @@ const charger = (f, nom) => { const w = {}; new Function('window', lire(f))(w); 
 const RES = charger('resultats.js', 'RESULTATS'), CUR = charger('curseurs.js', 'CURSEURS');
 const PROGS = K.programmes(), IDS = PROGS.map(p => p.id).sort();
 
-test('les cinq fichiers générés correspondent au modèle et aux programmes (sinon : node outils/mettre-a-jour.js)', async () => {
+test('les six fichiers générés correspondent au modèle et aux programmes (sinon : node outils/mettre-a-jour.js)', async () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'crash-test-'));
   try {
     ['commun', 'outils'].forEach(x => fs.cpSync(path.join(RACINE, x), path.join(d, x), { recursive: true }));
-    const G = { 'precalculer.js': 'resultats.js', 'precalculer-curseurs.js': 'curseurs.js', 'calibrer-multiplicateur.js': 'multiplicateur.js', 'precalculer-ecoles.js': 'ecoles.js', 'precalculer-foyer.js': 'foyer-moyennes.js' };
+    const G = { 'precalculer.js': 'resultats.js', 'precalculer-curseurs.js': 'curseurs.js', 'calibrer-multiplicateur.js': 'multiplicateur.js', 'precalculer-ecoles.js': 'ecoles.js', 'precalculer-foyer.js': 'foyer-moyennes.js', 'precalculer-euro.js': 'euro.js' };
     Object.values(G).forEach(f => fs.rmSync(path.join(d, 'commun', f)));
     await Promise.all(Object.keys(G).map(o => new Promise((ok, non) => execFile(process.execPath, [path.join(d, 'outils', o)], e => e ? non(e) : ok()))));
     const sansDate = s => s.replace(/"genere":"[^"]*"/, '').replace(/ le \d{4}-\d\d-\d\d /, ' ');
