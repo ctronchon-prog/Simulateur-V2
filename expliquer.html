@@ -5,26 +5,27 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comment expliquer ces résultats · Le Crash-test des programmes</title>
-<link rel="stylesheet" href="commun/site.css?v=bba9dff7">
-<link rel="stylesheet" href="commun/nuit.css?v=bba9dff7">
+<link rel="stylesheet" href="commun/site.css?v=de18893a">
+<link rel="stylesheet" href="commun/nuit.css?v=de18893a">
 <!-- La règle ci-dessus empêche le navigateur de repérer les scripts d'avance : on les lui annonce, sinon ils arrivent un par un -->
-<link rel="preload" as="script" href="commun/resultats.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/reglages.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/france.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/moteur.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/programmes.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/multiplicateur.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/calcul.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/machine-mobile.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/ecoles.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/euro.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/trajet-euro.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/portraits.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/site.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/frise.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/essai.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/conseil.js?v=bba9dff7">
-<link rel="preload" as="script" href="commun/page-expliquer.js?v=bba9dff7">
+<link rel="preload" as="script" href="commun/resultats.js?v=de18893a">
+<link rel="preload" as="script" href="commun/reglages.js?v=de18893a">
+<link rel="preload" as="script" href="commun/france.js?v=de18893a">
+<link rel="preload" as="script" href="commun/moteur.js?v=de18893a">
+<link rel="preload" as="script" href="commun/programmes.js?v=de18893a">
+<link rel="preload" as="script" href="commun/multiplicateur.js?v=de18893a">
+<link rel="preload" as="script" href="commun/calcul.js?v=de18893a">
+<link rel="preload" as="script" href="commun/rouages.js?v=de18893a">
+<link rel="preload" as="script" href="commun/machine-mobile.js?v=de18893a">
+<link rel="preload" as="script" href="commun/ecoles.js?v=de18893a">
+<link rel="preload" as="script" href="commun/euro.js?v=de18893a">
+<link rel="preload" as="script" href="commun/trajet-euro.js?v=de18893a">
+<link rel="preload" as="script" href="commun/portraits.js?v=de18893a">
+<link rel="preload" as="script" href="commun/site.js?v=de18893a">
+<link rel="preload" as="script" href="commun/frise.js?v=de18893a">
+<link rel="preload" as="script" href="commun/essai.js?v=de18893a">
+<link rel="preload" as="script" href="commun/conseil.js?v=de18893a">
+<link rel="preload" as="script" href="commun/page-expliquer.js?v=de18893a">
 <meta name="theme-color" content="#0B0F2B">
 <style>
 #eu-t2{scroll-margin-top:calc(var(--h-entete,58px) + 28px)}#ministere{scroll-margin-top:calc(var(--h-entete,58px) + 14px)}
@@ -87,9 +88,13 @@
 .pasapas span{color:var(--jaune)}
 .pasapas:hover{background:rgba(255,211,92,.16)}
 .pasapas[hidden]{display:none}
+.film-m{scroll-margin-top:10px}.film-m-z{margin:0 auto;border:1px solid var(--trait-p2)}
+.film-m-c{display:flex;justify-content:center;gap:10px;padding:12px 0 0}.film-m-c button{min-height:46px;min-width:130px;padding:8px 18px;border:1px solid var(--jaune);background:none;color:var(--jaune);font:700 18px 'Barlow Condensed',sans-serif;cursor:pointer}.film-m-c #film-m-x{background:var(--jaune);color:#0B1747}
+.en-film .wrap>:not(.film-m){display:none}#plan-m{scroll-margin-top:calc(var(--h-entete,70px) + 12px)}
 .mob-aide{margin:0 0 8px;font-size:13.5px;color:rgba(232,238,255,.8)}
 .mob-retour{border:1px solid var(--trait-p2);background:none;color:#fff;font:700 16px 'Barlow Condensed',sans-serif;padding:8px 12px;margin:0 0 6px;cursor:pointer}
 .mob .mm-carte{display:block;width:100%;max-width:440px;margin:0 auto;height:auto}
+.mob .mob-roue{width:128px;height:128px;margin:0 auto 10px}
 .mob .fiche{margin:12px 0 0}
 .mm-sens{margin:18px 0 6px;font:700 18px 'Barlow Condensed',sans-serif;color:var(--jaune)}
 .mm-flux{list-style:none;margin:0;padding:0}
@@ -126,19 +131,7 @@
 .mm-quitter{grid-column:2;justify-self:start;border:0;background:none;color:rgba(232,238,255,.7);text-decoration:underline;font:500 14px Inter,sans-serif;padding:6px 0;cursor:pointer}
 @media (max-width:760px){.mm-visite{grid-template-columns:minmax(0,1fr)}.mm-v-schema{grid-row:auto}.mm-quitter{grid-column:1}.mm-v-texte p{font-size:16px}
 .mm-v-nav{position:sticky;bottom:0;background:rgba(16,32,92,.97);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -4px}}
-.noeud rect.cadre{fill:#0B1747;stroke:var(--trait-p);stroke-width:1.5}
-.noeud{cursor:pointer}.noeud:hover rect.cadre,.noeud.sel rect.cadre{stroke:var(--jaune);stroke-width:2.5}
-.noeud .t{font:700 21px 'Barlow Condensed',sans-serif;fill:#fff}
-.noeud .s{font:500 12.5px Inter,sans-serif;fill:rgba(232,238,255,.72)}
-.flux path.l{fill:none;stroke-linecap:round}
-.flux path.anim{fill:none;stroke-dasharray:2 14;stroke-linecap:round;animation:couler 1.6s linear infinite;opacity:.9}
 @keyframes couler{to{stroke-dashoffset:-32}}
-@media (prefers-reduced-motion:reduce){.flux path.anim{animation:none;display:none}}
-.flux{cursor:pointer}.flux:hover .l,.flux.sel .l{filter:drop-shadow(0 0 4px rgba(255,211,92,.8))}
-.flux text{font:600 13.5px 'Barlow Condensed',sans-serif;fill:#fff;paint-order:stroke;stroke:#0B1747;stroke-width:4px}
-.flux text.d{font-weight:700}
-.flux text.tag{display:none;fill:var(--jaune);font-size:12.5px}
-.rouages .flux text.tag{display:block}
 .legende{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-top:1px solid var(--trait-p2);font-size:13px;color:rgba(232,238,255,.75)}
 .legende i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px}
 .fiche{border:1px solid var(--trait-p2);background:#0B1747;padding:18px 18px 20px}
@@ -152,7 +145,6 @@
 .delta.up{color:var(--bleu-p)}.delta.down{color:var(--rouge-p)}
 .fiche .explique{font-size:14.5px;margin:0 0 12px}
 .fiche .vd-f{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin:0 0 12px;padding:10px 12px;background:rgba(232,238,255,.06)}.fiche .vd-f .vd{margin:1px 0 0}.fiche .vd-f b{display:block;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
-.schema .vd-g{font-weight:700}
 .fiche .regle{border-left:3px solid var(--jaune);padding:6px 10px;font-size:13.5px;color:#fff;background:rgba(255,211,92,.08);margin-top:12px}
 .fiche .regle b{color:var(--jaune);font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.04em;display:block}
 .vers-conseil{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:#fff;font-weight:600}
@@ -306,11 +298,14 @@ button.ec-rang{cursor:pointer}button.ec-rang:hover .n{color:var(--bleu)}
       <div class="lecture" id="lecture"></div>
       <div class="actions"><button id="raz-m">Remettre les réglages d'origine</button></div>
     </section>
+    <section class="film-m" id="film-m" hidden aria-label="Le film : la machine expliquée en 1 min 36"><div class="film-m-z" id="film-m-z"></div>
+      <div class="film-m-c"><button type="button" id="film-m-p">Pause</button><button type="button" id="film-m-x">Passer le film</button></div></section>
+    <button class="pasapas" id="film-m-b"></button>
     <button class="pasapas" id="pasapas"><span>Je n'y comprends rien</span> Expliquez-moi la machine pas à pas</button>
     <div class="visite-boite" id="visite" hidden></div>
     <div class="plan" id="plan-m">
       <div class="mob" id="mob"></div>
-      <div class="schema"><svg id="svg" viewBox="0 0 1000 630" role="group" aria-label="Schéma des flux d'argent entre ménages, entreprises, administrations, marchés financiers et reste du monde"></svg>
+      <div class="schema"><svg id="svg" viewBox="0 0 1000 830" role="group" aria-label="Schéma des flux d'argent entre ménages, entreprises, administrations, marchés financiers et reste du monde"></svg>
         <div class="legende"><span><i style="background:var(--trait-p)"></i>flux, épaisseur selon le montant</span><span><i style="background:var(--bleu-p)"></i><span id="m-leg">plus gros qu'une France sans programme</span></span><span><i style="background:var(--rouge-p)"></i>plus petit</span><span><b style="color:var(--vd-bon)">✓</b> bon signe pour l'économie</span><span><b style="color:var(--vd-mauvais)">✗</b> mauvais signe</span></div>
       </div>
       <aside class="fiche" id="fiche" aria-live="polite"></aside>
@@ -402,22 +397,23 @@ button.ec-rang{cursor:pointer}button.ec-rang:hover .n{color:var(--bleu)}
   <article class="coulisses" id="coulisses"></article>
 </section>
 
-<script src="commun/resultats.js?v=bba9dff7"></script>
-<script src="commun/reglages.js?v=bba9dff7"></script>
-<script src="commun/france.js?v=bba9dff7"></script>
-<script src="commun/moteur.js?v=bba9dff7"></script>
-<script src="commun/programmes.js?v=bba9dff7"></script>
-<script src="commun/multiplicateur.js?v=bba9dff7"></script>
-<script src="commun/calcul.js?v=bba9dff7"></script>
-<script src="commun/machine-mobile.js?v=bba9dff7"></script>
-<script src="commun/ecoles.js?v=bba9dff7"></script>
-<script src="commun/euro.js?v=bba9dff7"></script>
-<script src="commun/trajet-euro.js?v=bba9dff7"></script>
-<script src="commun/portraits.js?v=bba9dff7"></script>
-<script src="commun/site.js?v=bba9dff7"></script>
-<script src="commun/frise.js?v=bba9dff7"></script>
-<script src="commun/essai.js?v=bba9dff7"></script>
-<script src="commun/conseil.js?v=bba9dff7"></script>
-<script src="commun/page-expliquer.js?v=bba9dff7"></script>
+<script src="commun/resultats.js?v=de18893a"></script>
+<script src="commun/reglages.js?v=de18893a"></script>
+<script src="commun/france.js?v=de18893a"></script>
+<script src="commun/moteur.js?v=de18893a"></script>
+<script src="commun/programmes.js?v=de18893a"></script>
+<script src="commun/multiplicateur.js?v=de18893a"></script>
+<script src="commun/calcul.js?v=de18893a"></script>
+<script src="commun/rouages.js?v=de18893a"></script>
+<script src="commun/machine-mobile.js?v=de18893a"></script>
+<script src="commun/ecoles.js?v=de18893a"></script>
+<script src="commun/euro.js?v=de18893a"></script>
+<script src="commun/trajet-euro.js?v=de18893a"></script>
+<script src="commun/portraits.js?v=de18893a"></script>
+<script src="commun/site.js?v=de18893a"></script>
+<script src="commun/frise.js?v=de18893a"></script>
+<script src="commun/essai.js?v=de18893a"></script>
+<script src="commun/conseil.js?v=de18893a"></script>
+<script src="commun/page-expliquer.js?v=de18893a"></script>
 </body>
 </html>

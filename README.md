@@ -38,6 +38,9 @@ Le nom du site se change à un seul endroit : `NOM_SITE` dans `commun/site.js`.
 | `commun/foyer-moyennes.js` | Moyennes du modèle utiles à « Pour vous » : prix et économie en 2032 (généré, ne pas modifier) |
 | `commun/services.js`, `ecole-hopital.html` | L'école et l'hôpital : chiffres de départ, promesses et sources |
 | `commun/euro.js`, `commun/trajet-euro.js` | « Où passe un euro ? » dans « Expliquer » : ce que l'État garde d'un euro, et la comparaison avec le modèle du ministère de l'Économie (`euro.js` généré, ne pas modifier) |
+| `commun/machine-mobile.js` | « La machine » dans « Expliquer » : le plan (en hauteur sur téléphone, en largeur sur ordinateur), un acteur à la fois, la visite pas à pas |
+| `commun/rouages.js` | Les roues dentées et les personnages de la machine, et leur place ; partagé par le plan et par le film |
+| `commun/film-machine.js` | Le film qui explique la machine (1 min 36, sous-titres), dessiné image par image et chargé seulement quand on le regarde. Ses chiffres sont écrits dans le fichier : `tests/donnees.test.js` signale s'ils ne correspondent plus au modèle |
 | `commun/film.js` | « Le film des cinq ans » dans « Comparer » |
 | `commun/essai.js` | L'essai du visiteur (crises, mesures changées, programme composé), partagé par le labo et la machine. Il reste dans son navigateur |
 | `commun/curseurs.js` | Résultats des deux curseurs de la page « Comparer » : 9 lectures × 5 efficacités par candidat (généré, ne pas modifier) |

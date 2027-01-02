@@ -1,6 +1,6 @@
 /* Script de la page expliquer.html (« Expliquer »), à part pour que la page refuse tout code écrit dans le HTML (Content-Security-Policy). */
 {
-const F = FR, E = ENGINE, PROG = ESSAI.PROG, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+const F = FR, E = ENGINE, PROG = ESSAI.PROG, $ = s => document.querySelector(s);
 const plur = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 
 /* ================= Les réglages ================= */
@@ -48,25 +48,19 @@ function calc() {
 }
 
 /* ================= La machine ================= */
-const NOEUDS = {
-  mar: { x: 30, y: 30, w: 210, h: 92, t: 'Marchés et BCE', s: 'prêteurs, banques, taux' },
-  apu: { x: 400, y: 30, w: 270, h: 92, t: 'Administrations', s: 'État, collectivités, Sécurité sociale' },
-  men: { x: 30, y: 300, w: 270, h: 112, t: 'Ménages', s: '31 millions de foyers, en dix dixièmes' },
-  ent: { x: 690, y: 300, w: 270, h: 112, t: 'Entreprises', s: 'grandes, ETI, PME, TPE' },
-  rdm: { x: 690, y: 530, w: 270, h: 80, t: 'Reste du monde', s: 'clients et fournisseurs' }
-};
+const NOEUDS = Object.fromEntries(Object.keys(MACHINE_MOBILE.ACTEURS).map(k => [k, { t: MACHINE_MOBILE.ACTEURS[k].t }]));
 const FLUX = [
-  { k: 'emprunt', nom: 'Emprunts (déficit)', d: 'M240 56 L400 56', lx: 320, ly: 18, ta: 'middle', tag: () => 'dette → taux : ' + F.fmt(S.P.sDebt, 3) },
-  { k: 'interets', nom: 'Intérêts de la dette', d: 'M400 98 L240 98', lx: 320, ly: 128, ta: 'middle', tag: () => 'inflation → taux : ' + F.fmt(S.P.fisher * 100, 0) + ' %' },
-  { k: 'epargne', nom: 'Épargne', d: 'M60 300 L60 122', lx: 72, ly: 158, ta: 'start', tag: () => 'précaution ' + F.fmt(S.P.precaution, 2) },
-  { k: 'impM', nom: 'Impôts des ménages', d: 'M150 300 L410 122', lx: 236, ly: 238, ta: 'end', tag: 'revenu déclaré : élasticité 1,5' },
-  { k: 'presta', nom: 'Prestations et salaires publics', d: 'M460 122 L200 300', lx: 392, ly: 178, ta: 'start', tag: 'indexées : pensions 100 %, aides 90 %' },
-  { k: 'impE', nom: 'Impôts des entreprises', d: 'M850 300 L620 122', lx: 776, ly: 238, ta: 'start', tag: 'sociétés : élasticité 1,6' },
-  { k: 'commandes', nom: 'Commandes et aides publiques', d: 'M570 122 L800 300', lx: 720, ly: 250, ta: 'end', tag: () => 'éviction ' + F.fmt(S.P.evict, 2) + ' (lecture offre)' },
-  { k: 'conso', nom: 'Consommation', d: 'M300 336 L690 336', lx: 495, ly: 296, ta: 'middle', tag: 'chaque dixième dépense de 98 % à 28 % · multiplicateur 1,3' },
-  { k: 'revenus', nom: 'Salaires et revenus', d: 'M690 384 L300 384', lx: 495, ly: 414, ta: 'middle', tag: () => 'part des salaires 66 % · Phillips ' + F.fmt(S.P.phil, 2) },
-  { k: 'importations', nom: 'Importations', d: 'M770 412 L770 530', lx: 758, ly: 458, ta: 'end', tag: () => F.fmt(S.P.mc * 100, 0) + ' % de la consommation' },
-  { k: 'exportations', nom: 'Exportations', d: 'M880 530 L880 412', lx: 892, ly: 458, ta: 'start', tag: () => 'sensibilité aux prix ' + F.fmt(S.P.epsX * 0.7, 2) + (S.P.xSec ? ' en moyenne' : '') }
+  { k: 'emprunt', nom: 'Emprunts (déficit)', tag: () => 'dette → taux : ' + F.fmt(S.P.sDebt, 3) },
+  { k: 'interets', nom: 'Intérêts de la dette', tag: () => 'inflation → taux : ' + F.fmt(S.P.fisher * 100, 0) + ' %' },
+  { k: 'epargne', nom: 'Épargne', tag: () => 'précaution ' + F.fmt(S.P.precaution, 2) },
+  { k: 'impM', nom: 'Impôts des ménages', tag: 'revenu déclaré : élasticité 1,5' },
+  { k: 'presta', nom: 'Prestations et salaires publics', tag: 'indexées : pensions 100 %, aides 90 %' },
+  { k: 'impE', nom: 'Impôts des entreprises', tag: 'sociétés : élasticité 1,6' },
+  { k: 'commandes', nom: 'Commandes et aides publiques', tag: () => 'éviction ' + F.fmt(S.P.evict, 2) + ' (lecture offre)' },
+  { k: 'conso', nom: 'Consommation', tag: 'chaque dixième dépense de 98 % à 28 % · multiplicateur 1,3' },
+  { k: 'revenus', nom: 'Salaires et revenus', tag: () => 'part des salaires 66 % · Phillips ' + F.fmt(S.P.phil, 2) },
+  { k: 'importations', nom: 'Importations', tag: () => F.fmt(S.P.mc * 100, 0) + ' % de la consommation' },
+  { k: 'exportations', nom: 'Exportations', tag: () => 'sensibilité aux prix ' + F.fmt(S.P.epsX * 0.7, 2) + (S.P.xSec ? ' en moyenne' : '') }
 ];
 const TEXTES = {
   conso: ['Ce que les ménages achètent aux entreprises.', "C'est le plus gros tuyau. Un ménage modeste dépense presque tout euro supplémentaire, un ménage aisé en épargne une grande part : donner 1 € aux premiers fait plus tourner la machine que donner 1 € aux seconds."],
@@ -96,8 +90,6 @@ function flux(R) {
     importations: 0.353 * G0 * idx(R.mG, k) * P, exportations: 0.339 * G0 * idx(R.xG, k) * P,
     emprunt: Math.max(0, R.depMd[k] - R.recMd[k]), interets: d.interets[k], epargne: Math.max(0, R.sfHh[k] / 100 * G) };
 }
-const ep = v => Math.max(1.5, Math.min(10, Math.sqrt(v) * 0.26));
-const el = (tag, at, par) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; };
 const REPERES = { phil: [
   { v: 0.2, nom: 'Faible', src: "Zone euro, 2013-2019 : le chômage recule de 4,3 points et la hausse des salaires n'accélère que de 0,8 point (calcul à partir des chiffres de la Banque de France)" },
   { v: 0.35, nom: 'Central', src: 'FMI : 0,3 à 0,4 point par point de chômage, dans plusieurs pays dont la France' },
@@ -157,7 +149,7 @@ function fermerFeuille() { const dedans = $('#feuille').contains(document.active
 $('#feuille-x').onclick = fermerFeuille;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#feuille').classList.contains('ouverte')) fermerFeuille(); });
 function mobile() {
-  $('#visite').hidden = !S.visite; $('#plan-m').hidden = S.visite; $('#pasapas').hidden = S.visite;
+  $('#visite').hidden = !S.visite; $('#plan-m').hidden = S.visite; $('#pasapas').hidden = $('#film-m-b').hidden = S.visite;
   if (S.visite) { if (!S.visiteObj) S.visiteObj = MMB.visite($('#visite'), donneesM(), { an: () => S.vueM, explorer: k => { S.visite = false; S.visiteObj = null; S.mob = k && MMB.ACTEURS[k] ? k : 'plan'; machine(); if (k && !MMB.ACTEURS[k]) ouvrirFeuille(k); $('#v-machine').scrollIntoView({ block: 'start' }); } });
     else S.visiteObj.maj(donneesM()); return; }
   if (!etroit.matches) return;
@@ -167,7 +159,7 @@ function mobile() {
     MMB.plan($('#mob-svg'), D, { sel: S.sel, clic: k => { if (MMB.ACTEURS[k]) { S.mob = k; S.sel = k; S.mobOuvert = null; mobile(); $('#mob-retour').focus({ preventScroll: true }); $('#mob').scrollIntoView({ block: 'start' }); } else { mobile(); ouvrirFeuille(k); } } });
   } else {
     const act = S.mob; S.sel = act;
-    m.innerHTML = '<button class="mob-retour" id="mob-retour">← Toute la machine</button><svg class="mm-carte" id="mob-carte" role="group" aria-label="Choisir un acteur"></svg><div class="fiche" id="mob-fiche"></div>' + MMB.listes(D, act, S.mobOuvert, TEXTES);
+    m.innerHTML = '<button class="mob-retour" id="mob-retour">← Toute la machine</button><svg class="mob-roue mm-pl" viewBox="-190 -190 380 380" aria-hidden="true">' + ROUAGES.roue(act, 0, 0, 1, true) + '</svg><svg class="mm-carte" id="mob-carte" role="group" aria-label="Choisir un acteur"></svg><div class="fiche" id="mob-fiche"></div>' + MMB.listes(D, act, S.mobOuvert, TEXTES);
     MMB.carte($('#mob-carte'), act, k => { S.mob = k; S.mobOuvert = null; mobile(); });
     ficheM($('#mob-fiche'));
     $('#mob-retour').onclick = () => { S.mob = 'plan'; mobile(); const t = $('#mob-svg [data-k="' + act + '"]'); if (t) t.focus({ preventScroll: true }); };
@@ -175,44 +167,45 @@ function mobile() {
       const b = e.target.closest('[data-k]'); if (!b) return; S.mobOuvert = S.mobOuvert === b.dataset.k ? null : b.dataset.k; mobile(); });
   }
 }
-etroit.addEventListener('change', () => { if (vue === 'machine') machine(); });
+etroit.addEventListener('change', () => { if (vue === 'machine') { filmFinir(true); machine(); } });
 $('#pasapas').onclick = () => { S.visite = true; S.visiteObj = null; fermerFeuille(); mobile(); $('#visite').scrollIntoView({ block: 'start' }); };
+// ——— Sur ordinateur : le même plan, en largeur ———
 function dessiner() {
-  const svg = $('#svg'); svg.innerHTML = '';
-  const defs = el('defs', {}, svg);
-  [['w', '#E8EEFF'], ['b', '#8FB2FF'], ['r', '#FF5A4E']].forEach(c => { const m = el('marker', { id: 'fl-' + c[0], viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 3.2, markerHeight: 3.2, orient: 'auto-start-reverse', markerUnits: 'strokeWidth' }, defs); el('path', { d: 'M0 0 L10 5 L0 10 z', fill: c[1] }, m); });
-  const fp = flux(RES.vous), fr = flux(RES.sans), g = el('g', {}, svg);
-  FLUX.forEach(f => {
-    const v = fp[f.k], v0 = fr[f.k], dv = v - v0, rel = v0 ? dv / v0 : 0;
-    const col = Math.abs(rel) < 0.02 || Math.abs(dv) < 2 ? '#E8EEFF' : dv > 0 ? '#8FB2FF' : '#FF5A4E', mk = col === '#E8EEFF' ? 'w' : dv > 0 ? 'b' : 'r';
-    const gg = el('g', { class: 'flux' + (S.sel === f.k ? ' sel' : ''), tabindex: 0, role: 'button', 'data-k': f.k }, g);
-    el('path', { d: f.d, class: 'l', stroke: col, 'stroke-width': ep(v), 'marker-end': 'url(#fl-' + mk + ')' }, gg);
-    el('path', { d: f.d, class: 'anim', stroke: '#0B1747', 'stroke-width': Math.max(1, ep(v) * 0.35) }, gg);
-    el('text', { x: f.lx, y: f.ly, 'text-anchor': f.ta }, gg).textContent = f.nom;
-    const t2 = el('text', { x: f.lx, y: f.ly + 15, class: 'd', 'text-anchor': f.ta }, gg);
-    el('tspan', { fill: '#fff' }, t2).textContent = F.fmt(v, 0) + ' Md€';
-    if (Math.abs(dv) >= 2) el('tspan', { fill: col }, t2).textContent = '  ' + (dv > 0 ? '+' : '−') + F.fmt(Math.abs(dv), 0);
-    const vd = col === '#E8EEFF' ? null : F.signe(f.k, v, v0);
-    if (vd && vd !== 'neutre') { const g2 = el('tspan', { class: 'vd-g', style: 'fill:var(--vd-' + vd + ')' }, t2); g2.textContent = ' ' + F.GLYPHE[vd]; el('title', {}, g2).textContent = F.VERDICTS[vd]; }
-    el('text', { x: f.lx, y: f.ly + 30, class: 'tag', 'text-anchor': f.ta }, gg).textContent = f.k === 'conso' && S.mesure ? 'chaque dixième dépense de 98 % à 28 % · 1 € public → ' + F.fmt(S.mesure.depense, 2) + ' € de PIB' : (typeof f.tag === 'function' ? f.tag() : f.tag);
-    gg.addEventListener('click', () => { S.sel = f.k; dessiner(); ficheM(); });
-    gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.sel = f.k; dessiner(); ficheM(); } });
-  });
-  Object.keys(NOEUDS).forEach(k => {
-    const n = NOEUDS[k], gg = el('g', { class: 'noeud' + (S.sel === k ? ' sel' : ''), tabindex: 0, role: 'button', 'data-k': k }, svg);
-    el('rect', { x: n.x, y: n.y, width: n.w, height: n.h, class: 'cadre' }, gg);
-    el('text', { x: n.x + 14, y: n.y + 28, class: 't' }, gg).textContent = n.t;
-    el('text', { x: n.x + 14, y: n.y + 47, class: 's' }, gg).textContent = n.s;
-    const V = RES.vous, R0 = RES.sans, i = F.A.indexOf(S.vueM);
-    if (k === 'men') { const v = V.dec.map(s => s[i]), m = Math.max(2, Math.max.apply(null, v.map(Math.abs))); v.forEach((x, d) => { const h = Math.abs(x) / m * 22, y0 = n.y + 84; el('rect', { x: n.x + 14 + d * 22, y: x >= 0 ? y0 - h : y0, width: 16, height: Math.max(1, h), fill: x >= 0 ? '#8FB2FF' : '#FF5A4E' }, gg); }); el('line', { x1: n.x + 12, x2: n.x + 232, y1: n.y + 84, y2: n.y + 84, stroke: 'rgba(232,238,255,.4)' }, gg); }
-    else { const tx = el('text', { x: n.x + 14, y: n.y + 72, class: 's', style: 'fill:#fff;font-weight:600' }, gg);
-      tx.textContent = { ent: 'marge ' + F.pct(V.margin[i]) + ' (' + F.pct(R0.margin[i]) + ')', apu: 'solde ' + F.pct(-V.def[i]) + ' du PIB (' + F.pct(-R0.def[i]) + ')', mar: 'taux à 10 ans ' + F.pct(V.oat[i]) + ' (' + F.pct(R0.oat[i]) + ')', rdm: 'balance ' + F.pct(V.bal[i]) + ' du PIB (' + F.pct(R0.bal[i]) + ')' }[k];
-      const vd = signeActeur(k, V, R0, i);
-      if (vd && vd !== 'neutre') { const g2 = el('tspan', { class: 'vd-g', style: 'fill:var(--vd-' + vd + ')' }, tx); g2.textContent = ' ' + F.GLYPHE[vd]; el('title', {}, g2).textContent = F.VERDICTS[vd]; } }
-    gg.addEventListener('click', () => { S.sel = k; dessiner(); ficheM(); });
-    gg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.sel = k; dessiner(); ficheM(); } });
-  });
+  const svg = $('#svg'), tags = {}; if (etroit.matches) { svg.innerHTML = ''; return; }
+  if (S.rouages) FLUX.forEach(f => tags[f.k] = f.k === 'conso' && S.mesure ? 'chaque dixième dépense de 98 % à 28 % · 1 € public → ' + F.fmt(S.mesure.depense, 2) + ' € de PIB' : typeof f.tag === 'function' ? f.tag() : f.tag);
+  MMB.plan(svg, donneesM(), { large: true, sel: S.sel, palir: S.choisi, rouages: S.rouages ? tags : null, clic: k => { S.choisi = !(S.choisi && S.sel === k); S.sel = k; dessiner(); ficheM(); } }); // un second clic rallume tout
 }
+// ——— Le film : il se lance tout seul à la première visite de l'onglet, sauf si l'appareil demande moins d'animations ———
+const FILM = { cle: 'crash-test-film-machine', jeu: null, t: 0, avant: 0, pause: false, large: false };
+const filmVu = () => { try { return sessionStorage.getItem(FILM.cle) === '1'; } catch (x) { return true; } };
+const filmBouton = () => { $('#film-m-b').innerHTML = `<span>${filmVu() ? 'Revoir' : 'Voir'} le film</span> La machine expliquée en 1 min 36`; };
+const filmEnCours = () => $('#v-machine').classList.contains('en-film');
+function filmPlan() { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); MMB.plan(s, donneesM(), { large: FILM.large }); s.querySelectorAll('[tabindex]').forEach(x => { x.removeAttribute('tabindex'); x.removeAttribute('role'); }); return s.innerHTML; }
+function filmTaille() { const z = $('#film-m-z'), r = FILM.large ? 16 / 9 : 9 / 16; z.style.width = Math.min($('#film-m').clientWidth, Math.max(200, innerHeight - 84) * r) + 'px'; }
+function filmPause(oui) { FILM.pause = oui; $('#film-m-p').textContent = oui ? 'Reprendre' : 'Pause'; }
+async function filmLancer() {
+  try { sessionStorage.setItem(FILM.cle, '1'); } catch (x) { /* navigation privée : tant pis */ }
+  $('#v-machine').classList.add('en-film'); $('#film-m').hidden = false; fermerFeuille(); filmPause(false); FILM.large = !etroit.matches; filmTaille();
+  const n = FILM.n = (FILM.n || 0) + 1;
+  try { if (!window.FILM_MACHINE) await new Promise((ok, non) => { const s = document.createElement('script'); s.src = 'commun/film-machine.js' + REGLAGES.version; s.onload = ok; s.onerror = () => { s.remove(); non(); }; document.head.appendChild(s); }); await document.fonts.ready; }
+  catch (x) { filmFinir(); return; } // film non chargé : on montre la machine
+  if (n !== FILM.n || !filmEnCours()) return;
+  $('#film-m-z').innerHTML = ''; FILM.jeu = FILM_MACHINE.poser($('#film-m-z'), { large: FILM.large, plan: filmPlan }); FILM.t = 0; FILM.avant = 0;
+  $('#film-m').scrollIntoView({ block: 'start', behavior: 'instant' }); requestAnimationFrame(filmImage);
+  function filmImage(h) { // 30 images par seconde au plus ; en arrière-plan, le navigateur n'appelle plus cette fonction et le film attend
+    if (n !== FILM.n || !filmEnCours()) return;
+    const d = (h - FILM.avant) / 1000; if (d >= .031) { if (FILM.avant && !FILM.pause) { FILM.t += Math.min(d, .2); FILM.jeu.seek(FILM.t); } FILM.avant = h; }
+    if (FILM.t >= FILM.jeu.DUREE) filmFinir(); else requestAnimationFrame(filmImage);
+  }
+}
+function filmFinir(discret) { if (!filmEnCours()) return; const dedans = $('#film-m').contains(document.activeElement);
+  $('#v-machine').classList.remove('en-film'); $('#film-m').hidden = true; $('#film-m-z').innerHTML = ''; FILM.jeu = null; filmBouton(); if (discret) return;
+  $('#plan-m').scrollIntoView({ block: 'start', behavior: 'instant' }); if (dedans) $('#film-m-b').focus({ preventScroll: true }); }
+$('#film-m-b').onclick = () => filmLancer().then(() => $('#film-m-p').focus({ preventScroll: true }));
+$('#film-m-p').onclick = () => filmPause(!FILM.pause);
+$('#film-m-x').onclick = () => filmFinir();
+window.addEventListener('resize', () => { if (filmEnCours()) filmTaille(); });
+filmBouton();
 // verdict pour l'économie de l'indicateur d'un acteur ; clé de SIGNES utilisée
 const CLE_ACTEUR = { men: 'dec', ent: 'margin', apu: 'solde', mar: 'oat', rdm: 'bal' };
 function signeActeur(k, V, R0, i) {
@@ -308,7 +301,7 @@ function coulisses() {
 
 /* ================= La frise des candidats décide du programme ================= */
 REGLAGES.quandChange(() => { D0.demLed = S.P.demLed = REGLAGES.l; S.eff = REGLAGES.e; calc(); });
-FRISE.quandChange(() => { charger(); route(); });
+FRISE.quandChange(() => { filmFinir(true); charger(); route(); }); // choisir un candidat, c'est vouloir la machine
 
 /* ================= Navigation entre les vues ================= */
 let vue = 'machine';
@@ -321,6 +314,7 @@ function route() {
   ['machine', 'euro', 'conseil', 'coulisses'].forEach(v => $('#v-' + v).hidden = v !== vue); if (vue !== 'conseil') $('#ec-barre').hidden = true;
   if (vue === 'coulisses') coulisses(); else if (vue === 'conseil') CONSEIL.montrer(); else if (vue === 'euro') EURO_VUE.montrer();
   calc();
+  if (vue !== 'machine') filmFinir(true); else if (!essai && !filmVu() && !matchMedia('(prefers-reduced-motion: reduce)').matches) filmLancer();
 }
 const versTableau = () => { if (location.hash === '#ministere') $('#ministere').scrollIntoView({ block: 'start', behavior: 'instant' }); return location.hash === '#ministere'; };
 window.addEventListener('hashchange', () => { route(); if (versTableau()) return; const n = $('.sous-nav'), a = n.querySelector('[aria-current]');

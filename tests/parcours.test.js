@@ -281,6 +281,22 @@ test('comparer : chaque question, pour chaque année, a sa réponse et son expli
   assert.deepEqual(p.erreurs, []);
 });
 
+test('le film de la machine : il se lance à la première visite, se met en pause, se passe, et se revoit', async () => {
+  for (const taille of [undefined, TELEPHONE]) {
+    const p = await site.page('expliquer.html?c=melenchon', { taille, mouvement: true }), film = p.locator('#film-m'), dit = () => p.locator('.fm-st').textContent();
+    await p.waitForSelector('#film-m .fm-ecran'); assert.equal(await p.locator('#plan-m').isVisible(), false, 'le plan attend la fin du film');
+    await p.click('#film-m-p'); assert.equal(await texte(p, '#film-m-p'), 'Reprendre'); const d = await p.locator('.h rect').last().getAttribute('width'); await p.waitForTimeout(300); assert.equal(await p.locator('.h rect').last().getAttribute('width'), d, 'en pause');
+    await p.click('#film-m-p'); await p.waitForFunction(() => /tuyaux|acteurs/.test(document.querySelector('.fm-st').textContent)); assert.ok(await dit());
+    await p.click('#film-m-x'); assert.equal(await film.isVisible(), false); assert.ok(await p.locator(taille ? '#mob-svg' : '#svg').isVisible());
+    await p.reload(); await calme(p); assert.equal(await film.isVisible(), false, 'une seule fois par visite');
+    assert.match(await texte(p, '#film-m-b'), /^Revoir le film/); await p.toucher('#film-m-b'); await p.waitForSelector('#film-m .fm-ecran'); assert.equal(await p.evaluate(() => document.activeElement.id), 'film-m-p');
+    await p.evaluate(() => { location.hash = 'euro'; }); await p.waitForTimeout(200); await p.evaluate(() => { location.hash = 'machine'; }); await calme(p); assert.equal(await film.isVisible(), false, 'changer de vue arrête le film');
+    assert.deepEqual(p.erreurs, []); await p.fermer();
+  }
+  const q = await site.page('expliquer.html'); assert.equal(await q.locator('#film-m').isVisible(), false, 'pas de lancement si l\'appareil demande moins d\'animations'); assert.match(await texte(q, '#film-m-b'), /^Voir le film/); await q.fermer();
+  const r = await site.page('expliquer.html', { mouvement: true, avant: p => p.route('**/film-machine.js*', x => x.abort()) }); await r.waitForSelector('#svg .act'); assert.equal(await r.locator('#film-m').isVisible(), false, 'film non chargé : la machine s\'affiche'); await r.fermer();
+});
+
 test('vie privée : aucune page ne contacte un autre site', async () => {
   const ailleurs = [], suivre = q => q.on('request', r => { if (!r.url().startsWith(site.base) && !/^(data|blob):/.test(r.url())) ailleurs.push(r.url()); });
   for (const u of ['index.html#lisnard', 'comparer.html', 'pour-vous.html', 'expliquer.html', 'expliquer.html#euro', 'expliquer.html#conseil', 'labo.html', 'ecole-hopital.html', 'mentions.html']) { const p = await site.page(u, { avant: suivre }); assert.ok(await p.evaluate(() => document.fonts.check('700 16px Inter') && document.fonts.check('800 40px Unbounded')), u); await p.fermer(); }

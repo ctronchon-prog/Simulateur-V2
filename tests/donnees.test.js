@@ -98,3 +98,14 @@ test('chaque page annonce d\'avance exactement les scripts qu\'elle charge (sino
   require('../outils/version.js').PAGES.forEach(p => { const s = fs.readFileSync(path.join(RACINE, p), 'utf8'), l = re => [...s.matchAll(re)].map(m => m[1]);
     assert.deepEqual(l(/<link rel="preload" as="script" href="([^"]+)">/g), l(/<script src="([^"]+)"><\/script>/g), p); });
 });
+
+test('les chiffres du film « La machine » sont ceux du modèle (sinon : les refaire dans commun/film-machine.js)', () => {
+  const film = lire('film-machine.js').replace(/\u00a0/g, ' '), c = K.contexte(0.5, 0), T = a => K.YEARS.indexOf(a), lance = value => { const m = { lever: 'gpoint', value, start: 2028, ramp: 1 }; return { r: K.simuler([m], 0.5, 0), I: E.buildImpulses(c.Q, c.B, { measures: [m] }, [], null, 'central') }; };
+  const somme = (o, t) => Object.values(o || {}).reduce((a, v) => a + (v && v.length ? v[t] || 0 : typeof v === 'object' ? somme(v, t) : 0), 0);
+  // recettes : 28 € d'impôts en plus, moins 2 € de dépenses publiques qui suivent les prix
+  const un = lance(1), t = T(2030), d = k => un.r[k][t] - c.ref[k][t], n = 100 / Math.abs(somme(un.I.spend, t)), direct = somme(un.I.rev, t) * n;
+  const lu = { direct: Math.round(direct), net: Math.round(100 - direct), recettes: Math.round((d('recMd') - d('depMd') + d('int')) * n + 100 - direct), emprunt: Math.round((d('depMd') - d('int') - d('recMd')) * n), pib: Math.round(d('y') / 100 * c.B.Yr[t] * n) };
+  assert.deepEqual(lu, { direct: 38, net: 62, recettes: 26, emprunt: 36, pib: 35 });
+  assert.match(film, /38 € repartent[^]*Il reste 62 €[^]*26 € de plus[^]*encore 36 €[^]*mais 36\./);
+  const dix = lance(10).r, u = T(2032), e = k => dix[k][u] - c.ref[k][u]; assert.equal(Math.round(e('dE')), 74); assert.equal(Math.round(e('debt')), 1); assert.match(film, /74\*u/);
+});
