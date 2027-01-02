@@ -156,7 +156,7 @@ test('labo, créer son programme : boutons, mesure piochée, montant exact ; il 
 });
 
 test('labo : les trois défis peuvent être gagnés', async () => {
-  const GAGNANTS = { y: { prodtax: -30, hours: 2.5, ipub: 10 }, u: { tva: 2, ir: 5, isf: 10, prodtax: -30, subv: 20, smic: -5, hours: -8.6, age: -4, chom: -15, sante: 25, educ: 25, gjobs: 200, gpoint: 15, def: 30, pens: 5, benlow: 10, benfam: 5, ipub: 15, accise: -5, eu: -15 }, debt: { isf: 20, is: 10, hours: 2.5, sante: -10, eu: -15, prodtax: -30, gpoint: -5, smic: -5, gjobs: 200, succ: 10 } };
+  const GAGNANTS = { y: { prodtax: -30, hours: 2.5, ipub: 10 }, u: { tva: 2, ir: 5, isf: 10, prodtax: -30, subv: 20, smic: -5, hours: -8.6, age: -4, chom: -15, sante: 25, educ: 25, gjobs: 200, gpoint: 15, def: 30, pens: 5, benlow: 10, benfam: 5, ipub: 15, accise: -5, eu: -15 }, debt: { isf: 20, is: 10, hours: 2.5, sante: -10, eu: -15, prodtax: -30, gpoint: -5, smic: -5, gjobs: 200, succ: 15 } };
   for (const [k, b] of Object.entries(GAGNANTS)) { const p = await site.page('labo.html?p=vide#creer', { avant: q => q.addInitScript(b => localStorage.setItem('crash-test-programme', JSON.stringify({ b })), b) });
     await p.toucher(`[data-defi=${k}]`); assert.match(await texte(p, '#la-defi'), /3 sur 3.*Réussi/, `défi « ${k} » perdu avec ce programme : le modèle a changé, trouver un autre programme gagnant ou revoir le défi`); assert.deepEqual(p.erreurs, []); await p.fermer(); }
 });

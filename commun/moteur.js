@@ -963,6 +963,7 @@ function simulate(P, B, I, opt) {
     let dcs = S.dcs, xSecDev = SECTORS.map(() => 0), y = S.y, ym = S.ym, c = S.c, ie = S.ie, ih = S.ih, x = S.x, e = S.e, w = S.w, p = S.p, pht = S.pht, dpi = 0, dw = 0, du = 0, dE = 0, margin = 0, eq = 0, dM = 0, dX = 0, dIe = 0, dIh = 0, hhD = [], rdbrTot = 0, dWages = 0, dPens = 0, dBen = 0, dCap = 0, dMixed = 0, dIR = 0, dIRA = 0, dIRR = 0, dCSG = 0, ePrivK = 0, lfK = 0, MSdev = 0, comp = 0, ystarNow = S.ystar, rdbA = 0, rdbR = 0, pD = [], ulcNow = 0, retK = 0, uK = 0, prodCyc = 0, pva = 0;
     // les faillites ne s'interdisent pas : leur part dans les suppressions de postes grandit quand les marges s'effondrent
     const kRet = Math.min(0.95, Math.max(0, I.keepJ[t] / 100)) * (1 - Math.min(0.9, P.licFail / 100 + P.licFailM * Math.max(0, D.margin0 - R.margin[t - 1]) / 100));
+    let dYfin = 0;
     for (let it = 0; it < 80; it++) {
       // Emploi
       const eStar = ym - tfpJ * (1 - P.supplyDirect * 0.5) - hrs - P.sigL * (1 - P.demSigL * lam) * (w - pht - tfpJ - hrs);
@@ -1064,7 +1065,7 @@ function simulate(P, B, I, opt) {
       const dYr = c + dIe + dIh + dG + dIg + dX - dM, lost = unf * Yb / B.E[t], gT = B.gap[t] + (dYr - lost) / Yb * 100 - ystarPre;
       const over = gT > P.capGap ? (gT - P.capGap - P.capRoom * (1 - Math.exp(-(gT - P.capGap) / P.capRoom))) / 100 * Yb : 0;
       dM += lost + over; const dY = dYr - lost - over;
-      const yNew = dY / Yb * 100;
+      dYfin = dY; const yNew = dY / Yb * 100;
       ym = (dY - gwN) / (0.78 * Yb) * 100;
       // Marges et actions
       prodCyc = ym - (ePrivK / (Epriv0 * B.E[t] / D.E0) * 100);
@@ -1078,17 +1079,18 @@ function simulate(P, B, I, opt) {
     // ----- Finances publiques (écarts en Md€ courants)
     const cPct = c / Cb * 100;
     const ebe = margin / D.margin0 * 100 + ym + pht;
+    const yM = (dYfin - gwN) / Yb * 100; // activité hors salaires des agents publics
     const idxP = S.p / 100; // la hausse des prix, décalée d'un an comme pour les pensions, passe aussi aux dépenses et aux recettes qui la suivent dans la référence
     const rv = {
       tva: I.rev.tva[t] + B.recI.tva[t] * (0.85 * cPct + pht + 0.1 * ih) / 100,
       ir: I.rev.ir[t] + dIR + bIRrev, csg: I.rev.csg[t] + dCSG + bCSrev,
       cot: I.rev.cot[t] + B.recI.cot[t] * MSdev / 100,
       is: I.rev.is[t] + B.recI.is[t] * P.elasIS * (0.5 * ebe + 0.5 * S.ebe) / 100 + I.isMul[t] * B.recI.is[t] * Math.max(0, 1 + P.elasIS * (0.5 * ebe + 0.5 * S.ebe) / 100),
-      prod: I.rev.prod[t] + B.recI.prod[t] * (y + pht) / 100,
+      prod: I.rev.prod[t] + B.recI.prod[t] * (yM + pht) / 100,
       acc: I.rev.acc[t] + B.recI.acc[t] * (0.6 * cPct - 0.08 * I.pen[t]) / 100 + idxP * B.recI.acc[t],
-      cap: I.rev.cap[t] + B.recI.cap[t] * (0.15 * eq + 0.4 * ih + 0.45 * (y + pht)) / 100 + 0.55 * idxP * B.recI.cap[t],
-      autres: I.rev.autres[t] + B.recI.autres[t] * (y + pht) / 100,
-      horspo: I.rev.horspo[t] + B.recI.horspo[t] * 0.5 * (y + pht) / 100 + 0.5 * idxP * B.recI.horspo[t]
+      cap: I.rev.cap[t] + B.recI.cap[t] * (0.15 * eq + 0.4 * ih + 0.45 * (yM + pht)) / 100 + 0.55 * idxP * B.recI.cap[t],
+      autres: I.rev.autres[t] + B.recI.autres[t] * (yM + pht) / 100,
+      horspo: I.rev.horspo[t] + B.recI.horspo[t] * 0.5 * (yM + pht) / 100 + 0.5 * idxP * B.recI.horspo[t]
     };
     const rmktDev = P.shortShare * rs + (1 - P.shortShare) * rl;
     const iavgDev = S.iavg + (t >= 2 ? P.roll : P.roll * 0.5) * (rmktDev - S.iavg);

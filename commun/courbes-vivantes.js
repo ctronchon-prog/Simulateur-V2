@@ -44,7 +44,7 @@ function serie(id, k) {
 const etendue = (id, k) => A.map((a, n) => { const t = n - I0, d = depart(id, k), b = t < 0 ? [d, d] : C.b[id][k][t]; return { lo: b[0], hi: b[1] }; });
 const bande = (id, k) => etendue(id, k).map(x => [x.lo, x.hi]);
 
-const cadre = (k, de, a) => { let lo = Infinity, hi = -Infinity; Object.keys(C.p).forEach(id => C.p[id][k].forEach((v, n) => { const an = C.annees[n % NA]; if (an >= de && an <= a) { lo = Math.min(lo, v); hi = Math.max(hi, v); } })); return [lo, hi]; };
+const cadre = (k, de, a) => { let lo = Infinity, hi = -Infinity; Object.keys(C.p).forEach(id => C.p[id][k].forEach((v, n) => { const an = C.annees[n % NA]; if (an >= de && an <= a) { lo = Math.min(lo, v); hi = Math.max(hi, v); } })); const p = (hi - lo) * 0.002; return [lo - p, hi + p]; }; // un rien de marge : les valeurs précalculées sont arrondies, le calcul exact peut les dépasser d'un cheveu et faire bouger l'échelle
 
 const { motL, motE } = window.REGLAGES;
 const reglages = () => `l'économie réagit ${motL(etat.l)}, les mesures marchent ${motE(etat.e)}`;
