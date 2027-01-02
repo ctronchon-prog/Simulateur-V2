@@ -13,13 +13,13 @@ const tranches = (x, T) => { let t = 0, bas = 0; for (const [haut, taux] of T) {
 const PLAFOND = 4075;            // plafond mensuel de la Sécurité sociale
 const SMIC = 1501.94;            // SMIC net mensuel, 35 heures, depuis le 1er décembre 2026
 const CSG = 0.9825 * 0.097;      // CSG et CRDS sur les salaires, en part du brut
-const NET_PUBLIC = 0.808206, NET_PROF = 0.803694; // net ÷ brut d'un agent public (primes : 25,4 % du traitement) et d'un enseignant (19,6 %)
+const NET_PUBLIC = 0.808206, NET_PROF = 0.7982; // net ÷ brut d'un agent public (primes : 25,4 % du traitement) et d'un enseignant sans heures supplémentaires (8,1 %, comme dans « L'école et l'hôpital »)
 const LOI = {
   ir: [[11855, 0], [30230, 11], [86438, 30], [185919, 41], [Infinity, 45]],
   quotient: 1847, quotientParent: 4356, quotientVeuf: 1103, // gain maximal par demi-part, premier enfant d'un parent seul, demi-part supplémentaire
   abattementPensions: 1000,      // plafond par foyer voté pour 2027 (4 537 € avant)
   csgPensions: [[13165, 3515, 0, 0], [17211, 4596, 0.043, 0.038], [26709, 7130, 0.074, 0.042], [Infinity, 0, 0.091, 0.059]], // revenu fiscal pour une part, par demi-part, taux total, part déductible
-  capital: 0.314, loyersSociaux: 0.172,
+  capitalSociaux: 0.186, loyersSociaux: 0.172, // prélèvements sociaux sur les placements et sur les loyers
   fortune: [[800000, 0], [1300000, 0.5], [2570000, 0.7], [5000000, 1], [10000000, 1.25], [Infinity, 1.5]],
   rsa: [[651.69, 977.54, 1173.05], [977.54, 1173.05, 1368.56]], rsaEnfant: 260.68, logementRsa: [78.20, 156.41, 193.55],
   prime: 638.28, logementPrime: [76.59, 153.19, 189.57],
@@ -39,11 +39,12 @@ const brutDe = a => a.sit === 'public' ? a.net / (a.prof ? NET_PROF : NET_PUBLIC
 const TRAVAIL = ['prive', 'public', 'indep'], travaille = a => TRAVAIL.includes(a.sit), salarie = a => a.sit === 'prive' || a.sit === 'public';
 const DEFAUT = { sit: 'prive', net: 2000, age: 40, couple: false, sit2: 'prive', net2: 0, enfants: [], loge: 'locataire', loyer: 600, zone: 2,
   quotite: 1, quotite2: 1, debut: 21, carriere: 'complete', veuf: false, trois: '', prof: false, penible: false, hsup: 0, grande: '', benevole: false,
-  bourse: '', rattache: true, transport: 0, km: null, moteur: 'essence', elec: null, gaz: null, logement: 0, immo: 0, epargne: 0, revcap: 0, loyers: 0, domicile: 0, garde: 0, dons: 0, nation: '' };
+  bourse: '', rattache: true, transport: 0, km: null, moteur: 'essence', elec: null, gaz: null, logement: 0, immo: 0, epargne: 0, revcap: 0, interets: 0, loyers: 0, domicile: 0, garde: 0, dons: 0, nation: '' };
 function foyer(x) {
   const v = Object.assign({}, DEFAUT, x), seul = !v.couple;
+  if (v.couple || (v.enfants || []).length || v.age >= 25) v.rattache = false; // en couple, parent ou à 25 ans, on n'est plus sur la déclaration de ses parents
   v.enfants = (v.enfants || []).slice().sort((a, b) => b - a);
-  v.adultes = [{ sit: v.sit, net: v.net, q: v.quotite || 1, age: v.age, prof: v.prof && v.sit === 'public' }].concat(seul ? [] : [{ sit: v.sit2, net: v.net2, q: v.quotite2 || 1, age: v.age2 || v.age, prof: false }]);
+  v.adultes = [{ i: 0, sit: v.sit, net: v.net, q: v.quotite || 1, age: v.age, prof: v.prof && v.sit === 'public' }].concat(seul ? [] : [{ i: 1, sit: v.sit2, net: v.net2, q: v.quotite2 || 1, age: v.age2 || v.age, prof: false }]);
   v.adultes.forEach(a => { if (travaille(a) && !(a.net > 0)) a.sit = 'sans'; // un travail qui ne rapporte rien : compté comme sans emploi
     if (salarie(a) && a.net < 0.93 * SMIC * a.q) a.q = Math.max(0.05, a.net / SMIC); // payé moins que le SMIC : c'est un temps partiel
     if (a.sit === 'sans') a.net = 0; if (a.sit === 'aah') a.net = LOI.aah; a.net0 = a.net; a.coupe = 0; if (travaille(a)) a.brut = brutDe(a); });
@@ -60,7 +61,7 @@ function foyer(x) {
 function regles() { return {
   salaires: [], pensions: [], chomage: [], allocations: 1, apl: 1, prestations: 1, famille: 1, minima: 1, indemnites: 1, aspaAah: 1, // multiplicateurs des aides
   partDeux: false, veuf: false, plafondQuotient: true, abattementPensions: LOI.abattementPensions, abattementMax: Infinity, jeunes: false, individuel: false,
-  csgPensionsPlus: 0, baisseImpot: 0, naissance: false, credits: 1, benevole: false, capitalPlus: 0, capitalBareme: false, loyersTaux: null, fortune: 'ifi',
+  csgPensionsPlus: 0, baisseImpot: 0, naissance: false, credits: 1, benevole: false, capitalPlus: 0, capitalBareme: false, dividendes: 1, loyersTaux: null, fortune: 'ifi',
   garantie: 0, aspa: LOI.aspa, aah: LOI.aah, plancher: 0, jeunesRsa: false, unique: false, bourse: 1, allocationEtudiant: 0, primeEtudiant: false, priorite: false, residence: false, vie: []
 }; }
 
@@ -110,12 +111,12 @@ function impot(v, A, r, R) {
   const credits = R.credits * (0.5 * Math.min(v.domicile, Math.min(15000, 12000 + 1500 * v.enfants.length)) + 0.5 * Math.min(v.garde, 3500 * v.enfants.filter(e => e < 6).length));
   let t = impotLoi(v, r, R), csg = 0;
   if (R.individuel) { // chacun pour soi, 14 tranches, crédit par enfant, CSG progressive ; personne ne perd sous 4 000 € nets
-    const n = v.enfants.length, credit = 1000 * Math.min(2, n) + 1500 * Math.max(0, n - 2), petits = A.every(a => a.net <= 4000), communs = (r.foncier || 0) / A.length;
+    const n = v.enfants.length, credit = 1000 * Math.min(2, n) + 1500 * Math.max(0, n - 2), autres = (v.revcap + v.loyers) / A.length / 12, sous = a => a.net + autres <= 4000, petits = A.every(sous), communs = (r.foncier || 0) / A.length;
     const pens = A.map((a, i) => r.pensions ? r.parAdulte[i].p / r.pensions : 0), ages = A.filter(a => a.age >= 65).length, avant = A.map((a, i) => r.parAdulte[i].imp + r.parAdulte[i].p - r.ab * pens[i] + communs), tot = somme(avant, x => x) || 1, rab = tot - r.net;
-    let neuf = 0; A.forEach((a, i) => { const x = avant[i] - rab * avant[i] / tot; let u = decote(tranches(x, IR14), false); if (a.net <= 4000) u = Math.min(u, decote(tranches(x, LOI.ir), false)); neuf += u; });
+    let neuf = 0; const X = []; A.forEach((a, i) => { const x = avant[i] - rab * avant[i] / tot; X.push(x); let u = decote(tranches(x, IR14), false); if (sous(a)) u = Math.min(u, decote(tranches(x, LOI.ir), false)); neuf += u; });
     csg = 12 * somme(A, a => a.csg);
     const loi = leger(t); neuf = leger(neuf) - credit; if (petits && neuf - csg > loi) neuf = loi + csg; t = neuf;
-    return { ir: (t > 0 ? reduit(t) : t) - credits, csg };
+    return { ir: (t > 0 ? reduit(t) : t) - credits, csg, X, petits };
   }
   t = leger(t); if (R.baisseImpot) t *= 1 - R.baisseImpot; if (R.benevole && v.benevole && A.some(a => a.sit === 'retraite')) t *= 0.9;
   if (R.naissance && v.enfants.some(e => e < 3) && A.some(travaille)) t = Math.max(0, t - 3000);
@@ -143,17 +144,17 @@ function aideLogement(v, A, r, R) { // par mois
   const [bas, haut] = v.zone === 1 ? [3.4, 4] : [2.5, 3.1]; a *= borne((haut - v.loyer / cap) / (haut - bas), 0, 1); // loyer très élevé : l'aide s'éteint
   return a < 10 ? 0 : a * R.apl;
 }
-const tailleAide = v => Math.min(3, v.personnes) - 1;
+const forfait = (v, apl, T) => { const f = T[Math.min(3, v.personnes) - 1]; return v.loge === 'locataire' ? Math.min(apl, f) : f; }; // avantage logement compté dans les ressources : l'aide reçue, dans la limite d'un forfait
 function rsa(v, A, r, ressources, apl, R) { // par mois
   const jeune = v.age < 25 && !v.enfants.length, etu = A.some(a => a.sit === 'etudiant'), vieux = A.every(a => a.age >= 65 || a.sit === 'retraite'), handicap = A.some(a => a.sit === 'aah');
   if (etu || vieux || handicap || (jeune && !(R.jeunesRsa && !v.rattache))) return 0;
-  const n = v.enfants.length, m = LOI.rsa[+v.couple][Math.min(n, 2)] + LOI.rsaEnfant * Math.max(0, n - 2), log = apl > 0 || v.loge !== 'locataire' ? LOI.logementRsa[tailleAide(v)] : 0;
+  const n = v.enfants.length, m = LOI.rsa[+v.couple][Math.min(n, 2)] + LOI.rsaEnfant * Math.max(0, n - 2), log = forfait(v, apl, LOI.logementRsa);
   return Math.max(0, m - ressources - log);
 }
 function prime(v, A, ressources, apl, R) { // prime d'activité, par mois
   const W = A.filter(a => travaille(a) || (a.sit === 'etudiant' && a.net > 1117.26)); if (!W.length || v.age < 18) return 0;
   const n = v.enfants.length, coef = v.couple ? 1.5 + 0.3 * Math.min(2, n) + 0.4 * Math.max(0, n - 2) : 1 + (n ? 0.5 + 0.3 * (n > 1) + 0.4 * Math.max(0, n - 2) : 0);
-  const f = LOI.prime * coef, log = apl > 0 || v.loge !== 'locataire' ? LOI.logementPrime[tailleAide(v)] : 0, gain = a => a.net + a.coupe + (a.csg || 0), w = somme(W, gain), bonus = somme(W, a => 240.63 * borne((gain(a) - 738.09) / (1726.38 - 738.09), 0, 1));
+  const f = LOI.prime * coef, log = forfait(v, apl, LOI.logementPrime), gain = a => a.net + a.coupe + (a.csg || 0), w = somme(W, gain), bonus = somme(W, a => 240.63 * borne((gain(a) - 738.09) / (1726.38 - 738.09), 0, 1));
   const p = f + 0.5985 * w + bonus - Math.max(f, ressources + log); return p < 15 ? 0 : Math.min(p, f + bonus);
 }
 
@@ -174,23 +175,26 @@ function budget(v, R) {
   if (etudiants.length) N.bourse = Math.max(echelon * R.bourse, 12 * R.allocationEtudiant);
   // Revenus du capital et loyers
   const tmi = R.individuel ? marginal(r.net / A.length, IR14) : marginal(r.net / parts(v, R).total, LOI.ir);
-  N.cap = v.revcap * (1 - (R.capitalBareme ? Math.max(tmi, 0) + 0.186 : LOI.capital) - R.capitalPlus) + v.loyers * (1 - 0.7 * LOI.loyersSociaux - 0.7 * R.capitalPlus);
+  const cap = v.revcap - (1 - R.dividendes) * Math.max(0, v.revcap - v.interets), taxe = () => Math.max(0, leger(impotLoi(v, { net: r.net + cap }, R)) - leger(impotLoi(v, r, R)));
+  let surCap = cap ? Math.min(0.128 * cap, taxe()) : 0; // aujourd'hui, au choix : 12,8 % ou le barème ; on garde le plus avantageux
+  if (R.capitalBareme && cap) { const part = cap / A.length, neuf = somme(I.X || A.map(() => r.net / A.length), x => tranches(x + part, IR14) - tranches(x, IR14)); surCap = I.petits ? Math.min(neuf, surCap) : neuf; }
+  N.cap = cap * (1 - LOI.capitalSociaux - R.capitalPlus) - surCap + v.loyers * (1 - 0.7 * LOI.loyersSociaux - 0.7 * R.capitalPlus);
   if (R.loyersTaux != null && v.loyers) N.cap += Math.max(0, 0.7 * v.loyers * (tmi + LOI.loyersSociaux - R.loyersTaux)); // impôt à taux unique sur les loyers
   N.fortune = -fortune(v, R.fortune);
   // Aides : d'abord la famille et le logement, puis les minima
   const fam = familiales(v, r, R); let famille = fam.mensuelles * R.prestations * R.famille, apl = aideLogement(v, A, r, R) * R.prestations;
-  const exclu = R.priorite && v.nation === 'nouveau' || R.residence && (v.nation === 'nouveau' || v.nation === 'cinq');
+  const exclu = R.priorite && v.nation === 'nouveau' || R.residence && v.nation !== '', jamais = exclu || v.nation === 'nouveau'; // la loi demande déjà cinq ans de séjour pour le RSA et la prime d'activité, dix ans pour le minimum vieillesse
   if (exclu) { famille = 0; apl = 0; }
-  const propres = (N.sal + N.pens + N.cho + N.alloc + N.cap) / 12 + (etudiants.length ? N.bourse / 12 : 0), compte = fam.mensuelles / 12; // pour le RSA et la prime d'activité, on compte les allocations familiales d'aujourd'hui
-  let min = exclu ? 0 : rsa(v, A, r, propres + compte, apl, R) * R.minima;
-  if (!exclu && A.some(a => a.age >= 65) && A.every(a => a.sit === 'retraite' || a.sit === 'sans')) min += Math.max(0, R.aspa[+v.couple] * R.aspaAah - propres);
-  const pa = prime(v, A, propres + compte, apl, R) * R.minima;
+  const propres = (N.sal + N.pens + N.cho + N.alloc + N.cap) / 12 + (etudiants.length ? N.bourse / 12 : 0), compte = R.unique && !R.uniqueHors ? unique(v, A, N) : fam.mensuelles / 12; // les allocations pour enfants comptent dans les ressources du RSA et de la prime d'activité ; les coupes ou hausses sans règle sont réparties après
+  let min = jamais ? 0 : rsa(v, A, r, propres + compte, apl, R) * R.minima;
+  if (!v.nation && A.some(a => a.age >= 65) && A.every(a => a.sit === 'retraite' || a.sit === 'sans')) min += Math.max(0, R.aspa[+v.couple] * R.aspaAah - propres);
+  const pa = jamais ? 0 : prime(v, A, propres + compte, apl, R) * R.minima;
   if (R.plancher && v.base && v.base.min > 0) min = Math.max(min, somme(A.filter(a => a.sit === 'sans'), () => R.plancher) - 0); // Arthaud : chaque allocataire à 2 200 €
-  if (R.unique) famille = 12 * unique(v, A, N);
+  if (R.unique && !exclu) famille = 12 * unique(v, A, N);
   const primeEtu = R.primeEtudiant && etudiants.length ? Math.max(pa, Math.min(v.bourse === '' ? 200 : 300, (v.bourse === '' ? 0.2 : 0.3) * somme(etudiants, a => a.net))) : pa;
   N.fam = famille + (exclu ? 0 : fam.rentree); N.apl = 12 * apl; N.pa = 12 * primeEtu; N.min = 12 * min;
-  if (R.garantie && !(v.age < 25 && v.rattache && !v.couple && !v.enfants.length && (v.sit === 'etudiant' || v.sit === 'sans'))) { // garantie d'autonomie : complète les ressources jusqu'au seuil de pauvreté, à la place du RSA
-    N.min = 0; const tout = somme(Object.keys(N), k => k === 'ir' ? Math.min(0, N[k]) : k === 'fortune' || k === 'vie' ? 0 : N[k]); N.min = Math.max(0, 12 * R.garantie * v.uc - tout); }
+  if (R.garantie && !(v.rattache && (v.sit === 'etudiant' || v.sit === 'sans'))) { // garantie d'autonomie : complète les ressources jusqu'au seuil de pauvreté, à la place du RSA ; un minimum vieillesse plus élevé est gardé
+    const acquis = N.min; N.min = 0; const tout = somme(Object.keys(N), k => k === 'ir' ? Math.min(0, N[k]) : k === 'fortune' || k === 'vie' ? 0 : N[k]); N.min = Math.max(acquis, 12 * R.garantie * v.uc - tout); }
   N.vie = somme(R.vie, f => f(v, A));
   N.total = somme(Object.keys(N), k => N[k]);
   return N;

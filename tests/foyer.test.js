@@ -37,6 +37,19 @@ test('règles simples des candidats : le montant annoncé arrive bien dans le bu
   assert.ok(M.ticket('lfi', F.foyer({ sit: 'sans', age: 22, rattache: false, loyer: 420 })).lignes.some(l => l.id === 'garantie')); assert.ok(!M.ticket('lfi', F.foyer({ sit: 'sans', age: 22, rattache: true, loyer: 420 })).lignes.some(l => l.id === 'garantie'));
 });
 
+test('relecture du 2 janvier 2027 : même règle pour tous, pas de signe inversé, pas de saut', () => {
+  const tot = (id, x) => M.ticket(id, F.foyer(x)).total / 12, B = { loge: 'proprio', moteur: 'aucun' };
+  for (let age = 50; age <= 64; age++) for (let debut = 14; debut <= 24; debut++) { const v = F.foyer({ ...B, net: 2000, age, debut }); ['lfi', 'roussel', 'arthaud'].forEach(id => { const r = M.ticket(id, v).retraite; assert.ok(r.apres <= r.avant, `${id}, ${age} ans, premier emploi à ${debut} ans : ${r.apres} après ${r.avant}`); }); }
+  proche(ligne('lfi', { ...B, sit: 'sans', age: 50, revcap: 200000 }, 'capital'), -4741, 2, 'dividendes dans les 14 tranches'); assert.ok(Math.abs(ligne('lfi', { ...B, sit: 'retraite', age: 72, net: 1100, revcap: 3000 }, 'capital')) < 2, 'petite épargne : rien ne change');
+  assert.ok(ligne('arthaud', { ...B, net: 7000, age: 45, revcap: 200000 }, 'profits') < -5000); assert.equal(ligne('arthaud', { ...B, net: 7000, age: 45, revcap: 2000, interets: 2000 }, 'profits'), 0, 'des intérêts ne sont pas des dividendes');
+  const C = { ...B, couple: true, age: 68 }; proche(ligne('rn', { ...C, sit: 'retraite', net: 1400, sit2: 'retraite', net2: 2300, trois: 'mere' }, 'trois'), ligne('rn', { ...C, sit: 'retraite', net: 2300, sit2: 'retraite', net2: 1400, trois: 'pere' }, 'trois'), 1, 'le résultat ne dépend pas de qui répond');
+  proche(ligne('villepin', { ...B, couple: true, age: 35, net: 2000, net2: 1800 }, 'participation'), 96, 1, 'participation des deux salariés'); assert.ok(ligne('glucksmann', { couple: true, sit: 'sans', sit2: 'sans', age: 22, loyer: 450, rattache: true }, 'minimum') > 700, 'un couple n\'est plus rattaché aux parents');
+  ['lfi', 'roussel', 'arthaud', 'villepin'].forEach(id => assert.ok(M.P[id].lignes.some(l => /indexés/.test(l.n)), id)); ['lfi', 'roussel', 'glucksmann'].forEach(id => assert.ok(M.P[id].lignes.some(l => l.id === 'loyer'), id));
+  const P = { couple: true, sit2: 'sans', age: 35, enfants: [8, 5], loyer: 750 }, reste = net => F.foyer({ ...P, net }).base.total / 12; for (let n = 1500; n < 3500; n += 10) assert.ok(Math.abs(reste(n + 10) - reste(n)) < 45, 'saut à ' + n + ' € : ' + (reste(n + 10) - reste(n)));
+  assert.ok(ligne('lfi', { sit: 'sans', age: 67, loyer: 450 }, 'garantie') >= 0, 'la garantie ne retire rien'); assert.ok(tot('lisnard', { net: 1502, age: 30, enfants: [5], loyer: 550, nation: 'cinq' }) < -300, 'sans les aides, le foyer perd');
+  ['rn', 'lisnard', 'philippe', 'villepin', 'glucksmann'].forEach(id => proche(M.ticket(id, F.foyer({ ...B, sit: 'public', prof: true, net: 2391, age: 38, debut: 23 })).lignes.find(l => l.id === 'prof').detail.find(d => d.k === 'sal').an / 12, { rn: 381, lisnard: 478, philippe: 478, villepin: 239, glucksmann: 598 }[id], 3, id + ' : même professeur que dans « L\'école et l\'hôpital »'));
+});
+
 // Des foyers de toutes sortes, tirés au hasard mais toujours les mêmes
 const FOYERS = (() => { let g = 20270102; const h = () => (g = (g * 1103515245 + 12345) % 2147483648) / 2147483648, un = l => l[Math.floor(h() * l.length)], S = ['prive', 'public', 'indep', 'chomage', 'etudiant', 'retraite', 'sans', 'aah'];
   return Array.from({ length: 300 }, () => { const sit = un(S), couple = h() < 0.5, age = sit === 'retraite' ? 60 + Math.floor(h() * 35) : sit === 'etudiant' ? 18 + Math.floor(h() * 9) : 18 + Math.floor(h() * 47);
@@ -54,5 +67,5 @@ test('300 foyers : la somme des lignes est le total, tous les montants existent,
 test('chaque mesure a un nom, une nature, une source et une explication ; une hypothèse est toujours dite', () => {
   IDS.forEach(id => { const P = M.P[id]; assert.ok(P.lignes.length >= 5, id); assert.equal(new Set(P.lignes.map(l => l.id)).size, P.lignes.length, id);
     P.lignes.forEach(l => { const nom = id + ' ' + l.id; assert.ok(l.n && ['c', 'h', 'n'].includes(l.s), nom); assert.ok((l.u || []).length && l.u.every(k => M.S[id][k]), nom + ' : source'); if (l.s === 'h' && !l.flou && !l.moy && typeof l.x === 'string') assert.match(l.x, /ypothèse|site|modèle|2022|compt|moyenn/i, nom + ' : l\'hypothèse est expliquée'); });
-    Object.values(M.S[id]).forEach(u => assert.match(u[1], /^(https:\/\/[^\s"<>]+)?$/, id)); P.droits.forEach(d => assert.ok(d.n && d.x && ['temps', 'une', 'pret', 'epargne', 'emploi', 'droit'].includes(d.k), id + ' ' + d.n)); });
+    Object.values(M.S[id]).forEach(u => assert.match(u[1], /^(https:\/\/[^\s"<>]+)?$/, id)); P.droits.forEach(d => assert.ok(d.n && d.x && ['temps', 'une', 'pret', 'epargne', 'emploi', 'droit', 'perte'].includes(d.k), id + ' ' + d.n)); });
 });
